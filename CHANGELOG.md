@@ -2,13 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
-## [11.10.3-stage.1] - 2026-12-08
+## [11.10.3] - 2026-12-08
 
 - Restricted previously unguarded release/test PHP entrypoints to CLI before file operations; WP-CLI helpers also require CLI SAPI.
 - Runtime ZIPs now use an explicit allowlist and omit developer tooling, tests, repository metadata, and build scripts. Operational WP-CLI helpers are packaged separately for deployment outside web document roots.
 - GitHub updates require the matching runtime ZIP and no longer fall back to repository source archives, CLI archives, or unrelated assets.
 - Moved the local development repository out of the local WordPress web directory. Updated deployment and maintenance instructions for the split packages.
-- Stage-only candidate; no production release is published.
+- Promoted the Stage-verified runtime-only package to the production release.
 
 ## [11.10.2] - 2026-12-08
 
