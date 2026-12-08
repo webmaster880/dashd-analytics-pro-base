@@ -5,6 +5,7 @@ DashD Analytics Pro Engine — WordPress-плагин для импорта, н�
 ## Version Info
 
 - Stable version: `11.10.2`
+- Stage candidate: `11.10.3-stage.1` (runtime-only installation package).
 - Plugin file: `dashd-analytics-pro.php`
 - PHP: `7.4+`
 - WordPress: `6.4+`
@@ -36,11 +37,11 @@ DashD Analytics Pro Engine — WordPress-плагин для импорта, н�
 например для Ukraine (ID 2). Перед переключением сделайте резервную копию БД и плагина:
 
 ```sh
-wp eval-file wp-content/plugins/dashd-analytics-pro/bin/network-storage.php plan 2
-wp eval-file wp-content/plugins/dashd-analytics-pro/bin/network-storage.php prepare 2
-wp eval-file wp-content/plugins/dashd-analytics-pro/bin/network-storage.php enable 2
+wp eval-file /private/path/dashd-cli/bin/network-storage.php plan 2
+wp eval-file /private/path/dashd-cli/bin/network-storage.php prepare 2
+wp eval-file /private/path/dashd-cli/bin/network-storage.php enable 2
 wp plugin activate dashd-analytics-pro --network
-wp eval-file wp-content/plugins/dashd-analytics-pro/bin/smoke-network-storage.php seed
+wp eval-file /private/path/dashd-source/bin/smoke-network-storage.php seed
 ```
 
 `plan` сверяет справочники и ключи источников. `prepare` останавливается при конфликте
@@ -60,7 +61,7 @@ wp eval-file wp-content/plugins/dashd-analytics-pro/bin/smoke-network-storage.ph
 Схема общих таблиц фиксируется при подготовке: будущие изменения схемы потребуют
 отдельной сетевой миграции.
 
-Откат: `wp eval-file wp-content/plugins/dashd-analytics-pro/bin/network-storage.php disable 2`.
+Откат: `wp eval-file /private/path/dashd-cli/bin/network-storage.php disable 2`.
 Это возвращает чтение и запись в локальные таблицы без удаления общей копии.
 Изменения, сделанные в общем наборе, при откате не копируются обратно в локальные таблицы.
 
@@ -141,10 +142,10 @@ wp eval-file wp-content/plugins/dashd-analytics-pro/bin/smoke-network-storage.ph
 кэш данных плагина. Пустая или некорректная дата синхронизации отображается как `--`.
 Шаблон ограничен 100 байтами; HTML, управляющие символы и незавершённое экранирование
 не допускаются. Проверки форматирования можно запустить командой
-`php bin/smoke-date-format.php` из установленного плагина или передать путь к WordPress
+`php bin/smoke-date-format.php` из репозитория разработки или передать путь к WordPress
 первым аргументом. Проверка использует ядро WordPress без загрузки сайта и записи в БД.
 Проверка выбора даты из записей запускается через
-`wp --skip-plugins --skip-themes eval-file wp-content/plugins/dashd-analytics-pro/bin/smoke-widget-update-date.php`:
+`wp --skip-plugins --skip-themes eval-file /private/path/dashd-source/bin/smoke-widget-update-date.php`:
 она создаёт только временные таблицы текущего соединения и не меняет рабочие данные.
 API сохраняет поле `last_sync` для совместимости (теперь это отформатированная дата
 изменения данных), также возвращает `last_updated_at` и `last_updated_by_country`.
@@ -412,7 +413,7 @@ Notes:
 можно запускать раз в 5 минут следующую команду от системного пользователя сайта:
 
 ```bash
-wp --path=/path/to/wordpress --url=https://subsite.example.com eval-file /path/to/wordpress/wp-content/plugins/dashd-analytics-pro/bin/run-plugin-update-cron.php
+wp --path=/path/to/wordpress --url=https://subsite.example.com eval-file /private/path/dashd-cli/bin/run-plugin-update-cron.php
 ```
 
 Укажите фактическое имя каталога плагина и PHP той же версии, что использует сайт.
@@ -481,6 +482,31 @@ Short answer: **No, not required**, but **recommended**.
 ---
 
 ## Release Build
+
+Исходники разрабатываются вне локального веб-каталога:
+`/Users/yuraw/Documents/Clients/NoblesMedia/EBRD/develope plugins/dashd-analytics-pro-base`.
+На сервер устанавливается только runtime ZIP: основной PHP-файл, `includes/`,
+`assets/`, `languages/`, README и CHANGELOG. Сборка использует список разрешённых
+корневых элементов и проверяет состав архива. Ссылки в разрешённых исходных
+элементах запрещены. Git, токены, резервные файлы редакторов, `bin/`, тесты и
+`build.sh` в устанавливаемый ZIP не входят.
+
+Сборщик также создаёт отдельный `dashd-analytics-pro-cli-vVERSION.zip`:
+он содержит только `network-storage.php` и `run-plugin-update-cron.php` с инструкцией.
+Этот пакет НЕ устанавливается как плагин. Размещайте его вне всех веб-каталогов,
+например в `/var/www/vhosts/example.com/dashd-tools/stage/VERSION/dashd-cli/`.
+Команды запускаются через WP-CLI с явными `--path` и `--url`.
+Тестовые команды остаются в локальном репозитории; для серверных проверок используйте
+изолированную копию исходников вне веб-каталогов, не публикуя её как плагин.
+
+При переходе со старой установки недостаточно копирования поверх файлов:
+после резервного копирования замените весь каталог плагина чистым runtime-пакетом.
+Это удаляет ранее доставленные инструменты разработки. На веб-сервере рекомендуется
+дополнительно запрещать доступ к прежним путям `bin/` и `build.sh` для каждого домена
+Multisite. Все PHP-инструменты в исходниках ограничены CLI.
+Обновлятор принимает только asset `dashd-analytics-pro-vVERSION.zip` нужной версии:
+он не устанавливает GitHub source ZIP, CLI ZIP или произвольный первый архив релиза.
+Если runtime asset отсутствует, проверка обновления возвращает понятную ошибку.
 
 В проекте используются:
 

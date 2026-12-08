@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
 $root = dirname(__DIR__);
 $elementFile = $root . '/includes/integrations/dashd_widget/element.php';
 $helperFile = $root . '/includes/integrations/dashd_widget/render-helpers.php';

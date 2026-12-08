@@ -1,4 +1,9 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
 // Lightweight regression test that does not bootstrap or write to WordPress.
 define('ABSPATH', __DIR__ . '/../');
 $transients = [];

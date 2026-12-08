@@ -1,6 +1,6 @@
 <?php
 /** WP-CLI verification after network storage activation. Pass "seed" to compare with the initial copy. */
-if (!defined('WP_CLI') || !WP_CLI) exit;
+if (PHP_SAPI !== 'cli' || !defined('WP_CLI') || !WP_CLI) exit;
 if (!function_exists('dashd_network_owner_id') || !($owner_id = dashd_network_owner_id())) {
     WP_CLI::error('Network storage must be enabled.');
 }

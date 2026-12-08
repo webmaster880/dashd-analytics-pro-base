@@ -1,6 +1,6 @@
 <?php
 /** WP-CLI: eval-file bin/network-storage.php plan|prepare|enable|disable OWNER_ID */
-if (!defined('WP_CLI') || !WP_CLI) exit;
+if (PHP_SAPI !== 'cli' || !defined('WP_CLI') || !WP_CLI) exit;
 if (!is_multisite() || !function_exists('dashd_network_table')) {
     WP_CLI::error('Load DashD on the target Multisite installation first.');
 }

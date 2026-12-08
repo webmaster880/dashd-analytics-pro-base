@@ -47,7 +47,14 @@ function response($code, $body) { return ['response' => ['code' => $code], 'body
 function reset_case($latest = '11.9.18') {
     $GLOBALS['cache'] = [];
     $GLOBALS['github_requests'] = 0;
-    $GLOBALS['github_response'] = response(200, ['tag_name' => 'v' . $latest, 'zipball_url' => 'https://example.com/plugin.zip']);
+    $GLOBALS['github_response'] = response(200, [
+        'tag_name' => 'v' . $latest,
+        'zipball_url' => 'https://example.com/source.zip',
+        'assets' => [
+            ['name' => 'dashd-analytics-pro-cli-v' . $latest . '.zip', 'browser_download_url' => 'https://example.com/cli.zip'],
+            ['name' => 'dashd-analytics-pro-v' . $latest . '.zip', 'browser_download_url' => 'https://example.com/runtime.zip'],
+        ],
+    ]);
     $GLOBALS['core_response'] = response(200, ['plugins' => [], 'no_update' => []]);
     $GLOBALS['updates'] = (object) ['checked' => ['other/plugin.php' => '1.0'], 'response' => ['other/plugin.php' => (object) ['new_version' => '2.0']]];
 }
@@ -104,4 +111,16 @@ reset_case('11.9.19');
 $updates = false;
 do_action('wp_update_plugins');
 expect(isset($updates->response[plugin_basename(DASHD_FILE)]), 'Scheduled check works with missing core cache');
+reset_case('11.9.19');
+$r = dashd_github_updater_check_now();
+expect(!is_wp_error($r) && $updates->response[plugin_basename(DASHD_FILE)]->package === 'https://example.com/runtime.zip', 'Runtime selected even when CLI archive appears first');
+foreach ([
+    [],
+    [['name' => 'dashd-analytics-pro-cli-v11.9.19.zip', 'browser_download_url' => 'https://example.com/cli.zip']],
+    [['name' => 'dashd-analytics-pro-v11.9.18.zip', 'browser_download_url' => 'https://example.com/older.zip']],
+] as $assets) {
+    reset_case('11.9.19');
+    $github_response = response(200, ['tag_name' => 'v11.9.19', 'assets' => $assets, 'zipball_url' => 'https://example.com/source.zip']);
+    expect(is_wp_error(dashd_github_updater_check_now()), 'Missing matching runtime cannot fall back to CLI, older, or source ZIP');
+}
 echo "OK: {$checks} updater checks passed.\n";

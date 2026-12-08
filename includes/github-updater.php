@@ -260,6 +260,9 @@ if (!class_exists('DashD_Github_Updater')) {
             }
 
             $package = $this->pick_release_package_url($payload, $version);
+            if ($package === '') {
+                return new WP_Error('dashd_github_runtime_package_missing', 'The GitHub release does not contain the installable DashD runtime ZIP.');
+            }
             $data = [
                 'version' => $version,
                 'package' => $package,
@@ -288,7 +291,7 @@ if (!class_exists('DashD_Github_Updater')) {
          */
         private function pick_release_package_url(array $payload, $version) {
             $assets = isset($payload['assets']) && is_array($payload['assets']) ? $payload['assets'] : [];
-            $zip_assets = [];
+            $runtime_name = strtolower(basename($this->plugin_file, '.php') . '-v' . $version . '.zip');
             foreach ($assets as $asset) {
                 if (!is_array($asset)) {
                     continue;
@@ -298,35 +301,16 @@ if (!class_exists('DashD_Github_Updater')) {
                 if ($url === '' || $name === '' || substr($name, -4) !== '.zip') {
                     continue;
                 }
-                $zip_assets[] = ['name' => $name, 'url' => $url];
+                if ($name === $runtime_name) return $url;
             }
-
-            if (!empty($zip_assets)) {
-                $normalized_version = strtolower((string) $version);
-                $normalized_slug = strtolower((string) $this->plugin_slug);
-
-                foreach ($zip_assets as $asset) {
-                    if (strpos($asset['name'], $normalized_slug) !== false && strpos($asset['name'], $normalized_version) !== false) {
-                        return (string) $asset['url'];
-                    }
-                }
-                foreach ($zip_assets as $asset) {
-                    if (strpos($asset['name'], $normalized_slug) !== false) {
-                        return (string) $asset['url'];
-                    }
-                }
-
-                return (string) $zip_assets[0]['url'];
-            }
-
-            return (string) ($payload['zipball_url'] ?? '');
+            return '';
         }
 
         /**
          * @return string
          */
         private function release_cache_key() {
-            return 'dashd_gh_release_' . md5($this->repo . '|' . $this->branch);
+            return 'dashd_gh_release_' . md5($this->repo . '|' . $this->branch . '|runtime-only-v1');
         }
 
         /**

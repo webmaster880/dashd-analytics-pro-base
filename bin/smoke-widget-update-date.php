@@ -1,6 +1,6 @@
 <?php
 /** Run with wp --skip-plugins --skip-themes eval-file; uses session-only temporary tables. */
-if (!defined('WP_CLI') || !WP_CLI) exit;
+if (PHP_SAPI !== 'cli' || !defined('WP_CLI') || !WP_CLI) exit;
 if (class_exists('DashD_Api_Read_Service')) {
     WP_CLI::error('Run with --skip-plugins --skip-themes so the staged service can be loaded.');
 }

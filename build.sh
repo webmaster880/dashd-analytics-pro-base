@@ -130,6 +130,7 @@ if [ -n "$BUMP_TYPE" ]; then
 fi
 
 ZIP_NAME="${PLUGIN_SLUG}-v${VERSION}.zip"
+CLI_ZIP_NAME="${PLUGIN_SLUG}-cli-v${VERSION}.zip"
 
 echo "🚀 Сборка плагина: $PLUGIN_SLUG, Версия: $VERSION"
 echo "📦 Файл архива: $ZIP_NAME"
@@ -137,22 +138,32 @@ echo "📦 Файл архива: $ZIP_NAME"
 # 2. Удаляем старые временные файлы и старый архив этой версии (если есть)
 rm -rf "$BUILD_DIR"
 rm -f "$ARCHIVE_DIR/$ZIP_NAME"
+rm -f "$ARCHIVE_DIR/$CLI_ZIP_NAME"
 
 # 3. Создаем временную директорию с правильным именем для WordPress
 mkdir -p "$BUILD_DIR/$PLUGIN_SLUG"
 
-# 4. Копируем файлы, игнорируя мусор
+# 4. Publish only runtime files; developer tooling is never copied wholesale.
 echo "📂 Копирование файлов..."
-rsync -av --progress ./ "$BUILD_DIR/$PLUGIN_SLUG" \
-    --exclude '.git' \
-    --exclude '.gitignore' \
-    --exclude '.DS_Store' \
-    --exclude '*.zip' \
-    --exclude 'node_modules' \
-    --exclude 'package.json' \
-    --exclude 'package-lock.json' \
-    --exclude 'build_temp' \
-    --exclude 'github_token.md'
+for entry in "$PLUGIN_MAIN_FILE" README.md CHANGELOG.md includes assets languages; do
+    if [ ! -e "$entry" ] || [ -n "$(find "$entry" -type l -print)" ]; then
+        echo "Invalid runtime entry or symlink: $entry"
+        exit 1
+    fi
+    rsync -a --exclude '.*' --exclude '*~' --exclude '*.bak' --exclude '*.orig' "$entry" "$BUILD_DIR/$PLUGIN_SLUG/"
+done
+
+for entry in bin bin/network-storage.php bin/run-plugin-update-cron.php; do
+    if [ -L "$entry" ]; then echo "Invalid CLI symlink: $entry"; exit 1; fi
+done
+mkdir -p "$BUILD_DIR/dashd-cli/bin"
+cp bin/network-storage.php bin/run-plugin-update-cron.php "$BUILD_DIR/dashd-cli/bin/"
+cat > "$BUILD_DIR/dashd-cli/README.txt" <<'CLI_HELP'
+Administrator tools: deploy this directory OUTSIDE the web document root.
+Run with the matching installed DashD plugin active:
+wp --path=/path/to/wordpress --url=https://owner.example.com eval-file /private/path/dashd-cli/bin/network-storage.php plan 2
+wp --path=/path/to/wordpress --url=https://owner.example.com eval-file /private/path/dashd-cli/bin/run-plugin-update-cron.php
+CLI_HELP
 
 # Убеждаемся, что папка для готовых архивов существует
 mkdir -p "$ARCHIVE_DIR"
@@ -161,7 +172,17 @@ mkdir -p "$ARCHIVE_DIR"
 echo "📦 Упаковка в архив $ZIP_NAME..."
 cd "$BUILD_DIR"
 zip -r "../../dashd-archive/$ZIP_NAME" "$PLUGIN_SLUG"
+zip -r "../../dashd-archive/$CLI_ZIP_NAME" dashd-cli
 cd "$ROOT_DIR"
+
+# Reject development files in the installable package.
+unzip -Z1 "$ARCHIVE_DIR/$ZIP_NAME" | awk -v root="$PLUGIN_SLUG/" '
+    /~$|[.]bak$|[.]orig$/ { print "Backup file in runtime ZIP: " $0; bad = 1; next }
+    $0 == root || $0 == root "dashd-analytics-pro.php" || $0 == root "README.md" || $0 == root "CHANGELOG.md" { next }
+    index($0, root "includes/") == 1 || index($0, root "assets/") == 1 || index($0, root "languages/") == 1 { next }
+    { print "Unexpected runtime ZIP entry: " $0; bad = 1 }
+    END { exit bad }
+'
 
 # 6. Очищаем временную директорию
 rm -rf "$BUILD_DIR"

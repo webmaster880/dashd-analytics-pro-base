@@ -1,6 +1,6 @@
 <?php
 /** WP-CLI eval-file helper: execute only due plugin update checks. */
-if (!defined('WP_CLI') || !WP_CLI || !defined('ABSPATH')) exit;
+if (PHP_SAPI !== 'cli' || !defined('WP_CLI') || !WP_CLI || !defined('ABSPATH')) exit;
 
 require_once ABSPATH . 'wp-includes/update.php';
 // Core does not register this action in a Multisite subsite context.
