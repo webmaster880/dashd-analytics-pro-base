@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented in this file.
 
+## [11.10.2] - 2026-12-08
+
+- Patch republish of the fixed default country palette to Stage and Production. Runtime behavior is unchanged from 11.10.1; asset versions are refreshed.
+
 ## [11.10.1] - 2026-12-08
 
 - Fixed the default country palette: Ukraine `#7FD3F7`, Armenia `#BEE00F`, Moldova `#AF9BE2`, Georgia `#336DFF`, including translated country labels and existing widgets using the standard palette.
