@@ -13,6 +13,7 @@ if (!class_exists('DashD_Api_Read_Service')) {
          */
         public static function get_modern_data(array $query) {
             global $wpdb;
+            $preview = function_exists('dashd_api_can_preview_sources') && dashd_api_can_preview_sources($query);
 
             $key = function_exists('dashd_normalize_source_key')
                 ? dashd_normalize_source_key((string) ($query['key'] ?? 'table1'), 'table1')
@@ -20,15 +21,16 @@ if (!class_exists('DashD_Api_Read_Service')) {
             if ($key === '') {
                 $key = 'table1';
             }
-            if (!function_exists('dashd_api_is_allowed_source') || !dashd_api_is_allowed_source($key)) {
-                return self::error('invalid_source', 'Invalid data source.', 400);
+            if (!function_exists('dashd_api_is_allowed_source') || !dashd_api_is_allowed_source($key, $preview)) {
+                return self::error('source_not_public', 'This data source is not published.', 403);
             }
 
             $lang_raw = sanitize_key((string) ($query['lang'] ?? 'en'));
             $lang = in_array($lang_raw, ['en', 'uk', 'hy', 'ro', 'ka'], true) ? $lang_raw : 'en';
             $is_all = isset($query['all']) && $query['all'] === 'true';
             $fy = isset($query['year']) ? (int) $query['year'] : 0;
-            $indicator_specs = self::parse_indicator_specs($query['indicators'] ?? '');
+            $indicator_specs = self::parse_indicator_specs($query['indicators'] ?? '', $preview);
+            if (is_wp_error($indicator_specs)) return $indicator_specs;
 
             $fq_raw = strtoupper((string) ($query['q'] ?? ''));
             $fq = in_array($fq_raw, ['Q1', 'Q2', 'Q3', 'Q4'], true) ? $fq_raw : '';
@@ -45,6 +47,7 @@ if (!class_exists('DashD_Api_Read_Service')) {
             $cache_key = function_exists('dashd_api_public_cache_key')
                 ? dashd_api_public_cache_key('modern_data', [
                     'key' => $key,
+                    'visibility' => $preview ? 'private_preview' : 'public',
                     'lang' => $lang,
                     'date_format' => $date_format,
                     'month_case' => $month_case,
@@ -377,22 +380,25 @@ if (!class_exists('DashD_Api_Read_Service')) {
          */
         public static function get_periods_split(array $query) {
             global $wpdb;
+            $preview = function_exists('dashd_api_can_preview_sources') && dashd_api_can_preview_sources($query);
 
             $key = function_exists('dashd_normalize_source_key')
                 ? dashd_normalize_source_key((string) ($query['key'] ?? 'table1'), 'table1')
                 : sanitize_key((string) ($query['key'] ?? 'table1'));
-            $indicator_specs = self::parse_indicator_specs($query['indicators'] ?? '');
+            $indicator_specs = self::parse_indicator_specs($query['indicators'] ?? '', $preview);
+            if (is_wp_error($indicator_specs)) return $indicator_specs;
             $period_range = self::normalize_period_range($query['period_start'] ?? '', $query['period_end'] ?? '');
             if ($key === '') {
                 $key = 'table1';
             }
-            if (!function_exists('dashd_api_is_allowed_source') || !dashd_api_is_allowed_source($key)) {
-                return self::error('invalid_source', 'Invalid data source.', 400);
+            if (!function_exists('dashd_api_is_allowed_source') || !dashd_api_is_allowed_source($key, $preview)) {
+                return self::error('source_not_public', 'This data source is not published.', 403);
             }
 
             $cache_key = function_exists('dashd_api_public_cache_key')
                 ? dashd_api_public_cache_key('periods_split', [
                     'key' => $key,
+                    'visibility' => $preview ? 'private_preview' : 'public',
                     'indicators' => $indicator_specs,
                     'period_start' => $period_range['start_key'],
                     'period_end' => $period_range['end_key'],
@@ -559,20 +565,23 @@ if (!class_exists('DashD_Api_Read_Service')) {
 
         /**
          * @param mixed $raw
-         * @return array<int,array{source:string,id:int}>
+         * @return array<int,array{source:string,id:int}>|WP_Error
          */
-        private static function parse_indicator_specs($raw) {
+        private static function parse_indicator_specs($raw, $preview = false) {
             $parts = [];
             if (is_array($raw)) {
                 foreach ($raw as $item) {
-                    $parts[] = is_scalar($item) ? (string) $item : '';
+                    if (!is_scalar($item)) return self::error('invalid_indicators', 'Invalid indicator selection.', 400);
+                    $parts[] = (string) $item;
                 }
             } else {
-                $parts[] = is_scalar($raw) ? (string) $raw : '';
+                if (!is_scalar($raw)) return self::error('invalid_indicators', 'Invalid indicator selection.', 400);
+                $parts[] = (string) $raw;
             }
 
             $specs = [];
             $seen = [];
+            $checked_sources = [];
             foreach ($parts as $part) {
                 foreach (explode(',', $part) as $chunk) {
                     $chunk = trim((string) $chunk);
@@ -593,11 +602,14 @@ if (!class_exists('DashD_Api_Read_Service')) {
                     }
 
                     if ($id <= 0) {
-                        continue;
+                        return self::error('invalid_indicators', 'Invalid indicator selection.', 400);
                     }
 
-                    if ($source !== '' && function_exists('dashd_api_is_allowed_source') && !dashd_api_is_allowed_source($source)) {
-                        continue;
+                    if ($source !== '' && !isset($checked_sources[$source])) {
+                        if (!function_exists('dashd_api_is_allowed_source') || !dashd_api_is_allowed_source($source, $preview)) {
+                            return self::error('source_not_public', 'This data source is not published.', 403);
+                        }
+                        $checked_sources[$source] = true;
                     }
 
                     $token = ($source !== '' ? $source : '_') . ':' . $id;
@@ -610,7 +622,7 @@ if (!class_exists('DashD_Api_Read_Service')) {
             }
 
             if (count($specs) > 40) {
-                $specs = array_slice($specs, 0, 40);
+                return self::error('invalid_indicators', 'Select no more than 40 indicators.', 400);
             }
 
             return $specs;

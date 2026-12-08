@@ -6,6 +6,8 @@
 
 if (!defined('ABSPATH')) exit;
 
+require_once __DIR__ . '/source-publication.php';
+
 add_action('wp_ajax_get_dashd_modern_data', 'dashd_api_get_modern_data');
 add_action('wp_ajax_nopriv_get_dashd_modern_data', 'dashd_api_get_modern_data');
 add_action('wp_ajax_get_dashd_periods_split', 'dashd_api_get_periods_split');
@@ -209,46 +211,25 @@ function dashd_api_is_valid_email_domain($domain) {
 
 function dashd_api_get_allowed_source_map() {
     global $wpdb;
-    static $maps = [];
-    $cache_key = dashd_api_public_cache_key('allowed_sources');
-    if (isset($maps[$cache_key])) return $maps[$cache_key];
-    $cached = get_transient($cache_key);
-    if (is_array($cached)) {
-        return $maps[$cache_key] = $cached;
-    }
-
     $allowed = [];
 
-    $settings_keys = $wpdb->get_col("SELECT source_key FROM " . dashd_table('settings'));
+    $settings_keys = $wpdb->get_results("SELECT id, source_key FROM " . dashd_table('settings'));
     if (is_array($settings_keys)) {
-        foreach ($settings_keys as $key) {
+        foreach ($settings_keys as $row) {
+            $key = (string) $row->source_key;
             $normalized = function_exists('dashd_normalize_source_key')
                 ? dashd_normalize_source_key((string) $key)
                 : sanitize_key((string) $key);
             if ($normalized !== '') {
-                $allowed[$normalized] = true;
+                $allowed[$normalized] = (int) $row->id;
             }
         }
     }
 
-    // Backward compatibility: if source has data records, treat it as known.
-    $record_keys = $wpdb->get_col("SELECT DISTINCT source_key FROM " . dashd_table('data_records'));
-    if (is_array($record_keys)) {
-        foreach ($record_keys as $key) {
-            $normalized = function_exists('dashd_normalize_source_key')
-                ? dashd_normalize_source_key((string) $key)
-                : sanitize_key((string) $key);
-            if ($normalized !== '') {
-                $allowed[$normalized] = true;
-            }
-        }
-    }
-
-    set_transient($cache_key, $allowed, 5 * MINUTE_IN_SECONDS);
-    return $maps[$cache_key] = $allowed;
+    return $allowed;
 }
 
-function dashd_api_is_allowed_source($source) {
+function dashd_api_is_allowed_source($source, $preview = false) {
     $source = function_exists('dashd_normalize_source_key')
         ? dashd_normalize_source_key((string) $source)
         : sanitize_key((string) $source);
@@ -256,14 +237,8 @@ function dashd_api_is_allowed_source($source) {
         return false;
     }
 
-    // Escape hatch for custom setups.
-    $allow_unknown = (bool) apply_filters('dashd_api_allow_unknown_source', false, $source);
-    if ($allow_unknown) {
-        return true;
-    }
-
-    $allowed = dashd_api_get_allowed_source_map();
-    return isset($allowed[$source]);
+    return $preview ? isset(dashd_api_get_allowed_source_map()[$source])
+        : in_array($source, dashd_public_source_keys(), true);
 }
 
 function dashd_api_get_modern_data() {

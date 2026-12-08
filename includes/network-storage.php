@@ -93,6 +93,7 @@ function dashd_register_shared_data_guards() {
         'dashd_add_source', 'dashd_update_source', 'dashd_delete_source',
         'dashd_export_csv', 'dashd_import_csv', 'dashd_export_raw_data', 'dashd_import_raw_data',
         'dashd_manual_sync', 'dashd_save_auto_sync', 'dashd_export_sync_logs', 'dashd_clear_sync_logs',
+        'dashd_publish_source',
     ] as $action) {
         add_action('admin_post_' . $action, 'dashd_require_shared_data_access', 0, 0);
     }

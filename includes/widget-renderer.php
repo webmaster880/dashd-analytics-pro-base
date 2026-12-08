@@ -436,6 +436,7 @@ function dashd_render_front_widget($atts) {
         'lastUpdateFormat' => $last_update_format,
         'lastUpdateMonthCase' => $last_update_month_case,
         'leadNonce' => wp_create_nonce('dashd_capture_lead_' . $table),
+        'sourcePreviewNonce' => dashd_source_preview_nonce(),
     ];
 
     $logo = esc_url_raw((string) get_option('dashd_pdf_logo', ''));
@@ -1397,6 +1398,7 @@ function dashd_render_front_widget($atts) {
             syncPeriodControlVisibility();
 
             let url = `${config.ajax}?action=get_dashd_modern_data&key=${config.key}&lang=${config.lang}`;
+            if (config.sourcePreviewNonce) url += `&source_preview_nonce=${encodeURIComponent(config.sourcePreviewNonce)}`;
             if (config.lastUpdateFormat) url += `&last_update_format=${encodeURIComponent(config.lastUpdateFormat)}`;
             if (config.lastUpdateMonthCase !== 'inherit') url += `&last_update_month_case=${encodeURIComponent(config.lastUpdateMonthCase)}`;
             if (Array.isArray(config.indicatorSpecs) && config.indicatorSpecs.length) {
@@ -2941,6 +2943,7 @@ function dashd_render_front_widget($atts) {
 
                 try {
                     let periodsUrl = `${config.ajax}?action=get_dashd_periods_split&key=${config.key}`;
+                    if (config.sourcePreviewNonce) periodsUrl += `&source_preview_nonce=${encodeURIComponent(config.sourcePreviewNonce)}`;
                     if (Array.isArray(config.indicatorSpecs) && config.indicatorSpecs.length) {
                         periodsUrl += `&indicators=${encodeURIComponent(config.indicatorSpecs.join(','))}`;
                     } else if (Array.isArray(config.indicatorIds) && config.indicatorIds.length) {

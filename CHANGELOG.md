@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [11.10.4] - 2026-12-08
+
+- Added explicit network-wide source publication controlled on the data management site; new sources are private by default, and grants are bound to source IDs.
+- Both read APIs authorize all requested sources before cached responses. Mixed private-source and malformed indicator requests fail closed instead of falling back to a whole source.
+- Added permission- and nonce-protected private previews, separate public/preview caches and cache invalidation on publication changes. Sources with orphaned records no longer become public automatically.
+- Promoted the Stage-verified publication controls to Production; explicitly published existing table1, table2 and table3 to preserve the approved public charts. Other installations must approve their sources after upgrading.
+- Added 42 isolated publication regressions, including actual sources-tab rendering, numeric source keys, permission/nonce enforcement, mixed requests, revocation and private/public cache separation.
+
+## Operations - 2026-12-08
+
+- Transferred shared-data administration on Stage and Production from Ukraine (site ID 2) to the main network site (ID 1), including daily synchronization scheduling and notification settings. Existing shared tables, identifiers, values and record dates were preserved; plugin version remains 11.10.3.
+
 ## [11.10.3] - 2026-12-08
 
 - Restricted previously unguarded release/test PHP entrypoints to CLI before file operations; WP-CLI helpers also require CLI SAPI.

@@ -6,6 +6,19 @@
 
 if (!defined('ABSPATH')) exit;
 
+add_action('admin_post_dashd_publish_source', function () {
+    dashd_enforce_http_method('POST');
+    dashd_require_shared_data_access();
+    if (!current_user_can('manage_options')) dashd_forbidden_response();
+    $source = isset($_POST['source']) && is_string($_POST['source'])
+        ? dashd_normalize_source_key(wp_unslash($_POST['source'])) : '';
+    check_admin_referer('dashd_publish_source_' . $source, 'publication_nonce');
+    $result = dashd_set_source_publication($source, isset($_POST['public']) && $_POST['public'] === '1');
+    if (is_wp_error($result)) wp_die(esc_html($result->get_error_message()));
+    wp_safe_redirect(admin_url('admin.php?page=dashd-settings&tab=sources'));
+    exit;
+});
+
 function dashd_admin_settings_page() {
     global $wpdb;
     $can_manage_data = dashd_can_manage_shared_data();
@@ -516,6 +529,7 @@ function dashd_render_leads_tab() {
 
 function dashd_render_sources_tab($sources) {
     global $wpdb;
+    $public_sources = dashd_public_source_keys();
     
     $src_filter = isset($_GET['source_filter'])
         ? (function_exists('dashd_normalize_source_key') ? dashd_normalize_source_key($_GET['source_filter']) : sanitize_key($_GET['source_filter']))
@@ -637,6 +651,7 @@ function dashd_render_sources_tab($sources) {
 
     <div class="dashd-card" style="margin-top:20px;">
         <h3 style="margin-top:0;"><?php esc_html_e('Connected Sources', 'dashd-analytics-pro'); ?></h3>
+        <p class="description"><?php esc_html_e('New sources are private. Publish a source only when all its records are approved for public access across the network. Administrators can preview private sources on the data management site.', 'dashd-analytics-pro'); ?></p>
         <div class="dashd-table-container">
             <table class="dashd-table" style="width:100%; table-layout: fixed;">
                 <thead>
@@ -655,7 +670,19 @@ function dashd_render_sources_tab($sources) {
                         <td style="overflow: hidden; text-overflow: ellipsis;"><code><?php echo esc_html($s->source_key); ?></code></td>
                         <td><span class="dashd-badge"><?php echo esc_html(strtoupper($s->source_type ?? 'CSV')); ?></span></td>
                         <td><strong><?php echo esc_html($s->api_method ?? 'GET'); ?></strong></td>
-                        <td style="text-align:left; white-space: normal; word-wrap: break-word;"><?php echo esc_html($s->source_label); ?></td>
+                        <td style="text-align:left; white-space: normal; word-wrap: break-word;">
+                            <?php echo esc_html($s->source_label); ?>
+                            <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" style="margin:8px 0 0;">
+                                <input type="hidden" name="action" value="dashd_publish_source">
+                                <input type="hidden" name="source" value="<?php echo esc_attr($s->source_key); ?>">
+                                <?php wp_nonce_field('dashd_publish_source_' . $s->source_key, 'publication_nonce'); ?>
+                                <label style="display:block; margin-bottom:6px;">
+                                    <input type="checkbox" name="public" value="1" <?php checked(in_array($s->source_key, $public_sources, true)); ?>>
+                                    <?php esc_html_e('Public source', 'dashd-analytics-pro'); ?>
+                                </label>
+                                <button type="submit" class="button button-secondary dashd-admin-action-button"><?php esc_html_e('Save visibility', 'dashd-analytics-pro'); ?></button>
+                            </form>
+                        </td>
                         
                         <td style="text-align:left; font-size:11px; color:#646970; white-space: normal; word-break: break-all;">
                             <div style="color:#2271b1; font-weight:600; margin-bottom:3px;"><?php echo esc_html($s->source_url); ?></div>
