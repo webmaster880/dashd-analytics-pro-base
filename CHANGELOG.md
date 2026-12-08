@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [11.10.1] - 2026-12-08
+
+- Fixed the default country palette: Ukraine `#7FD3F7`, Armenia `#BEE00F`, Moldova `#AF9BE2`, Georgia `#336DFF`, including translated country labels and existing widgets using the standard palette.
+- Default country colors no longer depend on country ordering. Custom palettes and other presets retain their existing behavior.
+
 ## [11.10.0] - 2026-11-09
 
 - Added opt-in network storage for analytical data with a WP-CLI plan, copy, enable, and rollback flow. The authoritative site supplies the shared data; local tables and saved indicator IDs are preserved.

@@ -202,6 +202,25 @@ if (!function_exists('dashd_get_indicator_source_map')) {
     }
 }
 
+function dashd_default_country_colors() {
+    global $wpdb;
+    static $cache = [];
+    $scope = dashd_table('countries') . ':' . dashd_data_option('dashd_cache_ver', '0');
+    if (isset($cache[$scope])) return $cache[$scope];
+    $canonical = ['ukraine' => '#7FD3F7', 'armenia' => '#BEE00F', 'moldova' => '#AF9BE2', 'georgia' => '#336DFF'];
+    $colors = $canonical;
+    $rows = $wpdb->get_results('SELECT name_en, name_uk, name_hy, name_ro, name_ka FROM ' . dashd_table('countries'));
+    foreach ((array) $rows as $row) {
+        $color = $canonical[strtolower(trim((string) $row->name_en))] ?? null;
+        if ($color === null) continue;
+        foreach ((array) $row as $name) {
+            $name = trim((string) $name);
+            if ($name !== '') $colors[$name] = $color;
+        }
+    }
+    return $cache[$scope] = $colors;
+}
+
 function dashd_render_front_widget($atts) {
     $a = shortcode_atts([
         'table'  => '',
@@ -335,6 +354,8 @@ function dashd_render_front_widget($atts) {
     if (empty($colors)) {
         $colors = $default_colors;
     }
+    $use_default_country_colors = $palette_mode !== 'custom'
+        && array_map('strtoupper', $colors) === $default_colors;
 
     $country_order = [];
     foreach (preg_split('/[,\n;]+/', (string) ($a['country_order'] ?? '')) ?: [] as $country_name) {
@@ -395,6 +416,7 @@ function dashd_render_front_widget($atts) {
         'lang'      => $lang,
         'colors'    => $colors,
         'paletteMode' => $palette_mode,
+        'defaultCountryColors' => $use_default_country_colors ? dashd_default_country_colors() : [],
         'weight'    => $weight,
         'ajax'      => $ajax_url,
         'viewMode'  => $mode,
@@ -1002,6 +1024,9 @@ function dashd_render_front_widget($atts) {
         };
 
         const countryColorMap = new Map();
+        const defaultCountryColors = new Map(
+            Object.entries(config.defaultCountryColors || {}).map(([name, color]) => [normalizeCountryName(name), color])
+        );
         const hashString = (value) => {
             const input = String(value ?? '').toLowerCase().trim();
             let hash = 0;
@@ -1016,6 +1041,8 @@ function dashd_render_front_widget($atts) {
             if (!palette.length) return '#1e87f0';
 
             const key = String(countryName ?? '').trim();
+            const defaultColor = defaultCountryColors.get(normalizeCountryName(key));
+            if (config.paletteMode !== 'custom' && defaultColor) return defaultColor;
             if (config.paletteMode === 'custom') {
                 const position = preferredCountryOrderMap.get(normalizeCountryName(key));
                 if (position !== undefined) {

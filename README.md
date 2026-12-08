@@ -4,7 +4,7 @@ DashD Analytics Pro Engine — WordPress-плагин для импорта, н�
 
 ## Version Info
 
-- Stable version: `11.10.0`
+- Stable version: `11.10.1`
 - Plugin file: `dashd-analytics-pro.php`
 - PHP: `7.4+`
 - WordPress: `6.4+`
@@ -293,13 +293,18 @@ Parameters:
 - `height` — высота графика (default: `420px`).
 
 В конструкторе и редакторах Elementor, Gutenberg и YOOtheme Pro выберите
+`DashD Default` для фиксированных цветов стран: Ukraine — `#7FD3F7`,
+Armenia — `#BEE00F`, Moldova — `#AF9BE2`, Georgia — `#336DFF`.
+Эта привязка учитывает переводы названий из справочника и не зависит от сортировки.
+Она также применяется к старым графикам с сохранённой стандартной палитрой.
+Другие пресеты сохраняют своё оформление. Выберите
 `Custom Palette`, чтобы открыть ручной ввод цветов. Укажите страны в
 `Country Display Order` в нужном порядке и задайте цвета в том же порядке.
 Например, при `country_order="Ukraine, Moldova, Georgia"` палитра
 `colors="#336DFF,#AF9BE2,#BEE00F"` назначит эти цвета Украине, Молдове и
 Грузии соответственно. Выбор пресета не меняет уже введённые ручные цвета:
 они снова применятся при возврате к `Custom Palette`. Старые виджеты без
-`palette_mode` продолжают работать с прежними сохранёнными цветами.
+`palette_mode` продолжают работать с прежними сохранёнными нестандартными цветами.
 
 ---
 
@@ -533,7 +538,7 @@ Full changelog is maintained in:
 
 - `CHANGELOG.md`
 
-Latest release: `11.10.0`
+Latest release: `11.10.1`
 ---
 
 ## Notes
