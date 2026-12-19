@@ -1,0 +1,1487 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DashD Analytics Pro Engine 11.10.5\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 23:25+0200\n"
+"PO-Revision-Date: 2026-12-19 22:19+0000\n"
+"Last-Translator: DashD team\n"
+"Language-Team: Georgian\n"
+"Language: ka_GE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: dashd-analytics-pro\n"
+
+#: includes/admin-settings.php:106
+msgid "A DashD update is available."
+msgstr ""
+
+#: includes/source-publication.php:39
+msgid "A data operation is running. Please try again."
+msgstr ""
+
+#: includes/admin-settings.php:300
+msgid "A light, diagonal text spanning across the report page."
+msgstr ""
+
+#: includes/admin-settings.php:435
+msgid "API Integrations & Webhooks"
+msgstr ""
+
+#: includes/admin-display-settings.php:21 includes/admin-settings.php:228
+#: includes/admin-settings.php:349 includes/admin-settings.php:367
+#: includes/admin-settings.php:1763 includes/admin-settings.php:1868
+#: includes/admin-settings.php:1979 includes/admin-settings.php:2043
+#: includes/admin-settings.php:2093 includes/admin-settings.php:2249
+#: includes/admin-settings.php:2285 includes/admin-settings.php:2469
+#: includes/admin-settings.php:2507 includes/admin-settings.php:2658
+#: includes/admin-settings.php:2700 includes/admin-ui.php:179
+#: includes/admin-ui.php:202 includes/admin-ui.php:242
+#: includes/admin-ui.php:276
+msgid "Access denied"
+msgstr ""
+
+#: dashd-analytics-pro.php:247 includes/source-publication.php:31
+msgid "Access denied."
+msgstr ""
+
+#: includes/admin-settings.php:502 includes/admin-settings.php:664
+msgid "Action"
+msgstr ""
+
+#: includes/admin-ui.php:149
+msgid "Active Sources"
+msgstr ""
+
+#: includes/admin-settings.php:769
+msgid "Add"
+msgstr ""
+
+#: includes/admin-settings.php:856
+msgid "Add or update a single raw data point for the selected source."
+msgstr ""
+
+#: includes/admin-ui.php:89
+msgid "Added"
+msgstr ""
+
+#: includes/widget-renderer.php:625
+msgid "All Countries"
+msgstr "ყველა ქვეყანა"
+
+#: includes/admin-settings.php:87
+msgid "All data is up to date."
+msgstr ""
+
+#: includes/admin-settings.php:827
+msgid "All records"
+msgstr ""
+
+#: includes/admin-settings.php:96
+msgid "All records, snapshots, leads, and sync logs have been permanently deleted."
+msgstr ""
+
+#: includes/widget-renderer.php:638
+msgid "An error occurred."
+msgstr "მოხდა შეცდომა."
+
+#: includes/widget-renderer.php:496 includes/widget-renderer.php:626
+msgid "Analytics Overview"
+msgstr "ანალიტიკის მიმოხილვა"
+
+#: dashd-analytics-pro.php:591 includes/integrations/elementor.php:106
+msgid "Analytics Pro"
+msgstr ""
+
+#: includes/admin-ui.php:132
+msgid "Analytics Pro Dashboard"
+msgstr ""
+
+#: includes/admin-settings.php:37
+msgid "Analytics Pro Settings"
+msgstr ""
+
+#: includes/admin-display-settings.php:95
+msgid "Applies to full and abbreviated month names. Charts can override these defaults in their own settings."
+msgstr ""
+
+#: includes/admin-ui.php:43
+msgid "Are you absolutely sure you want to wipe all plugin data (records, snapshots, leads, logs)? This cannot be undone!"
+msgstr ""
+
+#: includes/admin-settings.php:1559
+msgid "Are you sure? This will delete the item AND ALL its data records from the database!"
+msgstr ""
+
+#: includes/admin-settings.php:1506
+msgid "Armenian"
+msgstr ""
+
+#: includes/admin-constructor.php:126 includes/admin-display-settings.php:92
+#: includes/integrations/elementor.php:248
+msgid "As in the page language"
+msgstr ""
+
+#: includes/admin-ui.php:26
+msgid "Auto-Synchronization (WP Cron)"
+msgstr ""
+
+#: includes/admin-settings.php:436
+msgid "Automate your workflow by sending data to external services (Zapier, HubSpot, Slack, etc.)."
+msgstr ""
+
+#: includes/admin-settings.php:107
+#, php-format
+msgid "Available plugin updates: %d."
+msgstr ""
+
+#: includes/integrations/elementor.php:151
+msgid "Axis Scale"
+msgstr ""
+
+#: includes/admin-constructor.php:60 includes/widget-renderer.php:500
+#: includes/widget-renderer.php:521
+msgid "Bar"
+msgstr "სვეტოვანი"
+
+#: includes/integrations/elementor.php:158
+msgid "Bar Orientation"
+msgstr ""
+
+#: includes/integrations/elementor.php:165 includes/widget-renderer.php:541
+msgid "Bar Type"
+msgstr "სვეტების ტიპი"
+
+#: includes/admin-constructor.php:76
+msgid "Bar Type: Normal"
+msgstr ""
+
+#: includes/admin-constructor.php:75
+msgid "Bar Type: Stacked"
+msgstr ""
+
+#: includes/admin-constructor.php:71
+msgid "Bar: Horizontal"
+msgstr ""
+
+#: includes/admin-constructor.php:72
+msgid "Bar: Vertical"
+msgstr ""
+
+#: includes/widget-renderer.php:534
+msgid "Bars"
+msgstr "სვეტები"
+
+#: includes/admin-settings.php:905
+msgid "Bulk Delete Raw Data"
+msgstr ""
+
+#: includes/admin-settings.php:415
+msgid "CRM webhook was not saved: use a valid public HTTP(S) URL (local/private addresses are blocked)."
+msgstr ""
+
+#: includes/admin-settings.php:1700
+msgid "CSV file is too large."
+msgstr ""
+
+#: includes/admin-settings.php:2339 includes/admin-settings.php:2536
+msgid "CSV has too many columns."
+msgstr ""
+
+#: includes/admin-settings.php:1419
+msgid "Calculated indicator added."
+msgstr ""
+
+#: includes/admin-settings.php:1408
+msgid "Calculated indicator was not added: invalid name or formula format."
+msgstr ""
+
+#: includes/admin-settings.php:749
+msgid "Cancel"
+msgstr ""
+
+#: includes/admin-settings.php:1474
+msgid "Changes saved."
+msgstr ""
+
+#: includes/admin-settings.php:137
+msgid "Charts use the shared network data. A network administrator manages sources and synchronization on the designated data site."
+msgstr ""
+
+#: includes/admin-settings.php:111
+msgid "Check result expired. Run Check updates now again to see current versions."
+msgstr ""
+
+#: includes/admin-settings.php:45
+msgid "Check updates now"
+msgstr ""
+
+#: includes/admin-settings.php:105
+#, php-format
+msgid "Checked WordPress.org and GitHub. DashD installed: %1$s; latest release: %2$s."
+msgstr ""
+
+#: includes/admin-settings.php:322
+msgid "Choose Company Logo"
+msgstr ""
+
+#: includes/admin-settings.php:282
+msgid "Choose from Media Library"
+msgstr ""
+
+#: includes/admin-display-settings.php:70
+msgid "Choose how the last data update is displayed in all charts and PDF reports."
+msgstr ""
+
+#: includes/admin-ui.php:79
+msgid "Clear Sync Logs"
+msgstr ""
+
+#: includes/admin-ui.php:75
+msgid "Clear all sync logs? This cannot be undone."
+msgstr ""
+
+#: includes/integrations/elementor.php:261
+msgid "Color Palette"
+msgstr ""
+
+#: includes/admin-constructor.php:164
+msgid "Color Palette:"
+msgstr ""
+
+#: includes/admin-constructor.php:115
+msgid "Comma-separated country names. Example: Ukraine, Moldova, Georgia, Armenia. Unlisted countries will be shown after listed ones."
+msgstr ""
+
+#: includes/admin-settings.php:279
+msgid "Company Logo (Top Right):"
+msgstr ""
+
+#: includes/admin-settings.php:653
+msgid "Connected Sources"
+msgstr ""
+
+#: dashd-analytics-pro.php:592
+msgid "Constructor 🎨"
+msgstr ""
+
+#: includes/admin-constructor.php:132
+msgid "Controls Visibility:"
+msgstr ""
+
+#: includes/source-publication.php:51
+msgid "Could not save publication settings."
+msgstr ""
+
+#: includes/admin-ui.php:141
+msgid "Countries"
+msgstr ""
+
+#: includes/admin-settings.php:142
+msgid "Countries Translation"
+msgstr ""
+
+#: includes/admin-settings.php:868 includes/admin-settings.php:924
+msgid "Country"
+msgstr ""
+
+#: includes/integrations/elementor.php:254
+msgid "Country Display Order"
+msgstr ""
+
+#: includes/admin-constructor.php:112
+msgid "Country Display Order (optional):"
+msgstr ""
+
+#: includes/admin-constructor.php:170 includes/integrations/elementor.php:270
+msgid "Custom Palette"
+msgstr ""
+
+#: includes/integrations/elementor.php:276
+msgid "Custom Palette (HEX colors in country order)"
+msgstr ""
+
+#: includes/admin-display-settings.php:81
+msgid "Custom format"
+msgstr ""
+
+#: includes/admin-ui.php:41
+msgid "Danger Zone: Wipe Data"
+msgstr ""
+
+#: includes/admin-constructor.php:24 includes/integrations/elementor.php:265
+msgid "DashD Default"
+msgstr ""
+
+#: includes/integrations/elementor.php:122
+msgid "Dashboard Settings"
+msgstr ""
+
+#: includes/admin-constructor.php:149
+msgid "Data Quality Warnings:"
+msgstr ""
+
+#: includes/admin-settings.php:802
+msgid "Data Source:"
+msgstr ""
+
+#: includes/admin-settings.php:141
+msgid "Data Sources & Raw Data"
+msgstr ""
+
+#: includes/admin-settings.php:743 includes/admin-settings.php:767
+msgid "Data URL (API Endpoint)"
+msgstr ""
+
+#: includes/admin-settings.php:825
+msgid "Data quality:"
+msgstr ""
+
+#: includes/admin-settings.php:96
+msgid "Data wiped."
+msgstr ""
+
+#: includes/admin-settings.php:498 includes/admin-ui.php:89
+msgid "Date & Time"
+msgstr ""
+
+#: includes/admin-display-settings.php:76
+msgid "Date format"
+msgstr ""
+
+#: includes/admin-settings.php:129
+msgid "Date format saved."
+msgstr ""
+
+#: includes/admin-constructor.php:57
+msgid "Default Mode & Scale:"
+msgstr ""
+
+#: includes/integrations/elementor.php:144
+msgid "Default View Mode"
+msgstr ""
+
+#: includes/admin-settings.php:913 includes/admin-settings.php:974
+msgid "Delete Selected"
+msgstr ""
+
+#: includes/admin-settings.php:965
+msgid "Delete selected records? This action cannot be undone."
+msgstr ""
+
+#: includes/admin-settings.php:513
+msgid "Delete this lead?"
+msgstr ""
+
+#: includes/admin-settings.php:699
+msgid "Delete this source?"
+msgstr ""
+
+#: includes/admin-ui.php:89
+msgid "Details"
+msgstr ""
+
+#: includes/admin-settings.php:156
+msgid "Dictionaries Actions:"
+msgstr ""
+
+#: includes/admin-ui.php:32
+msgid "Disabled"
+msgstr ""
+
+#: includes/admin-constructor.php:105
+msgid "Disabled (Free Download)"
+msgstr ""
+
+#: includes/admin-settings.php:147
+msgid "Display"
+msgstr ""
+
+#: includes/admin-constructor.php:62 includes/widget-renderer.php:502
+#: includes/widget-renderer.php:523
+msgid "Donut"
+msgstr "რგოლოვანი"
+
+#: includes/widget-renderer.php:643
+msgid "Donut view is not suitable for negative values. Showing bar view instead."
+msgstr "რგოლოვანი დიაგრამა უარყოფითი მნიშვნელობებისთვის არ გამოდგება. მის ნაცვლად ნაჩვენებია სვეტოვანი დიაგრამა."
+
+#: includes/widget-renderer.php:581
+msgid "Download Dashboard as PDF"
+msgstr "დაფის PDF ფორმატში ჩამოტვირთვა"
+
+#: includes/widget-renderer.php:578
+msgid "Download Data as CSV"
+msgstr "მონაცემების CSV ფორმატში ჩამოტვირთვა"
+
+#: includes/widget-renderer.php:471
+msgid "Download Report"
+msgstr "ანგარიშის ჩამოტვირთვა"
+
+#: includes/admin-settings.php:500
+msgid "Download Type"
+msgstr ""
+
+#: includes/admin-settings.php:488
+msgid "Download as CSV"
+msgstr ""
+
+#: includes/admin-settings.php:726
+msgid "Edit Source"
+msgstr ""
+
+#: includes/admin-settings.php:943 includes/admin-settings.php:1187
+msgid "Edit Value"
+msgstr ""
+
+#: includes/admin-settings.php:696
+msgid "Edit source"
+msgstr ""
+
+#: includes/admin-settings.php:499
+msgid "Email Address"
+msgstr ""
+
+#: includes/admin-constructor.php:21 includes/integrations/elementor.php:267
+msgid "Emerald Nature"
+msgstr ""
+
+#: includes/admin-ui.php:33
+msgid "Enabled (Daily)"
+msgstr ""
+
+#: includes/admin-constructor.php:106
+msgid "Enabled (Require Email)"
+msgstr ""
+
+#: includes/admin-constructor.php:93
+#, php-format
+msgid "End: %s"
+msgstr ""
+
+#: includes/admin-constructor.php:91 includes/integrations/elementor.php:185
+msgid "End: All"
+msgstr ""
+
+#: includes/admin-settings.php:1490
+msgid "English (Key)"
+msgstr ""
+
+#: includes/admin-settings.php:966
+msgid "Error deleting selected records."
+msgstr ""
+
+#: includes/widget-renderer.php:636
+msgid "Error generating PDF."
+msgstr "PDF-ის შექმნისას მოხდა შეცდომა."
+
+#: includes/admin-settings.php:963
+msgid "Error updating value."
+msgstr ""
+
+#: includes/admin-settings.php:779
+msgid "Export All Raw Data"
+msgstr ""
+
+#: includes/admin-settings.php:483
+msgid "Export Leads:"
+msgstr ""
+
+#: includes/admin-constructor.php:103
+msgid "Export Protection (Gated Content):"
+msgstr ""
+
+#: includes/admin-ui.php:69
+msgid "Export Sync Logs (CSV)"
+msgstr ""
+
+#: includes/admin-settings.php:162
+msgid "Export Tab to CSV"
+msgstr ""
+
+#: includes/admin-settings.php:2070
+msgid "Failed to delete records."
+msgstr ""
+
+#: includes/admin-settings.php:133
+msgid "Failed to save date format. Please try again."
+msgstr ""
+
+#: includes/admin-settings.php:969 includes/admin-settings.php:2201
+msgid "Failed to save raw data point."
+msgstr ""
+
+#: includes/admin-settings.php:125
+msgid "Failed to save update cache TTL. Please try again."
+msgstr ""
+
+#: includes/admin-ui.php:15
+msgid "Fetch the latest data from all connected remote CSV sources."
+msgstr ""
+
+#: includes/admin-settings.php:1652
+msgid "File upload was interrupted. Please try again."
+msgstr ""
+
+#: includes/integrations/elementor.php:280
+msgid "First color belongs to the first country in Country Display Order."
+msgstr ""
+
+#: includes/admin-settings.php:304
+msgid "Footer Signature:"
+msgstr ""
+
+#: includes/admin-display-settings.php:85
+msgid "Format template"
+msgstr ""
+
+#: includes/integrations/elementor.php:191
+msgid "Gated Content (Require Email)"
+msgstr ""
+
+#: includes/admin-settings.php:1508
+msgid "Georgian"
+msgstr ""
+
+#: includes/github-updater.php:501
+#, php-format
+msgid "GitHub update check failed: %s"
+msgstr ""
+
+#: includes/github-updater.php:450
+msgid "GitHub update checks are disabled by a filter."
+msgstr ""
+
+#: includes/admin-ui.php:14
+msgid "Global Synchronization"
+msgstr ""
+
+#: includes/admin-ui.php:157
+msgid "Global synchronization, schedule controls, data wipe actions, and sync logs are now managed in Settings tabs."
+msgstr ""
+
+#: includes/admin-constructor.php:52
+msgid "Hold Cmd/Ctrl to select multiple indicators for one chart."
+msgstr ""
+
+#: includes/widget-renderer.php:509 includes/widget-renderer.php:536
+msgid "Horizontal"
+msgstr "ჰორიზონტალური"
+
+#: includes/admin-constructor.php:108
+msgid "If enabled, users will be prompted to enter their email before downloading CSV or PDF reports."
+msgstr ""
+
+#: includes/admin-settings.php:788
+msgid "Import Raw Data"
+msgstr ""
+
+#: includes/admin-settings.php:174
+msgid "Import Tab CSV"
+msgstr ""
+
+#: includes/integrations/elementor.php:231
+msgid "Include negative values in charts, tables, and exports."
+msgstr ""
+
+#: includes/admin-settings.php:860 includes/admin-settings.php:923
+#: includes/widget-renderer.php:627
+msgid "Indicator"
+msgstr "მაჩვენებელი"
+
+#: includes/admin-ui.php:145
+msgid "Indicators"
+msgstr ""
+
+#: includes/integrations/elementor.php:127
+msgid "Indicators (Data Source)"
+msgstr ""
+
+#: includes/admin-constructor.php:39
+msgid "Indicators (Data Source):"
+msgstr ""
+
+#: includes/admin-settings.php:143
+msgid "Indicators Translation"
+msgstr ""
+
+#: includes/admin-settings.php:412
+msgid "Integrations saved."
+msgstr ""
+
+#: includes/admin-settings.php:2532
+msgid "Invalid CSV"
+msgstr ""
+
+#: dashd-analytics-pro.php:885
+msgid "Invalid SVG markup."
+msgstr ""
+
+#: includes/admin-settings.php:122
+msgid "Invalid cache TTL value. Use a number between 12 and 24 hours."
+msgstr ""
+
+#: includes/admin-settings.php:1715 includes/admin-settings.php:1727
+msgid "Invalid file type. Please upload a valid CSV."
+msgstr ""
+
+#: includes/admin-settings.php:2120
+msgid "Invalid indicator or country."
+msgstr ""
+
+#: includes/admin-settings.php:1993 includes/admin-settings.php:2131
+msgid "Invalid numeric value."
+msgstr ""
+
+#: includes/admin-settings.php:2335
+msgid "Invalid or empty CSV file."
+msgstr ""
+
+#: dashd-analytics-pro.php:612
+msgid "Invalid preview request."
+msgstr ""
+
+#: includes/admin-settings.php:2126
+msgid "Invalid quarter."
+msgstr ""
+
+#: includes/admin-settings.php:1986
+msgid "Invalid record ID."
+msgstr ""
+
+#: dashd-analytics-pro.php:229 dashd-analytics-pro.php:233
+#: includes/analytics-api.php:31
+msgid "Invalid request method."
+msgstr ""
+
+#: includes/admin-settings.php:2102
+msgid "Invalid source key."
+msgstr ""
+
+#: includes/admin-settings.php:2123
+msgid "Invalid year."
+msgstr ""
+
+#: includes/admin-settings.php:1387
+msgid "Item and ALL its data were permanently deleted."
+msgstr ""
+
+#: includes/admin-settings.php:659
+msgid "Key"
+msgstr ""
+
+#: includes/admin-settings.php:662 includes/admin-settings.php:739
+#: includes/admin-settings.php:766
+msgid "Label"
+msgstr ""
+
+#: includes/widget-renderer.php:630
+msgid "Last updated:"
+msgstr "ბოლო განახლება:"
+
+#: includes/admin-constructor.php:120 includes/admin-display-settings.php:69
+#: includes/integrations/elementor.php:235
+msgid "Last updated: date format"
+msgstr ""
+
+#: includes/admin-settings.php:355
+msgid "Lead deleted."
+msgstr ""
+
+#: includes/admin-settings.php:146
+msgid "Leads (Emails) 📩"
+msgstr ""
+
+#: includes/integrations/elementor.php:136
+msgid "Legacy Source (fallback)"
+msgstr ""
+
+#: includes/widget-renderer.php:505
+msgid "Lin"
+msgstr "წრფივი"
+
+#: includes/admin-constructor.php:61 includes/widget-renderer.php:501
+#: includes/widget-renderer.php:522
+msgid "Line"
+msgstr "ხაზოვანი"
+
+#: includes/admin-constructor.php:65 includes/widget-renderer.php:529
+msgid "Linear"
+msgstr "წრფივი"
+
+#: includes/admin-constructor.php:200
+msgid "Loading preview..."
+msgstr ""
+
+#: includes/admin-constructor.php:66 includes/widget-renderer.php:506
+msgid "Log"
+msgstr "ლოგ."
+
+#: includes/widget-renderer.php:644
+msgid "Log scale is not suitable for negative values. Showing linear scale instead."
+msgstr "ლოგარითმული სკალა უარყოფითი მნიშვნელობებისთვის არ გამოდგება. მის ნაცვლად გამოყენებულია წრფივი სკალა."
+
+#: includes/widget-renderer.php:530
+msgid "Logarithmic"
+msgstr "ლოგარითმული"
+
+#: includes/admin-settings.php:149
+msgid "Logs"
+msgstr ""
+
+#: includes/admin-ui.php:64
+msgid "Logs Actions:"
+msgstr ""
+
+#: includes/admin-constructor.php:127 includes/admin-display-settings.php:93
+#: includes/integrations/elementor.php:249
+msgid "Lowercase (october / oct)"
+msgstr ""
+
+#: includes/admin-settings.php:184
+msgid "Manage Country Names"
+msgstr ""
+
+#: includes/admin-settings.php:186
+msgid "Manage Indicator Names"
+msgstr ""
+
+#: includes/admin-settings.php:854
+msgid "Manual Raw Data Entry"
+msgstr ""
+
+#: includes/admin-constructor.php:123 includes/admin-display-settings.php:90
+#: includes/integrations/elementor.php:243
+msgid "Month name"
+msgstr ""
+
+#: includes/admin-settings.php:942 includes/admin-settings.php:977
+msgid "Needs review"
+msgstr ""
+
+#: includes/admin-settings.php:892 includes/admin-settings.php:976
+msgid "Negative value: keep it for review and verify with the data owner."
+msgstr ""
+
+#: includes/admin-settings.php:828
+msgid "Negative values"
+msgstr ""
+
+#: includes/admin-settings.php:967
+msgid "Network error during delete."
+msgstr ""
+
+#: includes/admin-settings.php:970
+msgid "Network error during raw data save."
+msgstr ""
+
+#: includes/admin-settings.php:964
+msgid "Network error during update."
+msgstr ""
+
+#: includes/admin-settings.php:90
+msgid "Network synchronization is already running or could not acquire its lock."
+msgstr ""
+
+#: includes/admin-settings.php:654
+msgid "New sources are private. Publish a source only when all its records are approved for public access across the network. Administrators can preview private sources on the data management site."
+msgstr ""
+
+#: includes/admin-settings.php:844
+msgid "Next"
+msgstr ""
+
+#: includes/github-updater.php:372
+msgid "No changelog provided in the latest GitHub release."
+msgstr ""
+
+#: includes/widget-renderer.php:640
+msgid "No chart periods are available. Please try again."
+msgstr "დიაგრამისთვის პერიოდები ხელმისაწვდომი არ არის. გთხოვთ, სცადოთ ხელახლა."
+
+#: includes/admin-settings.php:2260
+msgid "No data to export in this tab."
+msgstr ""
+
+#: includes/admin-settings.php:1654 includes/admin-settings.php:1673
+msgid "No file uploaded."
+msgstr ""
+
+#: includes/admin-constructor.php:48
+msgid "No indicators available yet"
+msgstr ""
+
+#: includes/admin-settings.php:522
+msgid "No leads collected yet."
+msgstr ""
+
+#: includes/admin-settings.php:1769
+msgid "No leads found."
+msgstr ""
+
+#: includes/admin-settings.php:106
+msgid "No newer DashD release is available."
+msgstr ""
+
+#: includes/admin-settings.php:2482
+msgid "No raw data found."
+msgstr ""
+
+#: includes/admin-settings.php:954 includes/admin-settings.php:978
+msgid "No records found for this source."
+msgstr ""
+
+#: includes/admin-settings.php:805
+msgid "No sources connected"
+msgstr ""
+
+#: includes/admin-ui.php:92 includes/admin-ui.php:248
+msgid "No sync logs available yet."
+msgstr ""
+
+#: includes/admin-settings.php:2062
+msgid "No valid record IDs provided."
+msgstr ""
+
+#: includes/integrations/elementor.php:170 includes/widget-renderer.php:514
+#: includes/widget-renderer.php:544
+msgid "Normal"
+msgstr "ჩვეულებრივი"
+
+#: includes/admin-settings.php:1998 includes/admin-settings.php:2006
+#: includes/admin-settings.php:2135 includes/admin-settings.php:2143
+msgid "Numeric value is out of allowed range."
+msgstr ""
+
+#: includes/admin-settings.php:1690
+msgid "Only CSV files are allowed."
+msgstr ""
+
+#: includes/admin-ui.php:160
+msgid "Open Data Sources & Raw Data"
+msgstr ""
+
+#: includes/admin-ui.php:163
+msgid "Open Logs"
+msgstr ""
+
+#: includes/admin-ui.php:155
+msgid "Operational Controls Moved"
+msgstr ""
+
+#: includes/admin-constructor.php:98
+msgid "Optional chart period window. Leave both fields as All to show every available period."
+msgstr ""
+
+#: includes/integrations/elementor.php:257
+msgid "Optional comma-separated names (e.g. Ukraine, Moldova, Georgia, Armenia)."
+msgstr ""
+
+#: includes/integrations/elementor.php:178
+msgid "Optional lower bound for chart periods."
+msgstr ""
+
+#: includes/integrations/elementor.php:187
+msgid "Optional upper bound for chart periods."
+msgstr ""
+
+#: includes/admin-settings.php:263
+msgid "PDF Branding settings saved successfully."
+msgstr ""
+
+#: includes/admin-settings.php:145
+msgid "PDF Branding 🎨"
+msgstr ""
+
+#: includes/admin-settings.php:273
+msgid "PDF Export Branding"
+msgstr ""
+
+#: includes/widget-renderer.php:635
+msgid "PDF libraries are still loading. Please try again in a second."
+msgstr "PDF-ის ბიბლიოთეკები ჯერ იტვირთება. გთხოვთ, ცოტა ხანში სცადოთ ხელახლა."
+
+#: includes/admin-settings.php:922
+msgid "Period"
+msgstr ""
+
+#: includes/integrations/elementor.php:183
+msgid "Period End"
+msgstr ""
+
+#: includes/admin-constructor.php:82
+msgid "Period Range:"
+msgstr ""
+
+#: includes/integrations/elementor.php:174
+msgid "Period Start"
+msgstr ""
+
+#: includes/widget-renderer.php:634
+msgid "Please enter a valid email address."
+msgstr "გთხოვთ, შეიყვანოთ მოქმედი ელფოსტის მისამართი."
+
+#: includes/widget-renderer.php:472
+msgid "Please enter your email address to unlock the export functionality."
+msgstr "ექსპორტის გასააქტიურებლად შეიყვანეთ თქვენი ელფოსტის მისამართი."
+
+#: includes/admin-settings.php:968
+msgid "Please fill all fields for manual entry."
+msgstr ""
+
+#: includes/admin-settings.php:843
+msgid "Prev"
+msgstr ""
+
+#: includes/admin-display-settings.php:72
+msgid "Preview unavailable. Check the format or try again."
+msgstr ""
+
+#: includes/admin-display-settings.php:98
+msgid "Preview:"
+msgstr ""
+
+#: includes/admin-constructor.php:20 includes/integrations/elementor.php:266
+msgid "Professional Blue"
+msgstr ""
+
+#: includes/admin-settings.php:681
+msgid "Public source"
+msgstr ""
+
+#: includes/admin-settings.php:880 includes/widget-renderer.php:552
+msgid "Quarter"
+msgstr "კვარტალი"
+
+#: includes/admin-settings.php:775
+msgid "Raw Data Management:"
+msgstr ""
+
+#: includes/admin-settings.php:971
+msgid "Raw data point added."
+msgstr ""
+
+#: includes/admin-settings.php:973
+msgid "Raw data point is unchanged."
+msgstr ""
+
+#: includes/admin-settings.php:972
+msgid "Raw data point updated."
+msgstr ""
+
+#: includes/admin-settings.php:2014
+msgid "Raw data record not found."
+msgstr ""
+
+#: includes/admin-ui.php:86
+msgid "Recent Sync Logs"
+msgstr ""
+
+#: includes/admin-settings.php:815
+msgid "Records per page:"
+msgstr ""
+
+#: includes/admin-constructor.php:187
+msgid "Refresh & Preview"
+msgstr ""
+
+#: includes/widget-renderer.php:569
+msgid "Retry loading"
+msgstr "ხელახლა ჩატვირთვა"
+
+#: includes/admin-settings.php:1507
+msgid "Romanian"
+msgstr ""
+
+#: dashd-analytics-pro.php:875
+msgid "SVG file is empty or unreadable."
+msgstr ""
+
+#: dashd-analytics-pro.php:869 dashd-analytics-pro.php:880
+msgid "SVG file is too large."
+msgstr ""
+
+#: dashd-analytics-pro.php:852
+msgid "SVG upload is allowed for administrators only."
+msgstr ""
+
+#: includes/admin-settings.php:310
+msgid "Save Branding"
+msgstr ""
+
+#: includes/admin-settings.php:1568
+msgid "Save Changes"
+msgstr ""
+
+#: includes/admin-settings.php:896
+msgid "Save Data Point"
+msgstr ""
+
+#: includes/admin-settings.php:476
+msgid "Save Integrations"
+msgstr ""
+
+#: includes/admin-ui.php:35
+msgid "Save Schedule"
+msgstr ""
+
+#: includes/admin-settings.php:748
+msgid "Save Source"
+msgstr ""
+
+#: includes/admin-settings.php:60
+msgid "Save TTL"
+msgstr ""
+
+#: includes/admin-display-settings.php:102
+msgid "Save date format"
+msgstr ""
+
+#: includes/admin-settings.php:683
+msgid "Save visibility"
+msgstr ""
+
+#: includes/integrations/elementor.php:264
+msgid "Saved Colors (Existing Widgets)"
+msgstr ""
+
+#: includes/widget-renderer.php:527
+msgid "Scale"
+msgstr "სკალა"
+
+#: includes/admin-settings.php:93
+msgid "Schedule updated."
+msgstr ""
+
+#: includes/admin-settings.php:920
+msgid "Select all rows"
+msgstr ""
+
+#: includes/integrations/elementor.php:132
+msgid "Select one or more indicators. Source is resolved from indicator tokens."
+msgstr ""
+
+#: includes/admin-settings.php:908
+msgid "Select one or more rows and delete them. This operation is irreversible."
+msgstr ""
+
+#: includes/admin-settings.php:933 includes/admin-settings.php:1211
+msgid "Select row"
+msgstr ""
+
+#: includes/admin-settings.php:2155
+msgid "Selected indicator or country does not exist."
+msgstr ""
+
+#: includes/widget-renderer.php:637
+msgid "Server connection error."
+msgstr "სერვერთან დაკავშირების შეცდომა."
+
+#: includes/admin-settings.php:1658
+msgid "Server could not process uploaded file."
+msgstr ""
+
+#: includes/admin-ui.php:27
+msgid "Set up automatic daily data fetching from your sources (max once a day)."
+msgstr ""
+
+#: dashd-analytics-pro.php:593
+msgid "Settings"
+msgstr ""
+
+#: includes/admin-constructor.php:184
+msgid "Shortcode:"
+msgstr ""
+
+#: includes/admin-constructor.php:135
+msgid "Show Bar / Line / Donut switch"
+msgstr ""
+
+#: includes/integrations/elementor.php:198
+msgid "Show Bar/Line/Donut Switch"
+msgstr ""
+
+#: includes/integrations/elementor.php:219
+msgid "Show Data Quality Warnings"
+msgstr ""
+
+#: includes/admin-constructor.php:139
+msgid "Show Lin / Log switch"
+msgstr ""
+
+#: includes/integrations/elementor.php:205
+msgid "Show Lin/Log Switch"
+msgstr ""
+
+#: includes/integrations/elementor.php:227
+msgid "Show Negative Values"
+msgstr ""
+
+#: includes/admin-constructor.php:143
+msgid "Show Year / Quarter controls"
+msgstr ""
+
+#: includes/integrations/elementor.php:212
+msgid "Show Year/Quarter Controls"
+msgstr ""
+
+#: includes/admin-constructor.php:152
+msgid "Show negative values in charts and tables"
+msgstr ""
+
+#: includes/admin-constructor.php:156
+msgid "Show warnings for negative or incorrect values"
+msgstr ""
+
+#: includes/integrations/elementor.php:223
+msgid "Show warnings for negative or incorrect values on charts and tables."
+msgstr ""
+
+#: includes/admin-settings.php:418
+msgid "Slack/Discord webhook was not saved: use a valid public HTTP(S) URL (local/private addresses are blocked)."
+msgstr ""
+
+#: includes/admin-settings.php:1476
+msgid "Some calculated indicators were disabled because their formula format is invalid."
+msgstr ""
+
+#: includes/widget-renderer.php:641
+msgid "Some values are negative and should be verified with the data owner."
+msgstr "ზოგიერთი მნიშვნელობა უარყოფითია და მონაცემებზე პასუხისმგებელ პირთან უნდა გადამოწმდეს."
+
+#: includes/admin-settings.php:757
+msgid "Source Key"
+msgstr ""
+
+#: includes/admin-settings.php:501
+msgid "Source Widget"
+msgstr ""
+
+#: includes/admin-settings.php:2110
+msgid "Source does not exist."
+msgstr ""
+
+#: includes/admin-settings.php:727
+msgid "Source key is immutable to preserve data integrity and shortcode compatibility."
+msgstr ""
+
+#: includes/admin-settings.php:72
+msgid "Source not added: invalid or unsafe URL/headers configuration."
+msgstr ""
+
+#: includes/admin-settings.php:75
+msgid "Source not added: source key already exists."
+msgstr ""
+
+#: includes/admin-settings.php:81
+msgid "Source update failed: invalid or unsafe URL/headers configuration."
+msgstr ""
+
+#: includes/admin-settings.php:84
+msgid "Source update failed: source not found."
+msgstr ""
+
+#: includes/admin-settings.php:78
+msgid "Source updated successfully."
+msgstr ""
+
+#: includes/integrations/elementor.php:169 includes/widget-renderer.php:513
+#: includes/widget-renderer.php:543
+msgid "Stacked"
+msgstr "დაგროვებითი"
+
+#: includes/admin-ui.php:20
+msgid "Start Manual Sync"
+msgstr ""
+
+#: includes/admin-constructor.php:87
+#, php-format
+msgid "Start: %s"
+msgstr ""
+
+#: includes/admin-constructor.php:85 includes/integrations/elementor.php:176
+msgid "Start: All"
+msgstr ""
+
+#: includes/admin-ui.php:89
+msgid "Status"
+msgstr ""
+
+#: includes/admin-settings.php:66
+#, php-format
+msgid "Successfully imported %s dictionary records."
+msgstr ""
+
+#: includes/admin-settings.php:69
+#, php-format
+msgid "Successfully processed %s Raw Data records."
+msgstr ""
+
+#: includes/admin-constructor.php:22 includes/integrations/elementor.php:268
+msgid "Sunset Warmth"
+msgstr ""
+
+#: includes/admin-settings.php:99
+msgid "Sync logs cleared."
+msgstr ""
+
+#: includes/admin-settings.php:207
+msgid "Synchronization Logs"
+msgstr ""
+
+#: includes/admin-settings.php:87
+msgid "Synchronization complete."
+msgstr ""
+
+#: includes/admin-settings.php:306
+msgid "Text displayed at the very bottom of the PDF page."
+msgstr ""
+
+#: includes/admin-display-settings.php:101
+msgid "The preview uses today's date and your admin language. Charts use the page language when its WordPress language pack is installed. All times use the WordPress timezone."
+msgstr ""
+
+#: includes/admin-settings.php:274
+msgid "These elements will be automatically injected into the PDF report when users download it from the frontend."
+msgstr ""
+
+#: includes/admin-ui.php:42
+msgid "This action will permanently delete all records, snapshots, and captured leads."
+msgstr ""
+
+#: includes/admin-settings.php:209
+msgid "This section contains sync history, anomaly details, and maintenance actions for logs."
+msgstr ""
+
+#: includes/widget-renderer.php:639
+#, php-format
+msgid "Too many requests. Please retry in %d seconds."
+msgstr "მოთხოვნების რაოდენობა მეტისმეტად დიდია. გთხოვთ, სცადოთ ხელახლა %d წამში."
+
+#: includes/widget-renderer.php:629
+msgid "Total"
+msgstr "ჯამი"
+
+#: includes/admin-ui.php:137
+msgid "Total Records"
+msgstr ""
+
+#: includes/widget-renderer.php:628
+msgid "Trend"
+msgstr "დინამიკა"
+
+#: includes/admin-settings.php:660
+msgid "Type"
+msgstr ""
+
+#: includes/admin-settings.php:1505
+msgid "Ukrainian"
+msgstr ""
+
+#: includes/admin-settings.php:2329 includes/admin-settings.php:2526
+msgid "Unable to read uploaded CSV file."
+msgstr ""
+
+#: includes/github-updater.php:466
+msgid "Unable to run WordPress update checker."
+msgstr ""
+
+#: includes/admin-settings.php:1661
+msgid "Unable to upload file."
+msgstr ""
+
+#: dashd-analytics-pro.php:858
+msgid "Unable to validate SVG file."
+msgstr ""
+
+#: includes/source-publication.php:35 includes/source-publication.php:43
+msgid "Unknown source."
+msgstr ""
+
+#: includes/widget-renderer.php:476 includes/widget-renderer.php:633
+msgid "Unlock & Download"
+msgstr "გააქტიურება და ჩამოტვირთვა"
+
+#: dashd-analytics-pro.php:892
+msgid "Unsafe SVG content detected. Please upload a sanitized SVG."
+msgstr ""
+
+#: includes/admin-settings.php:52
+msgid "Update cache"
+msgstr ""
+
+#: includes/admin-settings.php:119
+msgid "Update cache TTL saved. New value is active."
+msgstr ""
+
+#: includes/admin-settings.php:53
+msgid "Update cache time to live in hours"
+msgstr ""
+
+#: includes/admin-settings.php:116
+msgid "Update check failed. Run the check again for details."
+msgstr ""
+
+#: includes/admin-settings.php:2681
+msgid "Update checker is unavailable."
+msgstr ""
+
+#: includes/admin-ui.php:89
+msgid "Updated"
+msgstr ""
+
+#: includes/github-updater.php:152
+#, php-format
+msgid "Updates are delivered from GitHub repository %s."
+msgstr ""
+
+#: includes/admin-settings.php:1695
+msgid "Uploaded CSV is empty."
+msgstr ""
+
+#: includes/admin-settings.php:1684
+msgid "Uploaded file is not readable."
+msgstr ""
+
+#: includes/admin-settings.php:1650
+msgid "Uploaded file is too large."
+msgstr ""
+
+#: includes/admin-constructor.php:125 includes/integrations/elementor.php:247
+msgid "Use Settings > Display"
+msgstr ""
+
+#: includes/admin-settings.php:131
+msgid "Use a plain-text date format up to 100 bytes, without HTML, control characters, or an unfinished escape."
+msgstr ""
+
+#: includes/admin-settings.php:323
+msgid "Use this logo"
+msgstr ""
+
+#: includes/admin-settings.php:889 includes/admin-settings.php:925
+msgid "Value"
+msgstr ""
+
+#: includes/admin-settings.php:462
+msgid "Value is currently managed by wp-config.php constant DASHD_CRM_WEBHOOK."
+msgstr ""
+
+#: includes/admin-settings.php:471
+msgid "Value is currently managed by wp-config.php constant DASHD_SLACK_WEBHOOK."
+msgstr ""
+
+#: includes/admin-settings.php:445 includes/admin-settings.php:453
+msgid "Value is currently managed by wp-config.php constant."
+msgstr ""
+
+#: includes/widget-renderer.php:632
+msgid "Verifying..."
+msgstr "მოწმდება..."
+
+#: includes/widget-renderer.php:510 includes/widget-renderer.php:537
+msgid "Vertical"
+msgstr "ვერტიკალური"
+
+#: includes/admin-constructor.php:23 includes/integrations/elementor.php:269
+msgid "Vibrant Mix"
+msgstr ""
+
+#: includes/widget-renderer.php:519
+msgid "View"
+msgstr "ხედი"
+
+#: includes/widget-renderer.php:588
+msgid "View Detailed Table"
+msgstr "დეტალური ცხრილის ნახვა"
+
+#: includes/admin-settings.php:108
+msgid "View plugins"
+msgstr ""
+
+#: includes/widget-renderer.php:631
+msgid "Wait..."
+msgstr "გთხოვთ, დაელოდოთ..."
+
+#: includes/widget-renderer.php:642
+msgid "Warning: negative value, needs review."
+msgstr "ყურადღება: უარყოფითი მნიშვნელობა გადასამოწმებელია."
+
+#: includes/admin-settings.php:298
+msgid "Watermark Text:"
+msgstr ""
+
+#: includes/admin-constructor.php:159
+msgid "When disabled, the chart keeps rendering selected data without warning badges, warning borders, or fallback warning messages."
+msgstr ""
+
+#: includes/admin-constructor.php:145
+msgid "When hidden, selected defaults still work in background."
+msgstr ""
+
+#: dashd-analytics-pro.php:592 includes/admin-constructor.php:32
+msgid "Widget Constructor"
+msgstr ""
+
+#: includes/admin-constructor.php:36
+msgid "Widget Settings"
+msgstr ""
+
+#: includes/admin-ui.php:47
+msgid "Wipe All Plugin Data"
+msgstr ""
+
+#: includes/admin-display-settings.php:79
+msgid "WordPress date and time settings"
+msgstr ""
+
+#: includes/integrations/elementor.php:239
+msgid "WordPress format, e.g. d F Y or j M Y. Leave empty to use Settings > Display."
+msgstr ""
+
+#: includes/admin-constructor.php:122
+msgid "WordPress format: d F Y = 21 October 2026; j M Y = 21 Oct 2026. Leave empty to use Settings > Display."
+msgstr ""
+
+#: includes/github-updater.php:506
+msgid "WordPress.org check did not run. The update result could not be confirmed."
+msgstr ""
+
+#: includes/github-updater.php:488
+#, php-format
+msgid "WordPress.org returned an invalid update response (HTTP %d)."
+msgstr ""
+
+#: includes/github-updater.php:478
+#, php-format
+msgid "WordPress.org update check failed: %s"
+msgstr ""
+
+#: includes/admin-settings.php:876 includes/widget-renderer.php:548
+msgid "Year"
+msgstr "წელი"
+
+#: includes/admin-settings.php:299
+msgid "e.g. CONFIDENTIAL"
+msgstr ""
+
+#: includes/admin-settings.php:305
+msgid "e.g. Generated by Analytics Pro. All rights reserved."
+msgstr ""
+
+#: includes/admin-settings.php:837 includes/admin-settings.php:975
+msgid "items"
+msgstr ""
+
+#: includes/admin-display-settings.php:87
+msgid "j: day; d: day with leading zero; F: full month; M: short month; Y: year; H:i: hours and minutes. Leave empty to use WordPress settings."
+msgstr ""
+
+#: includes/admin-settings.php:831
+msgid "warnings"
+msgstr ""
+
+#: includes/widget-renderer.php:474
+msgid "your@email.com"
+msgstr "your@email.com"

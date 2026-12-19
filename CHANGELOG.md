@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [11.10.5] - 2026-12-20
+
+- Bundled Loco Translate-compatible PO/MO catalogs for Ukrainian, Armenian, Georgian and Romanian, combining existing translations with approved WPML strings.
+- Refreshed the gettext template and corrected the plugin text domain and language directory metadata. Site-specific WPML settings remain untouched.
+
 ## [11.10.4] - 2026-12-08
 
 - Added explicit network-wide source publication controlled on the data management site; new sources are private by default, and grants are bound to source IDs.
