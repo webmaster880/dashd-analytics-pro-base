@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: DashD Analytics Pro Engine 11.10.5\n"
+"Project-Id-Version: DashD Analytics Pro Engine 11.10.6\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 23:25+0200\n"
+"POT-Creation-Date: 2026-12-20 03:20+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,10 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+#: includes/admin-settings.php:1579
+msgid "-- All Tables --"
+msgstr ""
 
 #: includes/admin-settings.php:106
 msgid "A DashD update is available."
@@ -40,13 +44,13 @@ msgstr ""
 #: includes/admin-settings.php:2093 includes/admin-settings.php:2249
 #: includes/admin-settings.php:2285 includes/admin-settings.php:2469
 #: includes/admin-settings.php:2507 includes/admin-settings.php:2658
-#: includes/admin-settings.php:2700 includes/admin-ui.php:179
-#: includes/admin-ui.php:202 includes/admin-ui.php:242
-#: includes/admin-ui.php:276
+#: includes/admin-settings.php:2700 includes/admin-ui.php:183
+#: includes/admin-ui.php:206 includes/admin-ui.php:246
+#: includes/admin-ui.php:280
 msgid "Access denied"
 msgstr ""
 
-#: dashd-analytics-pro.php:247 includes/source-publication.php:31
+#: dashd-analytics-pro.php:246 includes/source-publication.php:31
 msgid "Access denied."
 msgstr ""
 
@@ -54,12 +58,16 @@ msgstr ""
 msgid "Action"
 msgstr ""
 
-#: includes/admin-ui.php:149
+#: includes/admin-ui.php:153
 msgid "Active Sources"
 msgstr ""
 
 #: includes/admin-settings.php:769
 msgid "Add"
+msgstr ""
+
+#: includes/admin-settings.php:1584
+msgid "Add Calculated Metric"
 msgstr ""
 
 #: includes/admin-settings.php:856
@@ -70,8 +78,20 @@ msgstr ""
 msgid "Added"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:399
+msgid "Advanced"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:55
+msgid "All"
+msgstr ""
+
 #: includes/widget-renderer.php:625
 msgid "All Countries"
+msgstr ""
+
+#: includes/admin-settings.php:1545
+msgid "All Tables"
 msgstr ""
 
 #: includes/admin-settings.php:87
@@ -83,8 +103,7 @@ msgid "All records"
 msgstr ""
 
 #: includes/admin-settings.php:96
-msgid ""
-"All records, snapshots, leads, and sync logs have been permanently deleted."
+msgid "All records, snapshots, leads, and sync logs have been permanently deleted."
 msgstr ""
 
 #: includes/widget-renderer.php:638
@@ -95,11 +114,11 @@ msgstr ""
 msgid "Analytics Overview"
 msgstr ""
 
-#: dashd-analytics-pro.php:591 includes/integrations/elementor.php:106
+#: dashd-analytics-pro.php:590 includes/integrations/elementor.php:106
 msgid "Analytics Pro"
 msgstr ""
 
-#: includes/admin-ui.php:132
+#: includes/admin-ui.php:136
 msgid "Analytics Pro Dashboard"
 msgstr ""
 
@@ -108,21 +127,15 @@ msgid "Analytics Pro Settings"
 msgstr ""
 
 #: includes/admin-display-settings.php:95
-msgid ""
-"Applies to full and abbreviated month names. Charts can override these "
-"defaults in their own settings."
+msgid "Applies to full and abbreviated month names. Charts can override these defaults in their own settings."
 msgstr ""
 
 #: includes/admin-ui.php:43
-msgid ""
-"Are you absolutely sure you want to wipe all plugin data (records, "
-"snapshots, leads, logs)? This cannot be undone!"
+msgid "Are you absolutely sure you want to wipe all plugin data (records, snapshots, leads, logs)? This cannot be undone!"
 msgstr ""
 
 #: includes/admin-settings.php:1559
-msgid ""
-"Are you sure? This will delete the item AND ALL its data records from the "
-"database!"
+msgid "Are you sure? This will delete the item AND ALL its data records from the database!"
 msgstr ""
 
 #: includes/admin-settings.php:1506
@@ -130,8 +143,13 @@ msgid "Armenian"
 msgstr ""
 
 #: includes/admin-constructor.php:126 includes/admin-display-settings.php:92
+#: includes/integrations/dashd_widget/element.php:178
 #: includes/integrations/elementor.php:248
 msgid "As in the page language"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:334
+msgid "Attributes"
 msgstr ""
 
 #: includes/admin-ui.php:26
@@ -139,9 +157,7 @@ msgid "Auto-Synchronization (WP Cron)"
 msgstr ""
 
 #: includes/admin-settings.php:436
-msgid ""
-"Automate your workflow by sending data to external services (Zapier, "
-"HubSpot, Slack, etc.)."
+msgid "Automate your workflow by sending data to external services (Zapier, HubSpot, Slack, etc.)."
 msgstr ""
 
 #: includes/admin-settings.php:107
@@ -153,15 +169,18 @@ msgstr ""
 msgid "Axis Scale"
 msgstr ""
 
-#: includes/admin-constructor.php:60 includes/widget-renderer.php:500
-#: includes/widget-renderer.php:521
+#: includes/admin-constructor.php:60
+#: includes/integrations/dashd_widget/element.php:87
+#: includes/widget-renderer.php:500 includes/widget-renderer.php:521
 msgid "Bar"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:101
 #: includes/integrations/elementor.php:158
 msgid "Bar Orientation"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:110
 #: includes/integrations/elementor.php:165 includes/widget-renderer.php:541
 msgid "Bar Type"
 msgstr ""
@@ -190,10 +209,16 @@ msgstr ""
 msgid "Bulk Delete Raw Data"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:253
+msgid "By default, fields of related sources with single items are available for mapping. Select a related source which has multiple items to map its fields."
+msgstr ""
+
 #: includes/admin-settings.php:415
-msgid ""
-"CRM webhook was not saved: use a valid public HTTP(S) URL (local/private "
-"addresses are blocked)."
+msgid "CRM webhook was not saved: use a valid public HTTP(S) URL (local/private addresses are blocked)."
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:344
+msgid "CSS"
 msgstr ""
 
 #: includes/admin-settings.php:1700
@@ -202,6 +227,14 @@ msgstr ""
 
 #: includes/admin-settings.php:2339 includes/admin-settings.php:2536
 msgid "CSV has too many columns."
+msgstr ""
+
+#: includes/admin-settings.php:1497
+msgid "Calc?"
+msgstr ""
+
+#: includes/admin-settings.php:1497
+msgid "Calculated Indicator?"
 msgstr ""
 
 #: includes/admin-settings.php:1419
@@ -221,14 +254,11 @@ msgid "Changes saved."
 msgstr ""
 
 #: includes/admin-settings.php:137
-msgid ""
-"Charts use the shared network data. A network administrator manages sources "
-"and synchronization on the designated data site."
+msgid "Charts use the shared network data. A network administrator manages sources and synchronization on the designated data site."
 msgstr ""
 
 #: includes/admin-settings.php:111
-msgid ""
-"Check result expired. Run Check updates now again to see current versions."
+msgid "Check result expired. Run Check updates now again to see current versions."
 msgstr ""
 
 #: includes/admin-settings.php:45
@@ -237,9 +267,7 @@ msgstr ""
 
 #: includes/admin-settings.php:105
 #, php-format
-msgid ""
-"Checked WordPress.org and GitHub. DashD installed: %1$s; latest release: "
-"%2$s."
+msgid "Checked WordPress.org and GitHub. DashD installed: %1$s; latest release: %2$s."
 msgstr ""
 
 #: includes/admin-settings.php:322
@@ -251,8 +279,11 @@ msgid "Choose from Media Library"
 msgstr ""
 
 #: includes/admin-display-settings.php:70
-msgid ""
-"Choose how the last data update is displayed in all charts and PDF reports."
+msgid "Choose how the last data update is displayed in all charts and PDF reports."
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:329
+msgid "Classes"
 msgstr ""
 
 #: includes/admin-ui.php:79
@@ -263,6 +294,7 @@ msgstr ""
 msgid "Clear all sync logs? This cannot be undone."
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:190
 #: includes/integrations/elementor.php:261
 msgid "Color Palette"
 msgstr ""
@@ -271,21 +303,27 @@ msgstr ""
 msgid "Color Palette:"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:390
+msgid "Colors follow Country Display Order: #1 is the first country, #2 the second, and so on."
+msgstr ""
+
 #: includes/admin-constructor.php:115
-msgid ""
-"Comma-separated country names. Example: Ukraine, Moldova, Georgia, Armenia. "
-"Unlisted countries will be shown after listed ones."
+msgid "Comma-separated country names. Example: Ukraine, Moldova, Georgia, Armenia. Unlisted countries will be shown after listed ones."
 msgstr ""
 
 #: includes/admin-settings.php:279
 msgid "Company Logo (Top Right):"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:285
+msgid "Condition"
+msgstr ""
+
 #: includes/admin-settings.php:653
 msgid "Connected Sources"
 msgstr ""
 
-#: dashd-analytics-pro.php:592
+#: dashd-analytics-pro.php:591
 msgid "Constructor 🎨"
 msgstr ""
 
@@ -293,11 +331,15 @@ msgstr ""
 msgid "Controls Visibility:"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:156
+msgid "Controls frontend warning badges, warning borders, tooltips, and fallback notices for problematic data."
+msgstr ""
+
 #: includes/source-publication.php:51
 msgid "Could not save publication settings."
 msgstr ""
 
-#: includes/admin-ui.php:141
+#: includes/admin-ui.php:145
 msgid "Countries"
 msgstr ""
 
@@ -309,6 +351,7 @@ msgstr ""
 msgid "Country"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:184
 #: includes/integrations/elementor.php:254
 msgid "Country Display Order"
 msgstr ""
@@ -317,7 +360,17 @@ msgstr ""
 msgid "Country Display Order (optional):"
 msgstr ""
 
-#: includes/admin-constructor.php:170 includes/integrations/elementor.php:270
+#: includes/admin-settings.php:1573
+msgid "Create Calculated Indicator"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:388
+msgid "Custom Color Palette"
+msgstr ""
+
+#: includes/admin-constructor.php:170
+#: includes/integrations/dashd_widget/element.php:192
+#: includes/integrations/elementor.php:270
 msgid "Custom Palette"
 msgstr ""
 
@@ -333,7 +386,9 @@ msgstr ""
 msgid "Danger Zone: Wipe Data"
 msgstr ""
 
-#: includes/admin-constructor.php:24 includes/integrations/elementor.php:265
+#: includes/admin-constructor.php:24
+#: includes/integrations/dashd_widget/element.php:48
+#: includes/integrations/elementor.php:265
 msgid "DashD Default"
 msgstr ""
 
@@ -381,8 +436,32 @@ msgstr ""
 msgid "Default Mode & Scale:"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:29
+msgid "Default Table (table1)"
+msgstr ""
+
 #: includes/integrations/elementor.php:144
 msgid "Default View Mode"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:226
+msgid "Define a name to easily identify this element inside the builder."
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:325
+msgid "Define a unique identifier for the element."
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:335
+msgid "Define one or more attributes for the element. Separate attribute name and value by <code>=</code> character. One attribute per line."
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:330
+msgid "Define one or more class names for the element. Separate multiple classes with spaces."
+msgstr ""
+
+#: includes/admin-settings.php:1509
+msgid "Del"
 msgstr ""
 
 #: includes/admin-settings.php:913 includes/admin-settings.php:974
@@ -409,6 +488,14 @@ msgstr ""
 msgid "Dictionaries Actions:"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:233
+msgid "Disable element"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:231
+msgid "Disable the element and publish it later."
+msgstr ""
+
 #: includes/admin-ui.php:32
 msgid "Disabled"
 msgstr ""
@@ -421,14 +508,18 @@ msgstr ""
 msgid "Display"
 msgstr ""
 
-#: includes/admin-constructor.php:62 includes/widget-renderer.php:502
-#: includes/widget-renderer.php:523
+#: includes/integrations/dashd_widget/element.php:266
+msgid "Display Condition"
+msgstr ""
+
+#: includes/admin-constructor.php:62
+#: includes/integrations/dashd_widget/element.php:89
+#: includes/widget-renderer.php:502 includes/widget-renderer.php:523
 msgid "Donut"
 msgstr ""
 
 #: includes/widget-renderer.php:643
-msgid ""
-"Donut view is not suitable for negative values. Showing bar view instead."
+msgid "Donut view is not suitable for negative values. Showing bar view instead."
 msgstr ""
 
 #: includes/widget-renderer.php:581
@@ -449,6 +540,18 @@ msgstr ""
 
 #: includes/admin-settings.php:488
 msgid "Download as CSV"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:243
+msgid "Dynamic Content"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:49
+msgid "EBRD Blue Theme"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:51
+msgid "Eco Greens"
 msgstr ""
 
 #: includes/admin-settings.php:726
@@ -490,6 +593,14 @@ msgstr ""
 
 #: includes/admin-settings.php:1490
 msgid "English (Key)"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:345
+msgid "Enter your own custom CSS. The following selectors will be prefixed automatically for this element: <code>.el-element</code>"
+msgstr ""
+
+#: includes/admin-ui.php:99
+msgid "Error"
 msgstr ""
 
 #: includes/admin-settings.php:966
@@ -552,12 +663,32 @@ msgstr ""
 msgid "First color belongs to the first country in Country Display Order."
 msgstr ""
 
+#: includes/admin-settings.php:1494
+msgid "Flag URL"
+msgstr ""
+
 #: includes/admin-settings.php:304
 msgid "Footer Signature:"
 msgstr ""
 
 #: includes/admin-display-settings.php:85
 msgid "Format template"
+msgstr ""
+
+#: includes/admin-settings.php:1541
+msgid "Format: IndID:CountryID:Offset"
+msgstr ""
+
+#: includes/admin-settings.php:1498
+msgid "Formula"
+msgstr ""
+
+#: includes/admin-settings.php:1577
+msgid "Formula (e.g. 5::-1Y or 5:2:-1Q)"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:130
+msgid "Gated Content"
 msgstr ""
 
 #: includes/integrations/elementor.php:191
@@ -581,24 +712,25 @@ msgstr ""
 msgid "Global Synchronization"
 msgstr ""
 
-#: includes/admin-ui.php:157
-msgid ""
-"Global synchronization, schedule controls, data wipe actions, and sync logs "
-"are now managed in Settings tabs."
+#: includes/admin-ui.php:161
+msgid "Global synchronization, schedule controls, data wipe actions, and sync logs are now managed in Settings tabs."
 msgstr ""
 
 #: includes/admin-constructor.php:52
 msgid "Hold Cmd/Ctrl to select multiple indicators for one chart."
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:104
 #: includes/widget-renderer.php:509 includes/widget-renderer.php:536
 msgid "Horizontal"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:324
+msgid "ID"
+msgstr ""
+
 #: includes/admin-constructor.php:108
-msgid ""
-"If enabled, users will be prompted to enter their email before downloading "
-"CSV or PDF reports."
+msgid "If enabled, users will be prompted to enter their email before downloading CSV or PDF reports."
 msgstr ""
 
 #: includes/admin-settings.php:788
@@ -607,6 +739,10 @@ msgstr ""
 
 #: includes/admin-settings.php:174
 msgid "Import Tab CSV"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:162
+msgid "Include negative values in charts and tables"
 msgstr ""
 
 #: includes/integrations/elementor.php:231
@@ -618,10 +754,11 @@ msgstr ""
 msgid "Indicator"
 msgstr ""
 
-#: includes/admin-ui.php:145
+#: includes/admin-ui.php:149
 msgid "Indicators"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:70
 #: includes/integrations/elementor.php:127
 msgid "Indicators (Data Source)"
 msgstr ""
@@ -642,7 +779,7 @@ msgstr ""
 msgid "Invalid CSV"
 msgstr ""
 
-#: dashd-analytics-pro.php:885
+#: dashd-analytics-pro.php:884
 msgid "Invalid SVG markup."
 msgstr ""
 
@@ -666,7 +803,7 @@ msgstr ""
 msgid "Invalid or empty CSV file."
 msgstr ""
 
-#: dashd-analytics-pro.php:612
+#: dashd-analytics-pro.php:611
 msgid "Invalid preview request."
 msgstr ""
 
@@ -678,7 +815,7 @@ msgstr ""
 msgid "Invalid record ID."
 msgstr ""
 
-#: dashd-analytics-pro.php:229 dashd-analytics-pro.php:233
+#: dashd-analytics-pro.php:228 dashd-analytics-pro.php:232
 #: includes/analytics-api.php:31
 msgid "Invalid request method."
 msgstr ""
@@ -709,6 +846,7 @@ msgid "Last updated:"
 msgstr ""
 
 #: includes/admin-constructor.php:120 includes/admin-display-settings.php:69
+#: includes/integrations/dashd_widget/element.php:167
 #: includes/integrations/elementor.php:235
 msgid "Last updated: date format"
 msgstr ""
@@ -721,6 +859,7 @@ msgstr ""
 msgid "Leads (Emails) 📩"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:79
 #: includes/integrations/elementor.php:136
 msgid "Legacy Source (fallback)"
 msgstr ""
@@ -729,12 +868,15 @@ msgstr ""
 msgid "Lin"
 msgstr ""
 
-#: includes/admin-constructor.php:61 includes/widget-renderer.php:501
-#: includes/widget-renderer.php:522
+#: includes/admin-constructor.php:61
+#: includes/integrations/dashd_widget/element.php:88
+#: includes/widget-renderer.php:501 includes/widget-renderer.php:522
 msgid "Line"
 msgstr ""
 
-#: includes/admin-constructor.php:65 includes/widget-renderer.php:529
+#: includes/admin-constructor.php:65
+#: includes/integrations/dashd_widget/element.php:96
+#: includes/widget-renderer.php:529
 msgid "Linear"
 msgstr ""
 
@@ -747,10 +889,10 @@ msgid "Log"
 msgstr ""
 
 #: includes/widget-renderer.php:644
-msgid ""
-"Log scale is not suitable for negative values. Showing linear scale instead."
+msgid "Log scale is not suitable for negative values. Showing linear scale instead."
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:97
 #: includes/widget-renderer.php:530
 msgid "Logarithmic"
 msgstr ""
@@ -764,6 +906,7 @@ msgid "Logs Actions:"
 msgstr ""
 
 #: includes/admin-constructor.php:127 includes/admin-display-settings.php:93
+#: includes/integrations/dashd_widget/element.php:179
 #: includes/integrations/elementor.php:249
 msgid "Lowercase (october / oct)"
 msgstr ""
@@ -780,9 +923,22 @@ msgstr ""
 msgid "Manual Raw Data Entry"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:84
+msgid "Mode"
+msgstr ""
+
 #: includes/admin-constructor.php:123 includes/admin-display-settings.php:90
+#: includes/integrations/dashd_widget/element.php:174
 #: includes/integrations/elementor.php:243
 msgid "Month name"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:251
+msgid "Multiple Items Source"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:225
+msgid "Name"
 msgstr ""
 
 #: includes/admin-settings.php:942 includes/admin-settings.php:977
@@ -810,19 +966,23 @@ msgid "Network error during update."
 msgstr ""
 
 #: includes/admin-settings.php:90
-msgid ""
-"Network synchronization is already running or could not acquire its lock."
+msgid "Network synchronization is already running or could not acquire its lock."
+msgstr ""
+
+#: includes/admin-settings.php:1576
+msgid "New Indicator Name (English)"
 msgstr ""
 
 #: includes/admin-settings.php:654
-msgid ""
-"New sources are private. Publish a source only when all its records are "
-"approved for public access across the network. Administrators can preview "
-"private sources on the data management site."
+msgid "New sources are private. Publish a source only when all its records are approved for public access across the network. Administrators can preview private sources on the data management site."
 msgstr ""
 
 #: includes/admin-settings.php:844
 msgid "Next"
+msgstr ""
+
+#: includes/admin-ui.php:105
+msgid "No Changes"
 msgstr ""
 
 #: includes/github-updater.php:372
@@ -839,6 +999,10 @@ msgstr ""
 
 #: includes/admin-settings.php:1654 includes/admin-settings.php:1673
 msgid "No file uploaded."
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:44
+msgid "No indicators available"
 msgstr ""
 
 #: includes/admin-constructor.php:48
@@ -869,7 +1033,7 @@ msgstr ""
 msgid "No sources connected"
 msgstr ""
 
-#: includes/admin-ui.php:92 includes/admin-ui.php:248
+#: includes/admin-ui.php:92 includes/admin-ui.php:252
 msgid "No sync logs available yet."
 msgstr ""
 
@@ -891,35 +1055,39 @@ msgstr ""
 msgid "Only CSV files are allowed."
 msgstr ""
 
-#: includes/admin-ui.php:160
+#: includes/admin-ui.php:164
 msgid "Open Data Sources & Raw Data"
 msgstr ""
 
-#: includes/admin-ui.php:163
+#: includes/admin-ui.php:167
 msgid "Open Logs"
 msgstr ""
 
-#: includes/admin-ui.php:155
+#: includes/admin-ui.php:159
 msgid "Operational Controls Moved"
 msgstr ""
 
 #: includes/admin-constructor.php:98
-msgid ""
-"Optional chart period window. Leave both fields as All to show every "
-"available period."
+msgid "Optional chart period window. Leave both fields as All to show every available period."
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:186
 #: includes/integrations/elementor.php:257
-msgid ""
-"Optional comma-separated names (e.g. Ukraine, Moldova, Georgia, Armenia)."
+msgid "Optional comma-separated names (e.g. Ukraine, Moldova, Georgia, Armenia)."
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:119
 #: includes/integrations/elementor.php:178
 msgid "Optional lower bound for chart periods."
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:126
 #: includes/integrations/elementor.php:187
 msgid "Optional upper bound for chart periods."
+msgstr ""
+
+#: includes/admin-settings.php:1493
+msgid "Order"
 msgstr ""
 
 #: includes/admin-settings.php:263
@@ -938,10 +1106,11 @@ msgstr ""
 msgid "PDF libraries are still loading. Please try again in a second."
 msgstr ""
 
-#: includes/admin-settings.php:922
+#: includes/admin-settings.php:922 includes/widget-renderer.php:2619
 msgid "Period"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:123
 #: includes/integrations/elementor.php:183
 msgid "Period End"
 msgstr ""
@@ -950,8 +1119,13 @@ msgstr ""
 msgid "Period Range:"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:116
 #: includes/integrations/elementor.php:174
 msgid "Period Start"
+msgstr ""
+
+#: includes/admin-settings.php:1559
+msgid "Permanently Delete"
 msgstr ""
 
 #: includes/widget-renderer.php:634
@@ -984,6 +1158,10 @@ msgstr ""
 
 #: includes/admin-settings.php:681
 msgid "Public source"
+msgstr ""
+
+#: includes/widget-renderer.php:2621
+msgid "QoQ"
 msgstr ""
 
 #: includes/admin-settings.php:880 includes/widget-renderer.php:552
@@ -1022,6 +1200,10 @@ msgstr ""
 msgid "Refresh & Preview"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:132
+msgid "Require Email"
+msgstr ""
+
 #: includes/widget-renderer.php:569
 msgid "Retry loading"
 msgstr ""
@@ -1030,15 +1212,15 @@ msgstr ""
 msgid "Romanian"
 msgstr ""
 
-#: dashd-analytics-pro.php:875
+#: dashd-analytics-pro.php:874
 msgid "SVG file is empty or unreadable."
 msgstr ""
 
-#: dashd-analytics-pro.php:869 dashd-analytics-pro.php:880
+#: dashd-analytics-pro.php:868 dashd-analytics-pro.php:879
 msgid "SVG file is too large."
 msgstr ""
 
-#: dashd-analytics-pro.php:852
+#: dashd-analytics-pro.php:851
 msgid "SVG upload is allowed for administrators only."
 msgstr ""
 
@@ -1082,6 +1264,11 @@ msgstr ""
 msgid "Saved Colors (Existing Widgets)"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:192
+msgid "Saved palette (existing elements)"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:93
 #: includes/widget-renderer.php:527
 msgid "Scale"
 msgstr ""
@@ -1090,18 +1277,24 @@ msgstr ""
 msgid "Schedule updated."
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:359
+msgid "Select Element"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:245
+msgid "Select a content source to make its fields available for mapping. Choose between sources of the current page or query a custom source."
+msgstr ""
+
 #: includes/admin-settings.php:920
 msgid "Select all rows"
 msgstr ""
 
 #: includes/integrations/elementor.php:132
-msgid ""
-"Select one or more indicators. Source is resolved from indicator tokens."
+msgid "Select one or more indicators. Source is resolved from indicator tokens."
 msgstr ""
 
 #: includes/admin-settings.php:908
-msgid ""
-"Select one or more rows and delete them. This operation is irreversible."
+msgid "Select one or more rows and delete them. This operation is irreversible."
 msgstr ""
 
 #: includes/admin-settings.php:933 includes/admin-settings.php:1211
@@ -1121,16 +1314,20 @@ msgid "Server could not process uploaded file."
 msgstr ""
 
 #: includes/admin-ui.php:27
-msgid ""
-"Set up automatic daily data fetching from your sources (max once a day)."
+msgid "Set up automatic daily data fetching from your sources (max once a day)."
 msgstr ""
 
-#: dashd-analytics-pro.php:593
+#: dashd-analytics-pro.php:592
+#: includes/integrations/dashd_widget/element.php:368
 msgid "Settings"
 msgstr ""
 
 #: includes/admin-constructor.php:184
 msgid "Shortcode:"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:137
+msgid "Show Bar / Line / Donut"
 msgstr ""
 
 #: includes/admin-constructor.php:135
@@ -1141,8 +1338,13 @@ msgstr ""
 msgid "Show Bar/Line/Donut Switch"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:153
 #: includes/integrations/elementor.php:219
 msgid "Show Data Quality Warnings"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:143
+msgid "Show Lin / Log"
 msgstr ""
 
 #: includes/admin-constructor.php:139
@@ -1153,8 +1355,25 @@ msgstr ""
 msgid "Show Lin/Log Switch"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:160
 #: includes/integrations/elementor.php:227
 msgid "Show Negative Values"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:147
+msgid "Show Period Controls"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:141
+msgid "Show Scale Switch"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:135
+msgid "Show View Switch"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:149
+msgid "Show Year / Quarter"
 msgstr ""
 
 #: includes/admin-constructor.php:143
@@ -1165,8 +1384,20 @@ msgstr ""
 msgid "Show Year/Quarter Controls"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:313
+msgid "Show element only if dynamic content is empty"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:155
+msgid "Show negative / invalid data warnings"
+msgstr ""
+
 #: includes/admin-constructor.php:152
 msgid "Show negative values in charts and tables"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:269
+msgid "Show or hide the item depending on the content of a field."
 msgstr ""
 
 #: includes/admin-constructor.php:156
@@ -1178,15 +1409,11 @@ msgid "Show warnings for negative or incorrect values on charts and tables."
 msgstr ""
 
 #: includes/admin-settings.php:418
-msgid ""
-"Slack/Discord webhook was not saved: use a valid public HTTP(S) URL (local/"
-"private addresses are blocked)."
+msgid "Slack/Discord webhook was not saved: use a valid public HTTP(S) URL (local/private addresses are blocked)."
 msgstr ""
 
 #: includes/admin-settings.php:1476
-msgid ""
-"Some calculated indicators were disabled because their formula format is "
-"invalid."
+msgid "Some calculated indicators were disabled because their formula format is invalid."
 msgstr ""
 
 #: includes/widget-renderer.php:641
@@ -1206,9 +1433,7 @@ msgid "Source does not exist."
 msgstr ""
 
 #: includes/admin-settings.php:727
-msgid ""
-"Source key is immutable to preserve data integrity and shortcode "
-"compatibility."
+msgid "Source key is immutable to preserve data integrity and shortcode compatibility."
 msgstr ""
 
 #: includes/admin-settings.php:72
@@ -1231,6 +1456,7 @@ msgstr ""
 msgid "Source updated successfully."
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:112
 #: includes/integrations/elementor.php:169 includes/widget-renderer.php:513
 #: includes/widget-renderer.php:543
 msgid "Stacked"
@@ -1249,8 +1475,16 @@ msgstr ""
 msgid "Start: All"
 msgstr ""
 
-#: includes/admin-ui.php:89
+#: includes/admin-ui.php:89 includes/integrations/dashd_widget/element.php:230
 msgid "Status"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:52
+msgid "Strict Monochrome"
+msgstr ""
+
+#: includes/admin-ui.php:102
+msgid "Success"
 msgstr ""
 
 #: includes/admin-settings.php:66
@@ -1261,6 +1495,10 @@ msgstr ""
 #: includes/admin-settings.php:69
 #, php-format
 msgid "Successfully processed %s Raw Data records."
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:50
+msgid "Sunset Fire"
 msgstr ""
 
 #: includes/admin-constructor.php:22 includes/integrations/elementor.php:268
@@ -1279,33 +1517,28 @@ msgstr ""
 msgid "Synchronization complete."
 msgstr ""
 
+#: includes/admin-settings.php:1499
+msgid "Target Table"
+msgstr ""
+
 #: includes/admin-settings.php:306
 msgid "Text displayed at the very bottom of the PDF page."
 msgstr ""
 
 #: includes/admin-display-settings.php:101
-msgid ""
-"The preview uses today's date and your admin language. Charts use the page "
-"language when its WordPress language pack is installed. All times use the "
-"WordPress timezone."
+msgid "The preview uses today's date and your admin language. Charts use the page language when its WordPress language pack is installed. All times use the WordPress timezone."
 msgstr ""
 
 #: includes/admin-settings.php:274
-msgid ""
-"These elements will be automatically injected into the PDF report when users "
-"download it from the frontend."
+msgid "These elements will be automatically injected into the PDF report when users download it from the frontend."
 msgstr ""
 
 #: includes/admin-ui.php:42
-msgid ""
-"This action will permanently delete all records, snapshots, and captured "
-"leads."
+msgid "This action will permanently delete all records, snapshots, and captured leads."
 msgstr ""
 
 #: includes/admin-settings.php:209
-msgid ""
-"This section contains sync history, anomaly details, and maintenance actions "
-"for logs."
+msgid "This section contains sync history, anomaly details, and maintenance actions for logs."
 msgstr ""
 
 #: includes/widget-renderer.php:639
@@ -1317,8 +1550,16 @@ msgstr ""
 msgid "Total"
 msgstr ""
 
-#: includes/admin-ui.php:137
+#: includes/admin-ui.php:141
 msgid "Total Records"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:356
+msgid "Transform"
+msgstr ""
+
+#: includes/integrations/dashd_widget/element.php:357
+msgid "Transform the element into another element while keeping its content and settings. Unused content and settings are removed. Transforming into a preset only keeps the content but adopts all preset settings."
 msgstr ""
 
 #: includes/widget-renderer.php:628
@@ -1327,6 +1568,10 @@ msgstr ""
 
 #: includes/admin-settings.php:660
 msgid "Type"
+msgstr ""
+
+#: includes/admin-settings.php:663
+msgid "URL & Headers"
 msgstr ""
 
 #: includes/admin-settings.php:1505
@@ -1345,7 +1590,7 @@ msgstr ""
 msgid "Unable to upload file."
 msgstr ""
 
-#: dashd-analytics-pro.php:858
+#: dashd-analytics-pro.php:857
 msgid "Unable to validate SVG file."
 msgstr ""
 
@@ -1357,7 +1602,7 @@ msgstr ""
 msgid "Unlock & Download"
 msgstr ""
 
-#: dashd-analytics-pro.php:892
+#: dashd-analytics-pro.php:891
 msgid "Unsafe SVG content detected. Please upload a sanitized SVG."
 msgstr ""
 
@@ -1402,14 +1647,14 @@ msgstr ""
 msgid "Uploaded file is too large."
 msgstr ""
 
-#: includes/admin-constructor.php:125 includes/integrations/elementor.php:247
+#: includes/admin-constructor.php:125
+#: includes/integrations/dashd_widget/element.php:177
+#: includes/integrations/elementor.php:247
 msgid "Use Settings > Display"
 msgstr ""
 
 #: includes/admin-settings.php:131
-msgid ""
-"Use a plain-text date format up to 100 bytes, without HTML, control "
-"characters, or an unfinished escape."
+msgid "Use a plain-text date format up to 100 bytes, without HTML, control characters, or an unfinished escape."
 msgstr ""
 
 #: includes/admin-settings.php:323
@@ -1417,6 +1662,8 @@ msgid "Use this logo"
 msgstr ""
 
 #: includes/admin-settings.php:889 includes/admin-settings.php:925
+#: includes/integrations/dashd_widget/element.php:306
+#: includes/widget-renderer.php:2620
 msgid "Value"
 msgstr ""
 
@@ -1425,8 +1672,7 @@ msgid "Value is currently managed by wp-config.php constant DASHD_CRM_WEBHOOK."
 msgstr ""
 
 #: includes/admin-settings.php:471
-msgid ""
-"Value is currently managed by wp-config.php constant DASHD_SLACK_WEBHOOK."
+msgid "Value is currently managed by wp-config.php constant DASHD_SLACK_WEBHOOK."
 msgstr ""
 
 #: includes/admin-settings.php:445 includes/admin-settings.php:453
@@ -1437,6 +1683,7 @@ msgstr ""
 msgid "Verifying..."
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:105
 #: includes/widget-renderer.php:510 includes/widget-renderer.php:537
 msgid "Vertical"
 msgstr ""
@@ -1469,17 +1716,19 @@ msgstr ""
 msgid "Watermark Text:"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:163
+msgid "When disabled, negative values are omitted from charts, tables, and exports."
+msgstr ""
+
 #: includes/admin-constructor.php:159
-msgid ""
-"When disabled, the chart keeps rendering selected data without warning "
-"badges, warning borders, or fallback warning messages."
+msgid "When disabled, the chart keeps rendering selected data without warning badges, warning borders, or fallback warning messages."
 msgstr ""
 
 #: includes/admin-constructor.php:145
 msgid "When hidden, selected defaults still work in background."
 msgstr ""
 
-#: dashd-analytics-pro.php:592 includes/admin-constructor.php:32
+#: dashd-analytics-pro.php:591 includes/admin-constructor.php:32
 msgid "Widget Constructor"
 msgstr ""
 
@@ -1495,20 +1744,17 @@ msgstr ""
 msgid "WordPress date and time settings"
 msgstr ""
 
+#: includes/integrations/dashd_widget/element.php:170
 #: includes/integrations/elementor.php:239
-msgid ""
-"WordPress format, e.g. d F Y or j M Y. Leave empty to use Settings > Display."
+msgid "WordPress format, e.g. d F Y or j M Y. Leave empty to use Settings > Display."
 msgstr ""
 
 #: includes/admin-constructor.php:122
-msgid ""
-"WordPress format: d F Y = 21 October 2026; j M Y = 21 Oct 2026. Leave empty "
-"to use Settings > Display."
+msgid "WordPress format: d F Y = 21 October 2026; j M Y = 21 Oct 2026. Leave empty to use Settings > Display."
 msgstr ""
 
 #: includes/github-updater.php:506
-msgid ""
-"WordPress.org check did not run. The update result could not be confirmed."
+msgid "WordPress.org check did not run. The update result could not be confirmed."
 msgstr ""
 
 #: includes/github-updater.php:488
@@ -1525,6 +1771,10 @@ msgstr ""
 msgid "Year"
 msgstr ""
 
+#: includes/admin-settings.php:1541
+msgid "e.g. 5::-1Y"
+msgstr ""
+
 #: includes/admin-settings.php:299
 msgid "e.g. CONFIDENTIAL"
 msgstr ""
@@ -1538,9 +1788,7 @@ msgid "items"
 msgstr ""
 
 #: includes/admin-display-settings.php:87
-msgid ""
-"j: day; d: day with leading zero; F: full month; M: short month; Y: year; "
-"H:i: hours and minutes. Leave empty to use WordPress settings."
+msgid "j: day; d: day with leading zero; F: full month; M: short month; Y: year; H:i: hours and minutes. Leave empty to use WordPress settings."
 msgstr ""
 
 #: includes/admin-settings.php:831

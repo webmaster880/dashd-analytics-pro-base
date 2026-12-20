@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: DashD Analytics Pro Engine 11.10.5\n"
+"Project-Id-Version: DashD Analytics Pro Engine 11.10.6\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 23:25+0200\n"
+"POT-Creation-Date: 2026-12-20 03:20+0200\n"
 "PO-Revision-Date: 2026-12-19 22:19+0000\n"
 "Last-Translator: DashD team\n"
 "Language-Team: Romanian\n"
@@ -13,21 +13,25 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
 "X-Domain: dashd-analytics-pro\n"
 
+#: includes/admin-settings.php:1579
+msgid "-- All Tables --"
+msgstr "-- Toate tabelele --"
+
 #: includes/admin-settings.php:106
 msgid "A DashD update is available."
-msgstr ""
+msgstr "Este disponibilă o actualizare DashD."
 
 #: includes/source-publication.php:39
 msgid "A data operation is running. Please try again."
-msgstr ""
+msgstr "Se execută o operațiune de date. Vă rugăm să încercați din nou."
 
 #: includes/admin-settings.php:300
 msgid "A light, diagonal text spanning across the report page."
-msgstr ""
+msgstr "Un text ușor, în diagonală, care se întinde pe pagina raportului."
 
 #: includes/admin-settings.php:435
 msgid "API Integrations & Webhooks"
-msgstr ""
+msgstr "Integrari API și Webhooks"
 
 #: includes/admin-display-settings.php:21 includes/admin-settings.php:228
 #: includes/admin-settings.php:349 includes/admin-settings.php:367
@@ -36,1361 +40,1657 @@ msgstr ""
 #: includes/admin-settings.php:2093 includes/admin-settings.php:2249
 #: includes/admin-settings.php:2285 includes/admin-settings.php:2469
 #: includes/admin-settings.php:2507 includes/admin-settings.php:2658
-#: includes/admin-settings.php:2700 includes/admin-ui.php:179
-#: includes/admin-ui.php:202 includes/admin-ui.php:242
-#: includes/admin-ui.php:276
+#: includes/admin-settings.php:2700 includes/admin-ui.php:183
+#: includes/admin-ui.php:206 includes/admin-ui.php:246
+#: includes/admin-ui.php:280
 msgid "Access denied"
-msgstr ""
+msgstr "Acces interzis"
 
-#: dashd-analytics-pro.php:247 includes/source-publication.php:31
+#: dashd-analytics-pro.php:246 includes/source-publication.php:31
 msgid "Access denied."
-msgstr ""
+msgstr "Acces interzis."
 
 #: includes/admin-settings.php:502 includes/admin-settings.php:664
 msgid "Action"
-msgstr ""
+msgstr "Acţiune"
 
-#: includes/admin-ui.php:149
+#: includes/admin-ui.php:153
 msgid "Active Sources"
-msgstr ""
+msgstr "Surse active"
 
 #: includes/admin-settings.php:769
 msgid "Add"
-msgstr ""
+msgstr "Adăuga"
+
+#: includes/admin-settings.php:1584
+msgid "Add Calculated Metric"
+msgstr "Adăugați o valoare calculată"
 
 #: includes/admin-settings.php:856
 msgid "Add or update a single raw data point for the selected source."
-msgstr ""
+msgstr "Adăugați sau actualizați un singur punct de date brute pentru sursa selectată."
 
 #: includes/admin-ui.php:89
 msgid "Added"
-msgstr ""
+msgstr "Adăugat"
+
+#: includes/integrations/dashd_widget/element.php:399
+msgid "Advanced"
+msgstr "Avansat"
+
+#: includes/integrations/dashd_widget/element.php:55
+msgid "All"
+msgstr "Toate"
 
 #: includes/widget-renderer.php:625
 msgid "All Countries"
 msgstr "Toate țările"
 
+#: includes/admin-settings.php:1545
+msgid "All Tables"
+msgstr "Toate Tabelele"
+
 #: includes/admin-settings.php:87
 msgid "All data is up to date."
-msgstr ""
+msgstr "Toate datele sunt la zi."
 
 #: includes/admin-settings.php:827
 msgid "All records"
-msgstr ""
+msgstr "Toate înregistrările"
 
 #: includes/admin-settings.php:96
 msgid "All records, snapshots, leads, and sync logs have been permanently deleted."
-msgstr ""
+msgstr "Toate înregistrările, instantaneele, clienții potențiali și jurnalele de sincronizare au fost șterse definitiv."
 
 #: includes/widget-renderer.php:638
 msgid "An error occurred."
-msgstr ""
+msgstr "A apărut o eroare."
 
 #: includes/widget-renderer.php:496 includes/widget-renderer.php:626
 msgid "Analytics Overview"
-msgstr ""
+msgstr "Prezentare generală Analytics"
 
-#: dashd-analytics-pro.php:591 includes/integrations/elementor.php:106
+#: dashd-analytics-pro.php:590 includes/integrations/elementor.php:106
 msgid "Analytics Pro"
-msgstr ""
+msgstr "Analytics Pro"
 
-#: includes/admin-ui.php:132
+#: includes/admin-ui.php:136
 msgid "Analytics Pro Dashboard"
-msgstr ""
+msgstr "Panoul Analytics Pro"
 
 #: includes/admin-settings.php:37
 msgid "Analytics Pro Settings"
-msgstr ""
+msgstr "Setări Analytics Pro"
 
 #: includes/admin-display-settings.php:95
 msgid "Applies to full and abbreviated month names. Charts can override these defaults in their own settings."
-msgstr ""
+msgstr "Se aplică numelor de luni complete și prescurtate. Diagramele pot suprascrie aceste valori implicite în propriile setări."
 
 #: includes/admin-ui.php:43
 msgid "Are you absolutely sure you want to wipe all plugin data (records, snapshots, leads, logs)? This cannot be undone!"
-msgstr ""
+msgstr "Sunteți absolut sigur că doriți să ștergeți toate datele pluginului (înregistrări, instantanee, clienți potențiali, jurnalele)? Acest lucru nu poate fi anulat!"
 
 #: includes/admin-settings.php:1559
 msgid "Are you sure? This will delete the item AND ALL its data records from the database!"
-msgstr ""
+msgstr "esti sigur? Acest lucru va șterge articolul ȘI TOATE înregistrările sale de date din baza de date!"
 
 #: includes/admin-settings.php:1506
 msgid "Armenian"
-msgstr ""
+msgstr "armean"
 
 #: includes/admin-constructor.php:126 includes/admin-display-settings.php:92
+#: includes/integrations/dashd_widget/element.php:178
 #: includes/integrations/elementor.php:248
 msgid "As in the page language"
-msgstr ""
+msgstr "Ca și în limba paginii"
+
+#: includes/integrations/dashd_widget/element.php:334
+msgid "Attributes"
+msgstr "Atribute"
 
 #: includes/admin-ui.php:26
 msgid "Auto-Synchronization (WP Cron)"
-msgstr ""
+msgstr "Sincronizare automată (WP Cron)"
 
 #: includes/admin-settings.php:436
 msgid "Automate your workflow by sending data to external services (Zapier, HubSpot, Slack, etc.)."
-msgstr ""
+msgstr "Automatizați-vă fluxul de lucru trimițând date către servicii externe (Zapier, HubSpot, Slack etc.)."
 
 #: includes/admin-settings.php:107
 #, php-format
 msgid "Available plugin updates: %d."
-msgstr ""
+msgstr "Actualizări de plugin disponibile: %d."
 
 #: includes/integrations/elementor.php:151
 msgid "Axis Scale"
-msgstr ""
+msgstr "Scara axei"
 
-#: includes/admin-constructor.php:60 includes/widget-renderer.php:500
-#: includes/widget-renderer.php:521
+#: includes/admin-constructor.php:60
+#: includes/integrations/dashd_widget/element.php:87
+#: includes/widget-renderer.php:500 includes/widget-renderer.php:521
 msgid "Bar"
-msgstr ""
+msgstr "Bare"
 
+#: includes/integrations/dashd_widget/element.php:101
 #: includes/integrations/elementor.php:158
 msgid "Bar Orientation"
-msgstr ""
+msgstr "Orientarea barului"
 
+#: includes/integrations/dashd_widget/element.php:110
 #: includes/integrations/elementor.php:165 includes/widget-renderer.php:541
 msgid "Bar Type"
-msgstr ""
+msgstr "Tip bar"
 
 #: includes/admin-constructor.php:76
 msgid "Bar Type: Normal"
-msgstr ""
+msgstr "Tip bar: Normal"
 
 #: includes/admin-constructor.php:75
 msgid "Bar Type: Stacked"
-msgstr ""
+msgstr "Tip bar: Stivuit"
 
 #: includes/admin-constructor.php:71
 msgid "Bar: Horizontal"
-msgstr ""
+msgstr "Bară: orizontală"
 
 #: includes/admin-constructor.php:72
 msgid "Bar: Vertical"
-msgstr ""
+msgstr "Bară: verticală"
 
 #: includes/widget-renderer.php:534
 msgid "Bars"
-msgstr ""
+msgstr "Baruri"
 
 #: includes/admin-settings.php:905
 msgid "Bulk Delete Raw Data"
-msgstr ""
+msgstr "Ștergeți în bloc datele brute"
+
+#: includes/integrations/dashd_widget/element.php:253
+msgid "By default, fields of related sources with single items are available for mapping. Select a related source which has multiple items to map its fields."
+msgstr "În mod implicit, câmpurile surselor înrudite cu elemente individuale sunt disponibile pentru mapare. Selectați o sursă asociată care are mai multe elemente pentru a-și mapa câmpurile."
 
 #: includes/admin-settings.php:415
 msgid "CRM webhook was not saved: use a valid public HTTP(S) URL (local/private addresses are blocked)."
-msgstr ""
+msgstr "Webhook CRM nu a fost salvat: utilizați o adresă URL publică HTTP(S) validă (adresele locale/private sunt blocate)."
+
+#: includes/integrations/dashd_widget/element.php:344
+msgid "CSS"
+msgstr "CSS"
 
 #: includes/admin-settings.php:1700
 msgid "CSV file is too large."
-msgstr ""
+msgstr "Fișierul CSV este prea mare."
 
 #: includes/admin-settings.php:2339 includes/admin-settings.php:2536
 msgid "CSV has too many columns."
-msgstr ""
+msgstr "CSV are prea multe coloane."
+
+#: includes/admin-settings.php:1497
+msgid "Calc?"
+msgstr "Calculat?"
+
+#: includes/admin-settings.php:1497
+msgid "Calculated Indicator?"
+msgstr "Indicator calculat?"
 
 #: includes/admin-settings.php:1419
 msgid "Calculated indicator added."
-msgstr ""
+msgstr "S-a adăugat indicatorul calculat."
 
 #: includes/admin-settings.php:1408
 msgid "Calculated indicator was not added: invalid name or formula format."
-msgstr ""
+msgstr "Indicatorul calculat nu a fost adăugat: nume sau format de formulă nevalid."
 
 #: includes/admin-settings.php:749
 msgid "Cancel"
-msgstr ""
+msgstr "Anula"
 
 #: includes/admin-settings.php:1474
 msgid "Changes saved."
-msgstr ""
+msgstr "Modificările au fost salvate."
 
 #: includes/admin-settings.php:137
 msgid "Charts use the shared network data. A network administrator manages sources and synchronization on the designated data site."
-msgstr ""
+msgstr "Diagramele utilizează datele rețelei partajate. Un administrator de rețea gestionează sursele și sincronizarea pe site-ul de date desemnat."
 
 #: includes/admin-settings.php:111
 msgid "Check result expired. Run Check updates now again to see current versions."
-msgstr ""
+msgstr "Rezultatul verificării a expirat. Rulați din nou Verificați actualizările acum pentru a vedea versiunile curente."
 
 #: includes/admin-settings.php:45
 msgid "Check updates now"
-msgstr ""
+msgstr "Verificați actualizările acum"
 
 #: includes/admin-settings.php:105
 #, php-format
 msgid "Checked WordPress.org and GitHub. DashD installed: %1$s; latest release: %2$s."
-msgstr ""
+msgstr "Verificat WordPress.org și GitHub. DashD instalat: %1$s; cea mai recentă versiune: %2$s."
 
 #: includes/admin-settings.php:322
 msgid "Choose Company Logo"
-msgstr ""
+msgstr "Alegeți sigla companiei"
 
 #: includes/admin-settings.php:282
 msgid "Choose from Media Library"
-msgstr ""
+msgstr "Alegeți din Media Library"
 
 #: includes/admin-display-settings.php:70
 msgid "Choose how the last data update is displayed in all charts and PDF reports."
-msgstr ""
+msgstr "Alegeți cum este afișată ultima actualizare a datelor în toate diagramele și rapoartele PDF."
+
+#: includes/integrations/dashd_widget/element.php:329
+msgid "Classes"
+msgstr "Clasele"
 
 #: includes/admin-ui.php:79
 msgid "Clear Sync Logs"
-msgstr ""
+msgstr "Ștergeți jurnalele de sincronizare"
 
 #: includes/admin-ui.php:75
 msgid "Clear all sync logs? This cannot be undone."
-msgstr ""
+msgstr "Ștergeți toate jurnalele de sincronizare? Acest lucru nu poate fi anulat."
 
+#: includes/integrations/dashd_widget/element.php:190
 #: includes/integrations/elementor.php:261
 msgid "Color Palette"
-msgstr ""
+msgstr "Paleta de culori"
 
 #: includes/admin-constructor.php:164
 msgid "Color Palette:"
-msgstr ""
+msgstr "Paleta de culori:"
+
+#: includes/integrations/dashd_widget/element.php:390
+msgid "Colors follow Country Display Order: #1 is the first country, #2 the second, and so on."
+msgstr "Culorile urmează ordinea de afișare a țării: #1 este prima țară, #2 a doua și așa mai departe."
 
 #: includes/admin-constructor.php:115
 msgid "Comma-separated country names. Example: Ukraine, Moldova, Georgia, Armenia. Unlisted countries will be shown after listed ones."
-msgstr ""
+msgstr "Nume de țări separate prin virgulă. Exemplu: Ucraina, Moldova, Georgia, Armenia. Țările nelistate vor fi afișate după cele listate."
 
 #: includes/admin-settings.php:279
 msgid "Company Logo (Top Right):"
-msgstr ""
+msgstr "Logo companie (dreapta sus):"
+
+#: includes/integrations/dashd_widget/element.php:285
+msgid "Condition"
+msgstr "Stare"
 
 #: includes/admin-settings.php:653
 msgid "Connected Sources"
-msgstr ""
+msgstr "Surse conectate"
 
-#: dashd-analytics-pro.php:592
+#: dashd-analytics-pro.php:591
 msgid "Constructor 🎨"
-msgstr ""
+msgstr "Configurator 🎨"
 
 #: includes/admin-constructor.php:132
 msgid "Controls Visibility:"
-msgstr ""
+msgstr "Controlează vizibilitatea:"
+
+#: includes/integrations/dashd_widget/element.php:156
+msgid "Controls frontend warning badges, warning borders, tooltips, and fallback notices for problematic data."
+msgstr "Controlează insignele de avertizare frontală, chenarele de avertizare, sfaturile instrumente și notificările de rezervă pentru date problematice."
 
 #: includes/source-publication.php:51
 msgid "Could not save publication settings."
-msgstr ""
+msgstr "Nu s-au putut salva setările de publicare."
 
-#: includes/admin-ui.php:141
+#: includes/admin-ui.php:145
 msgid "Countries"
-msgstr ""
+msgstr "Țări"
 
 #: includes/admin-settings.php:142
 msgid "Countries Translation"
-msgstr ""
+msgstr "Traducerea țărilor"
 
 #: includes/admin-settings.php:868 includes/admin-settings.php:924
 msgid "Country"
-msgstr ""
+msgstr "Ţară"
 
+#: includes/integrations/dashd_widget/element.php:184
 #: includes/integrations/elementor.php:254
 msgid "Country Display Order"
-msgstr ""
+msgstr "Ordinea de afișare a țării"
 
 #: includes/admin-constructor.php:112
 msgid "Country Display Order (optional):"
-msgstr ""
+msgstr "Ordine de afișare a țării (opțional):"
 
-#: includes/admin-constructor.php:170 includes/integrations/elementor.php:270
+#: includes/admin-settings.php:1573
+msgid "Create Calculated Indicator"
+msgstr "Creați un indicator calculat"
+
+#: includes/integrations/dashd_widget/element.php:388
+msgid "Custom Color Palette"
+msgstr "Paleta de culori personalizată"
+
+#: includes/admin-constructor.php:170
+#: includes/integrations/dashd_widget/element.php:192
+#: includes/integrations/elementor.php:270
 msgid "Custom Palette"
-msgstr ""
+msgstr "Paleta personalizată"
 
 #: includes/integrations/elementor.php:276
 msgid "Custom Palette (HEX colors in country order)"
-msgstr ""
+msgstr "Paletă personalizată (culori HEX în ordinea țării)"
 
 #: includes/admin-display-settings.php:81
 msgid "Custom format"
-msgstr ""
+msgstr "Format personalizat"
 
 #: includes/admin-ui.php:41
 msgid "Danger Zone: Wipe Data"
-msgstr ""
+msgstr "Zona de pericol: ștergeți datele"
 
-#: includes/admin-constructor.php:24 includes/integrations/elementor.php:265
+#: includes/admin-constructor.php:24
+#: includes/integrations/dashd_widget/element.php:48
+#: includes/integrations/elementor.php:265
 msgid "DashD Default"
-msgstr ""
+msgstr "DashD Implicit"
 
 #: includes/integrations/elementor.php:122
 msgid "Dashboard Settings"
-msgstr ""
+msgstr "Setări tablou de bord"
 
 #: includes/admin-constructor.php:149
 msgid "Data Quality Warnings:"
-msgstr ""
+msgstr "Avertismente privind calitatea datelor:"
 
 #: includes/admin-settings.php:802
 msgid "Data Source:"
-msgstr ""
+msgstr "Sursa datelor:"
 
 #: includes/admin-settings.php:141
 msgid "Data Sources & Raw Data"
-msgstr ""
+msgstr "Surse de date și date brute"
 
 #: includes/admin-settings.php:743 includes/admin-settings.php:767
 msgid "Data URL (API Endpoint)"
-msgstr ""
+msgstr "Adresa URL a datelor (API Endpoint)"
 
 #: includes/admin-settings.php:825
 msgid "Data quality:"
-msgstr ""
+msgstr "Calitatea datelor:"
 
 #: includes/admin-settings.php:96
 msgid "Data wiped."
-msgstr ""
+msgstr "Date șterse."
 
 #: includes/admin-settings.php:498 includes/admin-ui.php:89
 msgid "Date & Time"
-msgstr ""
+msgstr "Data și ora"
 
 #: includes/admin-display-settings.php:76
 msgid "Date format"
-msgstr ""
+msgstr "Formatul datei"
 
 #: includes/admin-settings.php:129
 msgid "Date format saved."
-msgstr ""
+msgstr "Formatul datei a fost salvat."
 
 #: includes/admin-constructor.php:57
 msgid "Default Mode & Scale:"
-msgstr ""
+msgstr "Mod și scară implicite:"
+
+#: includes/integrations/dashd_widget/element.php:29
+msgid "Default Table (table1)"
+msgstr "Tabel implicit (tabelul 1)"
 
 #: includes/integrations/elementor.php:144
 msgid "Default View Mode"
-msgstr ""
+msgstr "Modul de vizualizare implicit"
+
+#: includes/integrations/dashd_widget/element.php:226
+msgid "Define a name to easily identify this element inside the builder."
+msgstr "Definiți un nume pentru a identifica cu ușurință acest element în interiorul constructorului."
+
+#: includes/integrations/dashd_widget/element.php:325
+msgid "Define a unique identifier for the element."
+msgstr "Definiți un identificator unic pentru element."
+
+#: includes/integrations/dashd_widget/element.php:335
+msgid "Define one or more attributes for the element. Separate attribute name and value by <code>=</code> character. One attribute per line."
+msgstr "Definiți unul sau mai multe atribute pentru element. Separați numele și valoarea atributului prin caracterul <code>=</code>. Un atribut pe linie."
+
+#: includes/integrations/dashd_widget/element.php:330
+msgid "Define one or more class names for the element. Separate multiple classes with spaces."
+msgstr "Definiți unul sau mai multe nume de clasă pentru element. Separați mai multe clase cu spații."
+
+#: includes/admin-settings.php:1509
+msgid "Del"
+msgstr "Șterge"
 
 #: includes/admin-settings.php:913 includes/admin-settings.php:974
 msgid "Delete Selected"
-msgstr ""
+msgstr "Ștergeți selectat"
 
 #: includes/admin-settings.php:965
 msgid "Delete selected records? This action cannot be undone."
-msgstr ""
+msgstr "Ștergeți înregistrările selectate? Această acțiune nu poate fi anulată."
 
 #: includes/admin-settings.php:513
 msgid "Delete this lead?"
-msgstr ""
+msgstr "Ștergeți acest client potențial?"
 
 #: includes/admin-settings.php:699
 msgid "Delete this source?"
-msgstr ""
+msgstr "Ștergeți această sursă?"
 
 #: includes/admin-ui.php:89
 msgid "Details"
-msgstr ""
+msgstr "Detalii"
 
 #: includes/admin-settings.php:156
 msgid "Dictionaries Actions:"
-msgstr ""
+msgstr "Acțiuni ale dicționarelor:"
+
+#: includes/integrations/dashd_widget/element.php:233
+msgid "Disable element"
+msgstr "Dezactivați elementul"
+
+#: includes/integrations/dashd_widget/element.php:231
+msgid "Disable the element and publish it later."
+msgstr "Dezactivează elementul și publică-l mai târziu."
 
 #: includes/admin-ui.php:32
 msgid "Disabled"
-msgstr ""
+msgstr "Dezactivat"
 
 #: includes/admin-constructor.php:105
 msgid "Disabled (Free Download)"
-msgstr ""
+msgstr "Dezactivat (descărcare gratuită)"
 
 #: includes/admin-settings.php:147
 msgid "Display"
-msgstr ""
+msgstr "Afişa"
 
-#: includes/admin-constructor.php:62 includes/widget-renderer.php:502
-#: includes/widget-renderer.php:523
+#: includes/integrations/dashd_widget/element.php:266
+msgid "Display Condition"
+msgstr "Condiție de afișare"
+
+#: includes/admin-constructor.php:62
+#: includes/integrations/dashd_widget/element.php:89
+#: includes/widget-renderer.php:502 includes/widget-renderer.php:523
 msgid "Donut"
-msgstr ""
+msgstr "Inelară"
 
 #: includes/widget-renderer.php:643
 msgid "Donut view is not suitable for negative values. Showing bar view instead."
-msgstr ""
+msgstr "Vizualizarea gogoși nu este potrivită pentru valori negative. Se afișează în schimb vizualizarea barei."
 
 #: includes/widget-renderer.php:581
 msgid "Download Dashboard as PDF"
-msgstr ""
+msgstr "Descărcați tabloul de bord în format PDF"
 
 #: includes/widget-renderer.php:578
 msgid "Download Data as CSV"
-msgstr ""
+msgstr "Descărcați datele ca CSV"
 
 #: includes/widget-renderer.php:471
 msgid "Download Report"
-msgstr ""
+msgstr "Descărcați raportul"
 
 #: includes/admin-settings.php:500
 msgid "Download Type"
-msgstr ""
+msgstr "Tip de descărcare"
 
 #: includes/admin-settings.php:488
 msgid "Download as CSV"
-msgstr ""
+msgstr "Descărcați ca CSV"
+
+#: includes/integrations/dashd_widget/element.php:243
+msgid "Dynamic Content"
+msgstr "Conținut dinamic"
+
+#: includes/integrations/dashd_widget/element.php:49
+msgid "EBRD Blue Theme"
+msgstr "Tema albastră BERD"
+
+#: includes/integrations/dashd_widget/element.php:51
+msgid "Eco Greens"
+msgstr "Nuanțe de verde"
 
 #: includes/admin-settings.php:726
 msgid "Edit Source"
-msgstr ""
+msgstr "Editați sursa"
 
 #: includes/admin-settings.php:943 includes/admin-settings.php:1187
 msgid "Edit Value"
-msgstr ""
+msgstr "Editați valoarea"
 
 #: includes/admin-settings.php:696
 msgid "Edit source"
-msgstr ""
+msgstr "Editați sursa"
 
 #: includes/admin-settings.php:499
 msgid "Email Address"
-msgstr ""
+msgstr "Adresa de e-mail"
 
 #: includes/admin-constructor.php:21 includes/integrations/elementor.php:267
 msgid "Emerald Nature"
-msgstr ""
+msgstr "Natura de smarald"
 
 #: includes/admin-ui.php:33
 msgid "Enabled (Daily)"
-msgstr ""
+msgstr "Activat (Zilnic)"
 
 #: includes/admin-constructor.php:106
 msgid "Enabled (Require Email)"
-msgstr ""
+msgstr "Activat (Necesită e-mail)"
 
 #: includes/admin-constructor.php:93
 #, php-format
 msgid "End: %s"
-msgstr ""
+msgstr "Sfârșit: %s"
 
 #: includes/admin-constructor.php:91 includes/integrations/elementor.php:185
 msgid "End: All"
-msgstr ""
+msgstr "Sfârșit: Toate"
 
 #: includes/admin-settings.php:1490
 msgid "English (Key)"
-msgstr ""
+msgstr "engleză (cheie)"
+
+#: includes/integrations/dashd_widget/element.php:345
+msgid "Enter your own custom CSS. The following selectors will be prefixed automatically for this element: <code>.el-element</code>"
+msgstr "Introduceți propriul dvs. CSS personalizat. Următorii selectori vor fi prefixați automat pentru acest element: <code>.el-element</code>"
+
+#: includes/admin-ui.php:99
+msgid "Error"
+msgstr "Eroare"
 
 #: includes/admin-settings.php:966
 msgid "Error deleting selected records."
-msgstr ""
+msgstr "Eroare la ștergerea înregistrărilor selectate."
 
 #: includes/widget-renderer.php:636
 msgid "Error generating PDF."
-msgstr ""
+msgstr "Eroare la generarea PDF-ului."
 
 #: includes/admin-settings.php:963
 msgid "Error updating value."
-msgstr ""
+msgstr "Eroare la actualizarea valorii."
 
 #: includes/admin-settings.php:779
 msgid "Export All Raw Data"
-msgstr ""
+msgstr "Exportați toate datele brute"
 
 #: includes/admin-settings.php:483
 msgid "Export Leads:"
-msgstr ""
+msgstr "Exportați clienți potențiali:"
 
 #: includes/admin-constructor.php:103
 msgid "Export Protection (Gated Content):"
-msgstr ""
+msgstr "Protecție la export (conținut închis):"
 
 #: includes/admin-ui.php:69
 msgid "Export Sync Logs (CSV)"
-msgstr ""
+msgstr "Exportați jurnalele de sincronizare (CSV)"
 
 #: includes/admin-settings.php:162
 msgid "Export Tab to CSV"
-msgstr ""
+msgstr "Exportați fila în CSV"
 
 #: includes/admin-settings.php:2070
 msgid "Failed to delete records."
-msgstr ""
+msgstr "Nu s-au șters înregistrările."
 
 #: includes/admin-settings.php:133
 msgid "Failed to save date format. Please try again."
-msgstr ""
+msgstr "Nu s-a salvat formatul datei. Vă rugăm să încercați din nou."
 
 #: includes/admin-settings.php:969 includes/admin-settings.php:2201
 msgid "Failed to save raw data point."
-msgstr ""
+msgstr "Nu s-a salvat punctul de date brute."
 
 #: includes/admin-settings.php:125
 msgid "Failed to save update cache TTL. Please try again."
-msgstr ""
+msgstr "Nu s-a salvat TTL cache de actualizare. Vă rugăm să încercați din nou."
 
 #: includes/admin-ui.php:15
 msgid "Fetch the latest data from all connected remote CSV sources."
-msgstr ""
+msgstr "Preluați cele mai recente date de la toate sursele CSV de la distanță conectate."
 
 #: includes/admin-settings.php:1652
 msgid "File upload was interrupted. Please try again."
-msgstr ""
+msgstr "Încărcarea fișierului a fost întreruptă. Vă rugăm să încercați din nou."
 
 #: includes/integrations/elementor.php:280
 msgid "First color belongs to the first country in Country Display Order."
-msgstr ""
+msgstr "Prima culoare aparține primei țări din Ordinea de afișare a țării."
+
+#: includes/admin-settings.php:1494
+msgid "Flag URL"
+msgstr "Semnalați adresa URL"
 
 #: includes/admin-settings.php:304
 msgid "Footer Signature:"
-msgstr ""
+msgstr "Semnătura subsol:"
 
 #: includes/admin-display-settings.php:85
 msgid "Format template"
-msgstr ""
+msgstr "Format șablon"
+
+#: includes/admin-settings.php:1541
+msgid "Format: IndID:CountryID:Offset"
+msgstr "Formatul: IndID:CountryID:Offset"
+
+#: includes/admin-settings.php:1498
+msgid "Formula"
+msgstr "Formula"
+
+#: includes/admin-settings.php:1577
+msgid "Formula (e.g. 5::-1Y or 5:2:-1Q)"
+msgstr "Formula (de exemplu, 5::-1Y sau 5:2:-1Q)"
+
+#: includes/integrations/dashd_widget/element.php:130
+msgid "Gated Content"
+msgstr "Continut Gated"
 
 #: includes/integrations/elementor.php:191
 msgid "Gated Content (Require Email)"
-msgstr ""
+msgstr "Conținut închis (necesită e-mail)"
 
 #: includes/admin-settings.php:1508
 msgid "Georgian"
-msgstr ""
+msgstr "georgian"
 
 #: includes/github-updater.php:501
 #, php-format
 msgid "GitHub update check failed: %s"
-msgstr ""
+msgstr "Verificarea actualizării GitHub a eșuat: %s"
 
 #: includes/github-updater.php:450
 msgid "GitHub update checks are disabled by a filter."
-msgstr ""
+msgstr "Verificările actualizărilor GitHub sunt dezactivate de un filtru."
 
 #: includes/admin-ui.php:14
 msgid "Global Synchronization"
-msgstr ""
+msgstr "Sincronizare globală"
 
-#: includes/admin-ui.php:157
+#: includes/admin-ui.php:161
 msgid "Global synchronization, schedule controls, data wipe actions, and sync logs are now managed in Settings tabs."
-msgstr ""
+msgstr "Sincronizarea globală, controalele de programare, acțiunile de ștergere a datelor și jurnalele de sincronizare sunt acum gestionate în filele Setări."
 
 #: includes/admin-constructor.php:52
 msgid "Hold Cmd/Ctrl to select multiple indicators for one chart."
-msgstr ""
+msgstr "Țineți apăsat Cmd/Ctrl pentru a selecta mai mulți indicatori pentru o diagramă."
 
+#: includes/integrations/dashd_widget/element.php:104
 #: includes/widget-renderer.php:509 includes/widget-renderer.php:536
 msgid "Horizontal"
-msgstr ""
+msgstr "Orizontală"
+
+#: includes/integrations/dashd_widget/element.php:324
+msgid "ID"
+msgstr "ID"
 
 #: includes/admin-constructor.php:108
 msgid "If enabled, users will be prompted to enter their email before downloading CSV or PDF reports."
-msgstr ""
+msgstr "Dacă este activată, utilizatorilor li se va solicita să introducă e-mailul înainte de a descărca rapoarte CSV sau PDF."
 
 #: includes/admin-settings.php:788
 msgid "Import Raw Data"
-msgstr ""
+msgstr "Importați date brute"
 
 #: includes/admin-settings.php:174
 msgid "Import Tab CSV"
-msgstr ""
+msgstr "Importați fila CSV"
+
+#: includes/integrations/dashd_widget/element.php:162
+msgid "Include negative values in charts and tables"
+msgstr "Includeți valori negative în diagrame și tabele"
 
 #: includes/integrations/elementor.php:231
 msgid "Include negative values in charts, tables, and exports."
-msgstr ""
+msgstr "Includeți valori negative în diagrame, tabele și exporturi."
 
 #: includes/admin-settings.php:860 includes/admin-settings.php:923
 #: includes/widget-renderer.php:627
 msgid "Indicator"
-msgstr ""
+msgstr "Indicator"
 
-#: includes/admin-ui.php:145
+#: includes/admin-ui.php:149
 msgid "Indicators"
-msgstr ""
+msgstr "Indicatori"
 
+#: includes/integrations/dashd_widget/element.php:70
 #: includes/integrations/elementor.php:127
 msgid "Indicators (Data Source)"
-msgstr ""
+msgstr "Indicatori (Sursa de date)"
 
 #: includes/admin-constructor.php:39
 msgid "Indicators (Data Source):"
-msgstr ""
+msgstr "Indicatori (Sursa datelor):"
 
 #: includes/admin-settings.php:143
 msgid "Indicators Translation"
-msgstr ""
+msgstr "Traducerea indicatorilor"
 
 #: includes/admin-settings.php:412
 msgid "Integrations saved."
-msgstr ""
+msgstr "Integrari salvate."
 
 #: includes/admin-settings.php:2532
 msgid "Invalid CSV"
-msgstr ""
+msgstr "CSV nevalid"
 
-#: dashd-analytics-pro.php:885
+#: dashd-analytics-pro.php:884
 msgid "Invalid SVG markup."
-msgstr ""
+msgstr "Markup SVG nevalid."
 
 #: includes/admin-settings.php:122
 msgid "Invalid cache TTL value. Use a number between 12 and 24 hours."
-msgstr ""
+msgstr "Valoare TTL cache nevalidă. Utilizați un număr între 12 și 24 de ore."
 
 #: includes/admin-settings.php:1715 includes/admin-settings.php:1727
 msgid "Invalid file type. Please upload a valid CSV."
-msgstr ""
+msgstr "Tip de fișier nevalid. Vă rugăm să încărcați un CSV valid."
 
 #: includes/admin-settings.php:2120
 msgid "Invalid indicator or country."
-msgstr ""
+msgstr "Indicator sau țară nevalid."
 
 #: includes/admin-settings.php:1993 includes/admin-settings.php:2131
 msgid "Invalid numeric value."
-msgstr ""
+msgstr "Valoare numerică nevalidă."
 
 #: includes/admin-settings.php:2335
 msgid "Invalid or empty CSV file."
-msgstr ""
+msgstr "Fișier CSV nevalid sau gol."
 
-#: dashd-analytics-pro.php:612
+#: dashd-analytics-pro.php:611
 msgid "Invalid preview request."
-msgstr ""
+msgstr "Solicitare de previzualizare nevalidă."
 
 #: includes/admin-settings.php:2126
 msgid "Invalid quarter."
-msgstr ""
+msgstr "Trimestru nevalid."
 
 #: includes/admin-settings.php:1986
 msgid "Invalid record ID."
-msgstr ""
+msgstr "ID înregistrare nevalid."
 
-#: dashd-analytics-pro.php:229 dashd-analytics-pro.php:233
+#: dashd-analytics-pro.php:228 dashd-analytics-pro.php:232
 #: includes/analytics-api.php:31
 msgid "Invalid request method."
-msgstr ""
+msgstr "Metodă de solicitare nevalidă."
 
 #: includes/admin-settings.php:2102
 msgid "Invalid source key."
-msgstr ""
+msgstr "Cheie sursă nevalidă."
 
 #: includes/admin-settings.php:2123
 msgid "Invalid year."
-msgstr ""
+msgstr "An invalid."
 
 #: includes/admin-settings.php:1387
 msgid "Item and ALL its data were permanently deleted."
-msgstr ""
+msgstr "Articolul și TOATE datele sale au fost șterse definitiv."
 
 #: includes/admin-settings.php:659
 msgid "Key"
-msgstr ""
+msgstr "Cheie"
 
 #: includes/admin-settings.php:662 includes/admin-settings.php:739
 #: includes/admin-settings.php:766
 msgid "Label"
-msgstr ""
+msgstr "Eticheta"
 
 #: includes/widget-renderer.php:630
 msgid "Last updated:"
 msgstr "Ultima actualizare:"
 
 #: includes/admin-constructor.php:120 includes/admin-display-settings.php:69
+#: includes/integrations/dashd_widget/element.php:167
 #: includes/integrations/elementor.php:235
 msgid "Last updated: date format"
-msgstr ""
+msgstr "Ultima actualizare: format de dată"
 
 #: includes/admin-settings.php:355
 msgid "Lead deleted."
-msgstr ""
+msgstr "Client potențial șters."
 
 #: includes/admin-settings.php:146
 msgid "Leads (Emails) 📩"
-msgstr ""
+msgstr "Clienti potențiali (e-mailuri) 📩"
 
+#: includes/integrations/dashd_widget/element.php:79
 #: includes/integrations/elementor.php:136
 msgid "Legacy Source (fallback)"
-msgstr ""
+msgstr "Sursă moștenită (de rezervă)"
 
 #: includes/widget-renderer.php:505
 msgid "Lin"
-msgstr ""
+msgstr "Lin."
 
-#: includes/admin-constructor.php:61 includes/widget-renderer.php:501
-#: includes/widget-renderer.php:522
+#: includes/admin-constructor.php:61
+#: includes/integrations/dashd_widget/element.php:88
+#: includes/widget-renderer.php:501 includes/widget-renderer.php:522
 msgid "Line"
-msgstr ""
+msgstr "Linie"
 
-#: includes/admin-constructor.php:65 includes/widget-renderer.php:529
+#: includes/admin-constructor.php:65
+#: includes/integrations/dashd_widget/element.php:96
+#: includes/widget-renderer.php:529
 msgid "Linear"
-msgstr ""
+msgstr "Liniar"
 
 #: includes/admin-constructor.php:200
 msgid "Loading preview..."
-msgstr ""
+msgstr "Se încarcă previzualizarea..."
 
 #: includes/admin-constructor.php:66 includes/widget-renderer.php:506
 msgid "Log"
-msgstr ""
+msgstr "Log."
 
 #: includes/widget-renderer.php:644
 msgid "Log scale is not suitable for negative values. Showing linear scale instead."
-msgstr ""
+msgstr "Scala logaritmică nu este potrivită pentru valori negative. Se afișează scara liniară."
 
+#: includes/integrations/dashd_widget/element.php:97
 #: includes/widget-renderer.php:530
 msgid "Logarithmic"
-msgstr ""
+msgstr "Logaritmic"
 
 #: includes/admin-settings.php:149
 msgid "Logs"
-msgstr ""
+msgstr "Bușteni"
 
 #: includes/admin-ui.php:64
 msgid "Logs Actions:"
-msgstr ""
+msgstr "Acțiuni în jurnal:"
 
 #: includes/admin-constructor.php:127 includes/admin-display-settings.php:93
+#: includes/integrations/dashd_widget/element.php:179
 #: includes/integrations/elementor.php:249
 msgid "Lowercase (october / oct)"
-msgstr ""
+msgstr "Litere mici (octombrie / oct)"
 
 #: includes/admin-settings.php:184
 msgid "Manage Country Names"
-msgstr ""
+msgstr "Gestionați numele țărilor"
 
 #: includes/admin-settings.php:186
 msgid "Manage Indicator Names"
-msgstr ""
+msgstr "Gestionați numele indicatorilor"
 
 #: includes/admin-settings.php:854
 msgid "Manual Raw Data Entry"
-msgstr ""
+msgstr "Introducere manuală a datelor brute"
+
+#: includes/integrations/dashd_widget/element.php:84
+msgid "Mode"
+msgstr "Modul"
 
 #: includes/admin-constructor.php:123 includes/admin-display-settings.php:90
+#: includes/integrations/dashd_widget/element.php:174
 #: includes/integrations/elementor.php:243
 msgid "Month name"
-msgstr ""
+msgstr "Numele lunii"
+
+#: includes/integrations/dashd_widget/element.php:251
+msgid "Multiple Items Source"
+msgstr "Sursă articole multiple"
+
+#: includes/integrations/dashd_widget/element.php:225
+msgid "Name"
+msgstr "Nume"
 
 #: includes/admin-settings.php:942 includes/admin-settings.php:977
 msgid "Needs review"
-msgstr ""
+msgstr "Necesita revizuire"
 
 #: includes/admin-settings.php:892 includes/admin-settings.php:976
 msgid "Negative value: keep it for review and verify with the data owner."
-msgstr ""
+msgstr "Valoare negativă: păstrați-o pentru a fi examinată și verificată cu proprietarul datelor."
 
 #: includes/admin-settings.php:828
 msgid "Negative values"
-msgstr ""
+msgstr "Valori negative"
 
 #: includes/admin-settings.php:967
 msgid "Network error during delete."
-msgstr ""
+msgstr "Eroare de rețea la ștergere."
 
 #: includes/admin-settings.php:970
 msgid "Network error during raw data save."
-msgstr ""
+msgstr "Eroare de rețea la salvarea datelor brute."
 
 #: includes/admin-settings.php:964
 msgid "Network error during update."
-msgstr ""
+msgstr "Eroare de rețea în timpul actualizării."
 
 #: includes/admin-settings.php:90
 msgid "Network synchronization is already running or could not acquire its lock."
-msgstr ""
+msgstr "Sincronizarea rețelei rulează deja sau nu și-a putut obține blocarea."
+
+#: includes/admin-settings.php:1576
+msgid "New Indicator Name (English)"
+msgstr "Nume nou indicator (engleză)"
 
 #: includes/admin-settings.php:654
 msgid "New sources are private. Publish a source only when all its records are approved for public access across the network. Administrators can preview private sources on the data management site."
-msgstr ""
+msgstr "Sursele noi sunt private. Publicați o sursă numai atunci când toate înregistrările sale sunt aprobate pentru acces public în rețea. Administratorii pot previzualiza sursele private pe site-ul de gestionare a datelor."
 
 #: includes/admin-settings.php:844
 msgid "Next"
-msgstr ""
+msgstr "Înainte"
+
+#: includes/admin-ui.php:105
+msgid "No Changes"
+msgstr "Fără modificări"
 
 #: includes/github-updater.php:372
 msgid "No changelog provided in the latest GitHub release."
-msgstr ""
+msgstr "Niciun jurnal de modificări nu este furnizat în cea mai recentă versiune GitHub."
 
 #: includes/widget-renderer.php:640
 msgid "No chart periods are available. Please try again."
-msgstr ""
+msgstr "Nu sunt disponibile perioade grafice. Vă rugăm să încercați din nou."
 
 #: includes/admin-settings.php:2260
 msgid "No data to export in this tab."
-msgstr ""
+msgstr "Nu există date de exportat în această filă."
 
 #: includes/admin-settings.php:1654 includes/admin-settings.php:1673
 msgid "No file uploaded."
-msgstr ""
+msgstr "Nu a fost încărcat niciun fișier."
+
+#: includes/integrations/dashd_widget/element.php:44
+msgid "No indicators available"
+msgstr "Nu există indicatori disponibili"
 
 #: includes/admin-constructor.php:48
 msgid "No indicators available yet"
-msgstr ""
+msgstr "Nu există încă indicatori disponibili"
 
 #: includes/admin-settings.php:522
 msgid "No leads collected yet."
-msgstr ""
+msgstr "Încă nu au fost colectate clienți potențiali."
 
 #: includes/admin-settings.php:1769
 msgid "No leads found."
-msgstr ""
+msgstr "Nu s-au găsit piste."
 
 #: includes/admin-settings.php:106
 msgid "No newer DashD release is available."
-msgstr ""
+msgstr "Nu este disponibilă nicio versiune mai nouă DashD."
 
 #: includes/admin-settings.php:2482
 msgid "No raw data found."
-msgstr ""
+msgstr "Nu s-au găsit date brute."
 
 #: includes/admin-settings.php:954 includes/admin-settings.php:978
 msgid "No records found for this source."
-msgstr ""
+msgstr "Nu s-au găsit înregistrări pentru această sursă."
 
 #: includes/admin-settings.php:805
 msgid "No sources connected"
-msgstr ""
+msgstr "Nicio sursă conectată"
 
-#: includes/admin-ui.php:92 includes/admin-ui.php:248
+#: includes/admin-ui.php:92 includes/admin-ui.php:252
 msgid "No sync logs available yet."
-msgstr ""
+msgstr "Încă nu sunt disponibile jurnalele de sincronizare."
 
 #: includes/admin-settings.php:2062
 msgid "No valid record IDs provided."
-msgstr ""
+msgstr "Nu au fost furnizate ID-uri de înregistrare valide."
 
 #: includes/integrations/elementor.php:170 includes/widget-renderer.php:514
 #: includes/widget-renderer.php:544
 msgid "Normal"
-msgstr ""
+msgstr "Normal"
 
 #: includes/admin-settings.php:1998 includes/admin-settings.php:2006
 #: includes/admin-settings.php:2135 includes/admin-settings.php:2143
 msgid "Numeric value is out of allowed range."
-msgstr ""
+msgstr "Valoarea numerică este în afara intervalului permis."
 
 #: includes/admin-settings.php:1690
 msgid "Only CSV files are allowed."
-msgstr ""
+msgstr "Sunt permise numai fișierele CSV."
 
-#: includes/admin-ui.php:160
+#: includes/admin-ui.php:164
 msgid "Open Data Sources & Raw Data"
-msgstr ""
+msgstr "Surse de date deschise și date brute"
 
-#: includes/admin-ui.php:163
+#: includes/admin-ui.php:167
 msgid "Open Logs"
-msgstr ""
+msgstr "Deschideți jurnalele"
 
-#: includes/admin-ui.php:155
+#: includes/admin-ui.php:159
 msgid "Operational Controls Moved"
-msgstr ""
+msgstr "Comenzile operaționale mutate"
 
 #: includes/admin-constructor.php:98
 msgid "Optional chart period window. Leave both fields as All to show every available period."
-msgstr ""
+msgstr "Fereastra opțională pentru perioada grafică. Lăsați ambele câmpuri ca Toate pentru a afișa fiecare perioadă disponibilă."
 
+#: includes/integrations/dashd_widget/element.php:186
 #: includes/integrations/elementor.php:257
 msgid "Optional comma-separated names (e.g. Ukraine, Moldova, Georgia, Armenia)."
-msgstr ""
+msgstr "Nume opționale separate prin virgulă (de exemplu, Ucraina, Moldova, Georgia, Armenia)."
 
+#: includes/integrations/dashd_widget/element.php:119
 #: includes/integrations/elementor.php:178
 msgid "Optional lower bound for chart periods."
-msgstr ""
+msgstr "Limită inferioară opțională pentru perioadele grafice."
 
+#: includes/integrations/dashd_widget/element.php:126
 #: includes/integrations/elementor.php:187
 msgid "Optional upper bound for chart periods."
-msgstr ""
+msgstr "Limită superioară opțională pentru perioadele grafice."
+
+#: includes/admin-settings.php:1493
+msgid "Order"
+msgstr "Comanda"
 
 #: includes/admin-settings.php:263
 msgid "PDF Branding settings saved successfully."
-msgstr ""
+msgstr "Setările de branding PDF au fost salvate cu succes."
 
 #: includes/admin-settings.php:145
 msgid "PDF Branding 🎨"
-msgstr ""
+msgstr "Branding PDF 🎨"
 
 #: includes/admin-settings.php:273
 msgid "PDF Export Branding"
-msgstr ""
+msgstr "Personalizarea raportului PDF"
 
 #: includes/widget-renderer.php:635
 msgid "PDF libraries are still loading. Please try again in a second."
-msgstr ""
+msgstr "Bibliotecile PDF încă se încarcă. Vă rugăm să încercați din nou într-o secundă."
 
-#: includes/admin-settings.php:922
+#: includes/admin-settings.php:922 includes/widget-renderer.php:2619
 msgid "Period"
-msgstr ""
+msgstr "Perioadă"
 
+#: includes/integrations/dashd_widget/element.php:123
 #: includes/integrations/elementor.php:183
 msgid "Period End"
-msgstr ""
+msgstr "Sfârșitul perioadei"
 
 #: includes/admin-constructor.php:82
 msgid "Period Range:"
-msgstr ""
+msgstr "Interval de perioadă:"
 
+#: includes/integrations/dashd_widget/element.php:116
 #: includes/integrations/elementor.php:174
 msgid "Period Start"
-msgstr ""
+msgstr "Începutul perioadei"
+
+#: includes/admin-settings.php:1559
+msgid "Permanently Delete"
+msgstr "Ștergeți definitiv"
 
 #: includes/widget-renderer.php:634
 msgid "Please enter a valid email address."
-msgstr ""
+msgstr "Vă rugăm să introduceți o adresă de email validă."
 
 #: includes/widget-renderer.php:472
 msgid "Please enter your email address to unlock the export functionality."
-msgstr ""
+msgstr "Vă rugăm să introduceți adresa dvs. de e-mail pentru a debloca funcționalitatea de export."
 
 #: includes/admin-settings.php:968
 msgid "Please fill all fields for manual entry."
-msgstr ""
+msgstr "Vă rugăm să completați toate câmpurile pentru introducerea manuală."
 
 #: includes/admin-settings.php:843
 msgid "Prev"
-msgstr ""
+msgstr "Înapoi"
 
 #: includes/admin-display-settings.php:72
 msgid "Preview unavailable. Check the format or try again."
-msgstr ""
+msgstr "Previzualizare indisponibilă. Verificați formatul sau încercați din nou."
 
 #: includes/admin-display-settings.php:98
 msgid "Preview:"
-msgstr ""
+msgstr "Previzualizare:"
 
 #: includes/admin-constructor.php:20 includes/integrations/elementor.php:266
 msgid "Professional Blue"
-msgstr ""
+msgstr "Albastru profesional"
 
 #: includes/admin-settings.php:681
 msgid "Public source"
-msgstr ""
+msgstr "Sursă publică"
+
+#: includes/widget-renderer.php:2621
+msgid "QoQ"
+msgstr "Variație față de trimestrul anterior"
 
 #: includes/admin-settings.php:880 includes/widget-renderer.php:552
 msgid "Quarter"
-msgstr ""
+msgstr "Trimestru"
 
 #: includes/admin-settings.php:775
 msgid "Raw Data Management:"
-msgstr ""
+msgstr "Managementul datelor brute:"
 
 #: includes/admin-settings.php:971
 msgid "Raw data point added."
-msgstr ""
+msgstr "Punct de date brute adăugat."
 
 #: includes/admin-settings.php:973
 msgid "Raw data point is unchanged."
-msgstr ""
+msgstr "Punctul de date brute este neschimbat."
 
 #: includes/admin-settings.php:972
 msgid "Raw data point updated."
-msgstr ""
+msgstr "Punctul de date brute a fost actualizat."
 
 #: includes/admin-settings.php:2014
 msgid "Raw data record not found."
-msgstr ""
+msgstr "Înregistrarea datelor brute nu a fost găsită."
 
 #: includes/admin-ui.php:86
 msgid "Recent Sync Logs"
-msgstr ""
+msgstr "Jurnalele de sincronizare recente"
 
 #: includes/admin-settings.php:815
 msgid "Records per page:"
-msgstr ""
+msgstr "Înregistrări pe pagină:"
 
 #: includes/admin-constructor.php:187
 msgid "Refresh & Preview"
-msgstr ""
+msgstr "Actualizează și previzualizare"
+
+#: includes/integrations/dashd_widget/element.php:132
+msgid "Require Email"
+msgstr "Solicitați e-mail"
 
 #: includes/widget-renderer.php:569
 msgid "Retry loading"
-msgstr ""
+msgstr "Reîncercați să încărcați"
 
 #: includes/admin-settings.php:1507
 msgid "Romanian"
-msgstr ""
+msgstr "română"
 
-#: dashd-analytics-pro.php:875
+#: dashd-analytics-pro.php:874
 msgid "SVG file is empty or unreadable."
-msgstr ""
+msgstr "Fișierul SVG este gol sau imposibil de citit."
 
-#: dashd-analytics-pro.php:869 dashd-analytics-pro.php:880
+#: dashd-analytics-pro.php:868 dashd-analytics-pro.php:879
 msgid "SVG file is too large."
-msgstr ""
+msgstr "Fișierul SVG este prea mare."
 
-#: dashd-analytics-pro.php:852
+#: dashd-analytics-pro.php:851
 msgid "SVG upload is allowed for administrators only."
-msgstr ""
+msgstr "Încărcarea SVG este permisă numai pentru administratori."
 
 #: includes/admin-settings.php:310
 msgid "Save Branding"
-msgstr ""
+msgstr "Salvați branding"
 
 #: includes/admin-settings.php:1568
 msgid "Save Changes"
-msgstr ""
+msgstr "Salvați modificările"
 
 #: includes/admin-settings.php:896
 msgid "Save Data Point"
-msgstr ""
+msgstr "Salvare punct de date"
 
 #: includes/admin-settings.php:476
 msgid "Save Integrations"
-msgstr ""
+msgstr "Salvați integrările"
 
 #: includes/admin-ui.php:35
 msgid "Save Schedule"
-msgstr ""
+msgstr "Salvați programul"
 
 #: includes/admin-settings.php:748
 msgid "Save Source"
-msgstr ""
+msgstr "Salvare sursă"
 
 #: includes/admin-settings.php:60
 msgid "Save TTL"
-msgstr ""
+msgstr "Salvați TTL"
 
 #: includes/admin-display-settings.php:102
 msgid "Save date format"
-msgstr ""
+msgstr "Formatul datei de salvare"
 
 #: includes/admin-settings.php:683
 msgid "Save visibility"
-msgstr ""
+msgstr "Salvează vizibilitatea"
 
 #: includes/integrations/elementor.php:264
 msgid "Saved Colors (Existing Widgets)"
-msgstr ""
+msgstr "Culori salvate (widgeturi existente)"
 
+#: includes/integrations/dashd_widget/element.php:192
+msgid "Saved palette (existing elements)"
+msgstr "Paleta salvată (elementele existente)"
+
+#: includes/integrations/dashd_widget/element.php:93
 #: includes/widget-renderer.php:527
 msgid "Scale"
-msgstr ""
+msgstr "Scară"
 
 #: includes/admin-settings.php:93
 msgid "Schedule updated."
-msgstr ""
+msgstr "Program actualizat."
+
+#: includes/integrations/dashd_widget/element.php:359
+msgid "Select Element"
+msgstr "Selectați Element"
+
+#: includes/integrations/dashd_widget/element.php:245
+msgid "Select a content source to make its fields available for mapping. Choose between sources of the current page or query a custom source."
+msgstr "Selectați o sursă de conținut pentru a face câmpurile acesteia disponibile pentru mapare. Alegeți dintre sursele paginii curente sau interogați o sursă personalizată."
 
 #: includes/admin-settings.php:920
 msgid "Select all rows"
-msgstr ""
+msgstr "Selectați toate rândurile"
 
 #: includes/integrations/elementor.php:132
 msgid "Select one or more indicators. Source is resolved from indicator tokens."
-msgstr ""
+msgstr "Selectați unul sau mai mulți indicatori. Sursa este rezolvată din jetoane indicator."
 
 #: includes/admin-settings.php:908
 msgid "Select one or more rows and delete them. This operation is irreversible."
-msgstr ""
+msgstr "Selectați unul sau mai multe rânduri și ștergeți-le. Această operațiune este ireversibilă."
 
 #: includes/admin-settings.php:933 includes/admin-settings.php:1211
 msgid "Select row"
-msgstr ""
+msgstr "Selectați rândul"
 
 #: includes/admin-settings.php:2155
 msgid "Selected indicator or country does not exist."
-msgstr ""
+msgstr "Indicatorul selectat sau țara nu există."
 
 #: includes/widget-renderer.php:637
 msgid "Server connection error."
-msgstr ""
+msgstr "Eroare de conectare la server."
 
 #: includes/admin-settings.php:1658
 msgid "Server could not process uploaded file."
-msgstr ""
+msgstr "Serverul nu a putut procesa fișierul încărcat."
 
 #: includes/admin-ui.php:27
 msgid "Set up automatic daily data fetching from your sources (max once a day)."
-msgstr ""
+msgstr "Configurați preluarea zilnică automată a datelor din sursele dvs. (maximum o dată pe zi)."
 
-#: dashd-analytics-pro.php:593
+#: dashd-analytics-pro.php:592
+#: includes/integrations/dashd_widget/element.php:368
 msgid "Settings"
-msgstr ""
+msgstr "Setări"
 
 #: includes/admin-constructor.php:184
 msgid "Shortcode:"
-msgstr ""
+msgstr "Cod scurt:"
+
+#: includes/integrations/dashd_widget/element.php:137
+msgid "Show Bar / Line / Donut"
+msgstr "Afișează tipurile de grafice"
 
 #: includes/admin-constructor.php:135
 msgid "Show Bar / Line / Donut switch"
-msgstr ""
+msgstr "Afișează selectorul tipului de grafic"
 
 #: includes/integrations/elementor.php:198
 msgid "Show Bar/Line/Donut Switch"
-msgstr ""
+msgstr "Afișează bară/linie/comutator gogoașă"
 
+#: includes/integrations/dashd_widget/element.php:153
 #: includes/integrations/elementor.php:219
 msgid "Show Data Quality Warnings"
-msgstr ""
+msgstr "Afișați avertismente privind calitatea datelor"
+
+#: includes/integrations/dashd_widget/element.php:143
+msgid "Show Lin / Log"
+msgstr "Afișați Lin / Log"
 
 #: includes/admin-constructor.php:139
 msgid "Show Lin / Log switch"
-msgstr ""
+msgstr "Afișați comutatorul Lin / Log"
 
 #: includes/integrations/elementor.php:205
 msgid "Show Lin/Log Switch"
-msgstr ""
+msgstr "Afișați comutatorul Lin/Log"
 
+#: includes/integrations/dashd_widget/element.php:160
 #: includes/integrations/elementor.php:227
 msgid "Show Negative Values"
-msgstr ""
+msgstr "Afișați valori negative"
+
+#: includes/integrations/dashd_widget/element.php:147
+msgid "Show Period Controls"
+msgstr "Afișați controalele perioadei"
+
+#: includes/integrations/dashd_widget/element.php:141
+msgid "Show Scale Switch"
+msgstr "Afișați comutatorul de scară"
+
+#: includes/integrations/dashd_widget/element.php:135
+msgid "Show View Switch"
+msgstr "Afișați comutatorul de vizualizare"
+
+#: includes/integrations/dashd_widget/element.php:149
+msgid "Show Year / Quarter"
+msgstr "Afișează Anul / Trimestrul"
 
 #: includes/admin-constructor.php:143
 msgid "Show Year / Quarter controls"
-msgstr ""
+msgstr "Afișați controalele An/Trim"
 
 #: includes/integrations/elementor.php:212
 msgid "Show Year/Quarter Controls"
-msgstr ""
+msgstr "Afișați controalele pentru an/trimestru"
+
+#: includes/integrations/dashd_widget/element.php:313
+msgid "Show element only if dynamic content is empty"
+msgstr "Afișați elementul numai dacă conținutul dinamic este gol"
+
+#: includes/integrations/dashd_widget/element.php:155
+msgid "Show negative / invalid data warnings"
+msgstr "Afișați avertismente de date negative/invalide"
 
 #: includes/admin-constructor.php:152
 msgid "Show negative values in charts and tables"
-msgstr ""
+msgstr "Afișați valorile negative în diagrame și tabele"
+
+#: includes/integrations/dashd_widget/element.php:269
+msgid "Show or hide the item depending on the content of a field."
+msgstr "Afișează sau ascunde elementul în funcție de conținutul unui câmp."
 
 #: includes/admin-constructor.php:156
 msgid "Show warnings for negative or incorrect values"
-msgstr ""
+msgstr "Afișați avertismente pentru valori negative sau incorecte"
 
 #: includes/integrations/elementor.php:223
 msgid "Show warnings for negative or incorrect values on charts and tables."
-msgstr ""
+msgstr "Afișați avertismente pentru valori negative sau incorecte pe diagrame și tabele."
 
 #: includes/admin-settings.php:418
 msgid "Slack/Discord webhook was not saved: use a valid public HTTP(S) URL (local/private addresses are blocked)."
-msgstr ""
+msgstr "Webhook-ul Slack/Discord nu a fost salvat: utilizați o adresă URL publică HTTP(S) validă (adresele locale/private sunt blocate)."
 
 #: includes/admin-settings.php:1476
 msgid "Some calculated indicators were disabled because their formula format is invalid."
-msgstr ""
+msgstr "Unii indicatori calculați au fost dezactivați deoarece formatul formulei lor este nevalid."
 
 #: includes/widget-renderer.php:641
 msgid "Some values are negative and should be verified with the data owner."
-msgstr ""
+msgstr "Unele valori sunt negative și ar trebui verificate cu proprietarul datelor."
 
 #: includes/admin-settings.php:757
 msgid "Source Key"
-msgstr ""
+msgstr "Cheia sursă"
 
 #: includes/admin-settings.php:501
 msgid "Source Widget"
-msgstr ""
+msgstr "Widget sursă"
 
 #: includes/admin-settings.php:2110
 msgid "Source does not exist."
-msgstr ""
+msgstr "Sursa nu există."
 
 #: includes/admin-settings.php:727
 msgid "Source key is immutable to preserve data integrity and shortcode compatibility."
-msgstr ""
+msgstr "Cheia sursă este imuabilă pentru a păstra integritatea datelor și compatibilitatea cu codurile scurte."
 
 #: includes/admin-settings.php:72
 msgid "Source not added: invalid or unsafe URL/headers configuration."
-msgstr ""
+msgstr "Sursa nu a fost adăugată: configurație URL/anteturi nevalidă sau nesigură."
 
 #: includes/admin-settings.php:75
 msgid "Source not added: source key already exists."
-msgstr ""
+msgstr "Sursa nu a fost adăugată: cheia sursă există deja."
 
 #: includes/admin-settings.php:81
 msgid "Source update failed: invalid or unsafe URL/headers configuration."
-msgstr ""
+msgstr "Actualizarea sursei a eșuat: configurație URL/anteturi nevalidă sau nesigură."
 
 #: includes/admin-settings.php:84
 msgid "Source update failed: source not found."
-msgstr ""
+msgstr "Actualizarea sursei a eșuat: sursa nu a fost găsită."
 
 #: includes/admin-settings.php:78
 msgid "Source updated successfully."
-msgstr ""
+msgstr "Sursa a fost actualizată cu succes."
 
+#: includes/integrations/dashd_widget/element.php:112
 #: includes/integrations/elementor.php:169 includes/widget-renderer.php:513
 #: includes/widget-renderer.php:543
 msgid "Stacked"
-msgstr ""
+msgstr "Suprapuse"
 
 #: includes/admin-ui.php:20
 msgid "Start Manual Sync"
-msgstr ""
+msgstr "Porniți sincronizarea manuală"
 
 #: includes/admin-constructor.php:87
 #, php-format
 msgid "Start: %s"
-msgstr ""
+msgstr "Început: %s"
 
 #: includes/admin-constructor.php:85 includes/integrations/elementor.php:176
 msgid "Start: All"
-msgstr ""
+msgstr "Început: Toate"
 
-#: includes/admin-ui.php:89
+#: includes/admin-ui.php:89 includes/integrations/dashd_widget/element.php:230
 msgid "Status"
-msgstr ""
+msgstr "Stare"
+
+#: includes/integrations/dashd_widget/element.php:52
+msgid "Strict Monochrome"
+msgstr "Monocrom strict"
+
+#: includes/admin-ui.php:102
+msgid "Success"
+msgstr "Reușit"
 
 #: includes/admin-settings.php:66
 #, php-format
 msgid "Successfully imported %s dictionary records."
-msgstr ""
+msgstr "Înregistrările din dicționar %s au fost importate."
 
 #: includes/admin-settings.php:69
 #, php-format
 msgid "Successfully processed %s Raw Data records."
-msgstr ""
+msgstr "Înregistrările de date brute %s au fost procesate cu succes."
+
+#: includes/integrations/dashd_widget/element.php:50
+msgid "Sunset Fire"
+msgstr "Foc la apus"
 
 #: includes/admin-constructor.php:22 includes/integrations/elementor.php:268
 msgid "Sunset Warmth"
-msgstr ""
+msgstr "Căldura apusului"
 
 #: includes/admin-settings.php:99
 msgid "Sync logs cleared."
-msgstr ""
+msgstr "Jurnalele de sincronizare au fost șterse."
 
 #: includes/admin-settings.php:207
 msgid "Synchronization Logs"
-msgstr ""
+msgstr "Jurnalele de sincronizare"
 
 #: includes/admin-settings.php:87
 msgid "Synchronization complete."
-msgstr ""
+msgstr "Sincronizarea s-a încheiat."
+
+#: includes/admin-settings.php:1499
+msgid "Target Table"
+msgstr "Tabelul țintă"
 
 #: includes/admin-settings.php:306
 msgid "Text displayed at the very bottom of the PDF page."
-msgstr ""
+msgstr "Text afișat în partea de jos a paginii PDF."
 
 #: includes/admin-display-settings.php:101
 msgid "The preview uses today's date and your admin language. Charts use the page language when its WordPress language pack is installed. All times use the WordPress timezone."
-msgstr ""
+msgstr "Previzualizarea folosește data de astăzi și limba dvs. de administrare. Diagramele utilizează limba paginii când este instalat pachetul de limbi WordPress. Utilizați întotdeauna fusul orar WordPress."
 
 #: includes/admin-settings.php:274
 msgid "These elements will be automatically injected into the PDF report when users download it from the frontend."
-msgstr ""
+msgstr "Aceste elemente vor fi injectate automat în raportul PDF atunci când utilizatorii îl vor descărca de pe front-end."
 
 #: includes/admin-ui.php:42
 msgid "This action will permanently delete all records, snapshots, and captured leads."
-msgstr ""
+msgstr "Această acțiune va șterge definitiv toate înregistrările, instantaneele și clienții potențiali capturați."
 
 #: includes/admin-settings.php:209
 msgid "This section contains sync history, anomaly details, and maintenance actions for logs."
-msgstr ""
+msgstr "Această secțiune conține istoricul de sincronizare, detalii despre anomalii și acțiuni de întreținere pentru jurnalele."
 
 #: includes/widget-renderer.php:639
 #, php-format
 msgid "Too many requests. Please retry in %d seconds."
-msgstr ""
+msgstr "Prea multe cereri. Vă rugăm să reîncercați în %d secunde."
 
 #: includes/widget-renderer.php:629
 msgid "Total"
-msgstr ""
+msgstr "Total"
 
-#: includes/admin-ui.php:137
+#: includes/admin-ui.php:141
 msgid "Total Records"
-msgstr ""
+msgstr "Înregistrări totale"
+
+#: includes/integrations/dashd_widget/element.php:356
+msgid "Transform"
+msgstr "Transforma"
+
+#: includes/integrations/dashd_widget/element.php:357
+msgid "Transform the element into another element while keeping its content and settings. Unused content and settings are removed. Transforming into a preset only keeps the content but adopts all preset settings."
+msgstr "Transformați elementul într-un alt element păstrându-și conținutul și setările. Conținutul și setările neutilizate sunt eliminate. Transformarea într-o presetare păstrează doar conținutul, dar adoptă toate setările prestabilite."
 
 #: includes/widget-renderer.php:628
 msgid "Trend"
-msgstr ""
+msgstr "Tendinţă"
 
 #: includes/admin-settings.php:660
 msgid "Type"
-msgstr ""
+msgstr "Tip"
+
+#: includes/admin-settings.php:663
+msgid "URL & Headers"
+msgstr "URL și anteturi"
 
 #: includes/admin-settings.php:1505
 msgid "Ukrainian"
-msgstr ""
+msgstr "ucrainean"
 
 #: includes/admin-settings.php:2329 includes/admin-settings.php:2526
 msgid "Unable to read uploaded CSV file."
-msgstr ""
+msgstr "Nu se poate citi fișierul CSV încărcat."
 
 #: includes/github-updater.php:466
 msgid "Unable to run WordPress update checker."
-msgstr ""
+msgstr "Nu se poate rula Verificatorul de actualizări WordPress."
 
 #: includes/admin-settings.php:1661
 msgid "Unable to upload file."
-msgstr ""
+msgstr "Nu se poate încărca fișierul."
 
-#: dashd-analytics-pro.php:858
+#: dashd-analytics-pro.php:857
 msgid "Unable to validate SVG file."
-msgstr ""
+msgstr "Nu se poate valida fișierul SVG."
 
 #: includes/source-publication.php:35 includes/source-publication.php:43
 msgid "Unknown source."
-msgstr ""
+msgstr "Sursă necunoscută."
 
 #: includes/widget-renderer.php:476 includes/widget-renderer.php:633
 msgid "Unlock & Download"
-msgstr ""
+msgstr "Deblocați și descărcați"
 
-#: dashd-analytics-pro.php:892
+#: dashd-analytics-pro.php:891
 msgid "Unsafe SVG content detected. Please upload a sanitized SVG."
-msgstr ""
+msgstr "A fost detectat conținut SVG nesigur. Vă rugăm să încărcați un SVG dezinfectat."
 
 #: includes/admin-settings.php:52
 msgid "Update cache"
-msgstr ""
+msgstr "Actualizați memoria cache"
 
 #: includes/admin-settings.php:119
 msgid "Update cache TTL saved. New value is active."
-msgstr ""
+msgstr "Actualizare cache TTL salvată. Noua valoare este activă."
 
 #: includes/admin-settings.php:53
 msgid "Update cache time to live in hours"
-msgstr ""
+msgstr "Actualizați timpul de cache pentru a trăi în ore"
 
 #: includes/admin-settings.php:116
 msgid "Update check failed. Run the check again for details."
-msgstr ""
+msgstr "Verificarea actualizării a eșuat. Rulați verificarea din nou pentru detalii."
 
 #: includes/admin-settings.php:2681
 msgid "Update checker is unavailable."
-msgstr ""
+msgstr "Verificatorul de actualizări nu este disponibil."
 
 #: includes/admin-ui.php:89
 msgid "Updated"
-msgstr ""
+msgstr "Actualizat"
 
 #: includes/github-updater.php:152
 #, php-format
 msgid "Updates are delivered from GitHub repository %s."
-msgstr ""
+msgstr "Actualizările sunt livrate din depozitul GitHub %s."
 
 #: includes/admin-settings.php:1695
 msgid "Uploaded CSV is empty."
-msgstr ""
+msgstr "CSV încărcat este gol."
 
 #: includes/admin-settings.php:1684
 msgid "Uploaded file is not readable."
-msgstr ""
+msgstr "Fișierul încărcat nu poate fi citit."
 
 #: includes/admin-settings.php:1650
 msgid "Uploaded file is too large."
-msgstr ""
+msgstr "Fișierul încărcat este prea mare."
 
-#: includes/admin-constructor.php:125 includes/integrations/elementor.php:247
+#: includes/admin-constructor.php:125
+#: includes/integrations/dashd_widget/element.php:177
+#: includes/integrations/elementor.php:247
 msgid "Use Settings > Display"
-msgstr ""
+msgstr "Utilizați Setări > Afișare"
 
 #: includes/admin-settings.php:131
 msgid "Use a plain-text date format up to 100 bytes, without HTML, control characters, or an unfinished escape."
-msgstr ""
+msgstr "Utilizați un format de dată cu text simplu de până la 100 de octeți, fără HTML, caractere de control sau o evadare neterminată."
 
 #: includes/admin-settings.php:323
 msgid "Use this logo"
-msgstr ""
+msgstr "Utilizați acest logo"
 
 #: includes/admin-settings.php:889 includes/admin-settings.php:925
+#: includes/integrations/dashd_widget/element.php:306
+#: includes/widget-renderer.php:2620
 msgid "Value"
-msgstr ""
+msgstr "Valoare"
 
 #: includes/admin-settings.php:462
 msgid "Value is currently managed by wp-config.php constant DASHD_CRM_WEBHOOK."
-msgstr ""
+msgstr "Valoarea este gestionată în prezent de wp-config.php constant DASHD_CRM_WEBHOOK."
 
 #: includes/admin-settings.php:471
 msgid "Value is currently managed by wp-config.php constant DASHD_SLACK_WEBHOOK."
-msgstr ""
+msgstr "Valoarea este gestionată în prezent de wp-config.php constant DASHD_SLACK_WEBHOOK."
 
 #: includes/admin-settings.php:445 includes/admin-settings.php:453
 msgid "Value is currently managed by wp-config.php constant."
-msgstr ""
+msgstr "Valoarea este gestionată în prezent de wp-config.php constant."
 
 #: includes/widget-renderer.php:632
 msgid "Verifying..."
-msgstr ""
+msgstr "Se verifică..."
 
+#: includes/integrations/dashd_widget/element.php:105
 #: includes/widget-renderer.php:510 includes/widget-renderer.php:537
 msgid "Vertical"
-msgstr ""
+msgstr "Vertical"
 
 #: includes/admin-constructor.php:23 includes/integrations/elementor.php:269
 msgid "Vibrant Mix"
-msgstr ""
+msgstr "Mix vibrant"
 
 #: includes/widget-renderer.php:519
 msgid "View"
-msgstr ""
+msgstr "Vedere"
 
 #: includes/widget-renderer.php:588
 msgid "View Detailed Table"
@@ -1398,90 +1698,99 @@ msgstr "Vezi tabelul detaliat"
 
 #: includes/admin-settings.php:108
 msgid "View plugins"
-msgstr ""
+msgstr "Vizualizați pluginuri"
 
 #: includes/widget-renderer.php:631
 msgid "Wait..."
-msgstr ""
+msgstr "Așteaptă..."
 
 #: includes/widget-renderer.php:642
 msgid "Warning: negative value, needs review."
-msgstr ""
+msgstr "Avertisment: valoare negativă, necesită revizuire."
 
 #: includes/admin-settings.php:298
 msgid "Watermark Text:"
-msgstr ""
+msgstr "Text filigran:"
+
+#: includes/integrations/dashd_widget/element.php:163
+msgid "When disabled, negative values are omitted from charts, tables, and exports."
+msgstr "Când este dezactivată, valorile negative sunt omise din diagrame, tabele și exporturi."
 
 #: includes/admin-constructor.php:159
 msgid "When disabled, the chart keeps rendering selected data without warning badges, warning borders, or fallback warning messages."
-msgstr ""
+msgstr "Când este dezactivată, diagrama continuă să redă datele selectate fără insigne de avertizare, chenare de avertizare sau mesaje de avertizare de rezervă."
 
 #: includes/admin-constructor.php:145
 msgid "When hidden, selected defaults still work in background."
-msgstr ""
+msgstr "Când sunt ascunse, setările implicite selectate încă funcționează în fundal."
 
-#: dashd-analytics-pro.php:592 includes/admin-constructor.php:32
+#: dashd-analytics-pro.php:591 includes/admin-constructor.php:32
 msgid "Widget Constructor"
-msgstr ""
+msgstr "Constructor de widgeturi"
 
 #: includes/admin-constructor.php:36
 msgid "Widget Settings"
-msgstr ""
+msgstr "Setări widget"
 
 #: includes/admin-ui.php:47
 msgid "Wipe All Plugin Data"
-msgstr ""
+msgstr "Ștergeți toate datele de plugin"
 
 #: includes/admin-display-settings.php:79
 msgid "WordPress date and time settings"
-msgstr ""
+msgstr "Setări de dată și oră WordPress"
 
+#: includes/integrations/dashd_widget/element.php:170
 #: includes/integrations/elementor.php:239
 msgid "WordPress format, e.g. d F Y or j M Y. Leave empty to use Settings > Display."
-msgstr ""
+msgstr "Format WordPress, de ex. d F Y sau j M Y. Lăsați necompletat pentru a utiliza Setări > Afișare."
 
 #: includes/admin-constructor.php:122
 msgid "WordPress format: d F Y = 21 October 2026; j M Y = 21 Oct 2026. Leave empty to use Settings > Display."
-msgstr ""
+msgstr "Format WordPress: d F Y = 21 octombrie 2026; j M Y = 21 octombrie 2026. Lăsați necompletat pentru a utiliza Setări > Afișare."
 
 #: includes/github-updater.php:506
 msgid "WordPress.org check did not run. The update result could not be confirmed."
-msgstr ""
+msgstr "Verificarea WordPress.org nu a rulat. Rezultatul actualizării nu a putut fi confirmat."
 
 #: includes/github-updater.php:488
 #, php-format
 msgid "WordPress.org returned an invalid update response (HTTP %d)."
-msgstr ""
+msgstr "WordPress.org a returnat un răspuns de actualizare nevalid (HTTP %d)."
 
 #: includes/github-updater.php:478
 #, php-format
 msgid "WordPress.org update check failed: %s"
-msgstr ""
+msgstr "Verificarea actualizării WordPress.org a eșuat: %s"
 
 #: includes/admin-settings.php:876 includes/widget-renderer.php:548
 msgid "Year"
-msgstr ""
+msgstr "An"
+
+#: includes/admin-settings.php:1541
+msgid "e.g. 5::-1Y"
+msgstr "de ex. 5::-1Y"
 
 #: includes/admin-settings.php:299
 msgid "e.g. CONFIDENTIAL"
-msgstr ""
+msgstr "de ex. CONFIDENŢIAL"
 
 #: includes/admin-settings.php:305
 msgid "e.g. Generated by Analytics Pro. All rights reserved."
-msgstr ""
+msgstr "de ex. Generat de Analytics Pro. Toate drepturile rezervate."
 
 #: includes/admin-settings.php:837 includes/admin-settings.php:975
 msgid "items"
-msgstr ""
+msgstr "articole"
 
 #: includes/admin-display-settings.php:87
 msgid "j: day; d: day with leading zero; F: full month; M: short month; Y: year; H:i: hours and minutes. Leave empty to use WordPress settings."
-msgstr ""
+msgstr "j: zi; d: zi cu zero de început; F: luna intreaga; M: luna scurta; Y: an; H:i: ore și minute. Lăsați gol pentru a utiliza setările WordPress."
 
 #: includes/admin-settings.php:831
 msgid "warnings"
-msgstr ""
+msgstr "avertismente"
 
 #: includes/widget-renderer.php:474
 msgid "your@email.com"
-msgstr ""
+msgstr "your@email.com"

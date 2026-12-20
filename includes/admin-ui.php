@@ -92,18 +92,22 @@ function dashd_render_admin_sync_logs_table($with_actions = true) {
                     <tr><td colspan="5" style="text-align:center; padding: 20px; color: #646970;"><?php esc_html_e('No sync logs available yet.', 'dashd-analytics-pro'); ?></td></tr>
                 <?php else: foreach($logs as $l):
                     $status_raw = isset($l['status']) ? (string) $l['status'] : '';
+                    $status_label = $status_raw;
                     $status_class = 'dashd-sync-status dashd-sync-status--other';
                     if ($status_raw === 'Error') {
                         $status_class = 'dashd-sync-status dashd-sync-status--error';
+                        $status_label = __('Error', 'dashd-analytics-pro');
                     } elseif ($status_raw === 'Success') {
                         $status_class = 'dashd-sync-status dashd-sync-status--success';
+                        $status_label = __('Success', 'dashd-analytics-pro');
                     } elseif ($status_raw === 'No Changes') {
                         $status_class = 'dashd-sync-status dashd-sync-status--no-changes';
+                        $status_label = __('No Changes', 'dashd-analytics-pro');
                     }
                 ?>
                     <tr>
                         <td style="text-align:left;"><strong><?php echo esc_html(function_exists('mysql2date') ? mysql2date('d.m.Y H:i', (string) ($l['time'] ?? ''), true) : wp_date('d.m.Y H:i', strtotime((string) ($l['time'] ?? '')))); ?></strong></td>
-                        <td style="text-align:left;" class="<?php echo esc_attr($status_class); ?>"><?php echo esc_html($status_raw); ?></td>
+                        <td style="text-align:left;" class="<?php echo esc_attr($status_class); ?>"><?php echo esc_html($status_label); ?></td>
                         <td><?php echo (int)$l['added']; ?></td>
                         <td><?php echo (int)$l['updated']; ?></td>
                         <td style="text-align:left; font-size:11px; color:#646970; white-space:pre-wrap;"><?php echo esc_html($l['log']); ?></td>

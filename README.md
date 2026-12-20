@@ -4,7 +4,7 @@ DashD Analytics Pro Engine — WordPress-плагин для импорта, н�
 
 ## Version Info
 
-- Stable version: `11.10.5`
+- Stable version: `11.10.6`
 - Plugin file: `dashd-analytics-pro.php`
 - PHP: `7.4+`
 - WordPress: `6.4+`
@@ -26,9 +26,9 @@ DashD Analytics Pro Engine — WordPress-плагин для импорта, н�
 ## Переводы интерфейса
 
 В `languages/` находятся общий шаблон `dashd-analytics-pro.pot` и пары `.po`/`.mo`
-для `uk`, `hy`, `ka_GE` и `ro_RO`. Словари включают ранее сохранённые украинские
-переводы и проверенные строки WPML. Покрытие частичное: отсутствующие строки
-показываются на английском.
+для `uk`, `hy`, `ka_GE` и `ro_RO`. В каждом словаре заполнены все строки актуального
+шаблона. Названия продуктов, форматы и технические аббревиатуры сохраняются.
+Названия стран и показателей из базы по-прежнему редактируются отдельно в Analytics Pro.
 
 Для редактирования в Loco Translate выберите **Plugins → DashD Analytics Pro Engine**,
 домен `dashd-analytics-pro` и нужный язык. Свои изменения храните в каталоге Custom
@@ -604,7 +604,7 @@ Full changelog is maintained in:
 
 - `CHANGELOG.md`
 
-Latest release: `11.10.5`
+Latest release: `11.10.6`
 ---
 
 ## Notes

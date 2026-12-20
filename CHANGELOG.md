@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [11.10.6] - 2026-12-20
+
+- Completed the four Loco Translate catalogs and regenerated their MO files.
+- Made additional chart/PDF, settings, sync status and YOOtheme builder labels translatable.
+
 ## [11.10.5] - 2026-12-20
 
 - Bundled Loco Translate-compatible PO/MO catalogs for Ukrainian, Armenian, Georgian and Romanian, combining existing translations with approved WPML strings.

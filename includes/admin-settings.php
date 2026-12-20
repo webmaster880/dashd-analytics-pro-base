@@ -660,7 +660,7 @@ function dashd_render_sources_tab($sources) {
                         <th style="width: 5%;"><?php esc_html_e('Type', 'dashd-analytics-pro'); ?></th>
                         <th style="width: 5%;">API</th>
                         <th style="text-align:left; width: 20%;"><?php esc_html_e('Label', 'dashd-analytics-pro'); ?></th>
-                        <th style="text-align:left; width: 50%;">URL & Headers</th>
+                        <th style="text-align:left; width: 50%;"><?php esc_html_e('URL & Headers', 'dashd-analytics-pro'); ?></th>
                         <th style="width: 8%;"><?php esc_html_e('Action', 'dashd-analytics-pro'); ?></th>
                     </tr>
                 </thead>
@@ -1490,13 +1490,13 @@ function dashd_render_lang_table($table_suffix, $title) {
                             <?php esc_html_e('English (Key)', 'dashd-analytics-pro'); ?>
                         </th>
                         
-                        <th style="width: 5%; text-align:center;">Order</th> <?php if ($is_country): ?>
-                            <th style="width: 14%; text-align:center;">Flag URL</th>
+                        <th style="width: 5%; text-align:center;"><?php esc_html_e('Order', 'dashd-analytics-pro'); ?></th> <?php if ($is_country): ?>
+                            <th style="width: 14%; text-align:center;"><?php esc_html_e('Flag URL', 'dashd-analytics-pro'); ?></th>
                             <?php $lang_width = '13.5%'; ?>
                         <?php elseif ($is_indicator): ?>
-                            <th style="width: 4%; text-align:center;" title="Calculated Indicator?">Calc?</th>
-                            <th style="width: 10%; text-align:center;">Formula</th>
-                            <th style="width: 10%; text-align:center;">Target Table</th>
+                            <th style="width: 4%; text-align:center;" title="<?php esc_attr_e('Calculated Indicator?', 'dashd-analytics-pro'); ?>"><?php esc_html_e('Calc?', 'dashd-analytics-pro'); ?></th>
+                            <th style="width: 10%; text-align:center;"><?php esc_html_e('Formula', 'dashd-analytics-pro'); ?></th>
+                            <th style="width: 10%; text-align:center;"><?php esc_html_e('Target Table', 'dashd-analytics-pro'); ?></th>
                             <?php $lang_width = '12.5%'; ?>
                         <?php else: ?>
                             <?php $lang_width = '17.5%'; ?>
@@ -1506,7 +1506,7 @@ function dashd_render_lang_table($table_suffix, $title) {
                         <th style="width: <?php echo $lang_width; ?>;"><?php esc_html_e('Armenian', 'dashd-analytics-pro'); ?></th>
                         <th style="width: <?php echo $lang_width; ?>;"><?php esc_html_e('Romanian', 'dashd-analytics-pro'); ?></th>
                         <th style="width: <?php echo $lang_width; ?>;"><?php esc_html_e('Georgian', 'dashd-analytics-pro'); ?></th>
-                        <th style="width: 6%; text-align:center;">Del</th>
+                        <th style="width: 6%; text-align:center;"><?php esc_html_e('Del', 'dashd-analytics-pro'); ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -1538,11 +1538,11 @@ function dashd_render_lang_table($table_suffix, $title) {
                                 <input type="checkbox" name="langs[<?php echo $i->id; ?>][is_calculated]" value="1" <?php checked(!empty($i->is_calculated), true); ?>>
                             </td>
                             <td>
-                                <input type="text" name="langs[<?php echo $i->id; ?>][formula]" class="regular-text" value="<?php echo esc_attr($i->formula ?? ''); ?>" style="width:100%; box-sizing: border-box; text-align:center; font-size: 11px;" placeholder="e.g. 5::-1Y" title="Format: IndID:CountryID:Offset">
+                                <input type="text" name="langs[<?php echo $i->id; ?>][formula]" class="regular-text" value="<?php echo esc_attr($i->formula ?? ''); ?>" style="width:100%; box-sizing: border-box; text-align:center; font-size: 11px;" placeholder="<?php esc_attr_e('e.g. 5::-1Y', 'dashd-analytics-pro'); ?>" title="<?php esc_attr_e('Format: IndID:CountryID:Offset', 'dashd-analytics-pro'); ?>">
                             </td>
                             <td>
                                 <select name="langs[<?php echo $i->id; ?>][target_source]" style="width:100%; box-sizing:border-box; font-size:11px;">
-                                    <option value="all" <?php selected(($i->target_source ?? 'all'), 'all'); ?>>All Tables</option>
+                                    <option value="all" <?php selected(($i->target_source ?? 'all'), 'all'); ?>><?php esc_html_e('All Tables', 'dashd-analytics-pro'); ?></option>
                                     <?php foreach($all_sources as $src): ?>
                                         <option value="<?php echo esc_attr($src->source_key); ?>" <?php selected(($i->target_source ?? ''), $src->source_key); ?>><?php echo esc_html($src->source_key); ?></option>
                                     <?php endforeach; ?>
@@ -1556,7 +1556,7 @@ function dashd_render_lang_table($table_suffix, $title) {
                         <td><input type="text" name="langs[<?php echo $i->id; ?>][ka]" class="regular-text" value="<?php echo esc_attr($i->name_ka); ?>" style="width:100%; box-sizing: border-box;"></td>
                         
                         <td style="text-align:center;">
-                            <button type="submit" name="delete_item" value="<?php echo (int) $i->id; ?>" style="background:none; border:none; color:#d63638; cursor:pointer; padding:5px;" onclick="return confirm('<?php esc_attr_e('Are you sure? This will delete the item AND ALL its data records from the database!', 'dashd-analytics-pro'); ?>');" title="Permanently Delete">
+                            <button type="submit" name="delete_item" value="<?php echo (int) $i->id; ?>" style="background:none; border:none; color:#d63638; cursor:pointer; padding:5px;" onclick="return confirm('<?php esc_attr_e('Are you sure? This will delete the item AND ALL its data records from the database!', 'dashd-analytics-pro'); ?>');" title="<?php esc_attr_e('Permanently Delete', 'dashd-analytics-pro'); ?>">
                                 <span class="dashicons dashicons-trash"></span>
                             </button>
                         </td>
@@ -1570,18 +1570,18 @@ function dashd_render_lang_table($table_suffix, $title) {
 
     <?php if ($is_indicator): ?>
     <div class="dashd-card" style="margin-top: 30px; border-left: 4px solid #8b5cf6;">
-        <h4 style="margin-top:0;">Create Calculated Indicator</h4>
+        <h4 style="margin-top:0;"><?php esc_html_e('Create Calculated Indicator', 'dashd-analytics-pro'); ?></h4>
         <form method="post" style="display:flex; flex-wrap: wrap; gap:10px; align-items:center;">
             <?php wp_nonce_field('dashd_add_calc_ind', 'dashd_add_calc_ind_nonce'); ?>
-            <input type="text" name="new_ind_en" placeholder="New Indicator Name (English)" required style="width: 250px;">
-            <input type="text" name="new_ind_formula" placeholder="Formula (e.g. 5::-1Y or 5:2:-1Q)" required style="width: 200px;">
+            <input type="text" name="new_ind_en" placeholder="<?php esc_attr_e('New Indicator Name (English)', 'dashd-analytics-pro'); ?>" required style="width: 250px;">
+            <input type="text" name="new_ind_formula" placeholder="<?php esc_attr_e('Formula (e.g. 5::-1Y or 5:2:-1Q)', 'dashd-analytics-pro'); ?>" required style="width: 200px;">
             <select name="new_ind_source" required style="width: 150px;">
-                <option value="all">-- All Tables --</option>
+                <option value="all"><?php esc_html_e('-- All Tables --', 'dashd-analytics-pro'); ?></option>
                 <?php foreach($all_sources as $src): ?>
                     <option value="<?php echo esc_attr($src->source_key); ?>"><?php echo esc_html($src->source_key); ?></option>
                 <?php endforeach; ?>
             </select>
-            <button type="submit" name="add_calc_ind" class="button button-secondary">Add Calculated Metric</button>
+            <button type="submit" name="add_calc_ind" class="button button-secondary"><?php esc_html_e('Add Calculated Metric', 'dashd-analytics-pro'); ?></button>
         </form>
     </div>
     <?php endif; ?>

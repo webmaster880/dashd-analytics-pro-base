@@ -29,7 +29,7 @@ if (!is_string($element) || $element === '') {
     fail('Unable to read element.php.');
 }
 
-if (strpos($element, "'title' => 'Advanced'") === false) {
+if (strpos($element, "'title' => \\__('Advanced', 'dashd-analytics-pro')") === false) {
     fail("Advanced tab is missing in element fieldset.");
 }
 
@@ -37,7 +37,7 @@ if (strpos($element, "'fields' => ['name', 'status', 'source', 'id', 'class', 'a
     fail('Advanced field order/content does not match expected baseline.');
 }
 
-if (strpos($element, "'label' => 'Name'") === false || strpos($element, "'label' => 'CSS'") === false) {
+if (strpos($element, "'label' => \\__('Name', 'dashd-analytics-pro')") === false || strpos($element, "'label' => \\__('CSS', 'dashd-analytics-pro')") === false) {
     fail('Expected Advanced field labels are missing.');
 }
 

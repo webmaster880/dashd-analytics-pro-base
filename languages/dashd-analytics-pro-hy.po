@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: DashD Analytics Pro Engine 11.10.5\n"
+"Project-Id-Version: DashD Analytics Pro Engine 11.10.6\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 23:25+0200\n"
+"POT-Creation-Date: 2026-12-20 03:20+0200\n"
 "PO-Revision-Date: 2026-12-19 22:19+0000\n"
 "Last-Translator: DashD team\n"
 "Language-Team: Armenian\n"
@@ -13,21 +13,25 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: dashd-analytics-pro\n"
 
+#: includes/admin-settings.php:1579
+msgid "-- All Tables --"
+msgstr "-- Բոլոր աղյուսակները --"
+
 #: includes/admin-settings.php:106
 msgid "A DashD update is available."
-msgstr ""
+msgstr "DashD-ի թարմացումը հասանելի է:"
 
 #: includes/source-publication.php:39
 msgid "A data operation is running. Please try again."
-msgstr ""
+msgstr "Տվյալների գործողությունը գործում է: Խնդրում ենք կրկին փորձել:"
 
 #: includes/admin-settings.php:300
 msgid "A light, diagonal text spanning across the report page."
-msgstr ""
+msgstr "Թեթև, անկյունագծային տեքստ, որը տարածվում է հաշվետվության էջում:"
 
 #: includes/admin-settings.php:435
 msgid "API Integrations & Webhooks"
-msgstr ""
+msgstr "API ինտեգրումներ և վեբ-կեռիկներ"
 
 #: includes/admin-display-settings.php:21 includes/admin-settings.php:228
 #: includes/admin-settings.php:349 includes/admin-settings.php:367
@@ -36,51 +40,67 @@ msgstr ""
 #: includes/admin-settings.php:2093 includes/admin-settings.php:2249
 #: includes/admin-settings.php:2285 includes/admin-settings.php:2469
 #: includes/admin-settings.php:2507 includes/admin-settings.php:2658
-#: includes/admin-settings.php:2700 includes/admin-ui.php:179
-#: includes/admin-ui.php:202 includes/admin-ui.php:242
-#: includes/admin-ui.php:276
+#: includes/admin-settings.php:2700 includes/admin-ui.php:183
+#: includes/admin-ui.php:206 includes/admin-ui.php:246
+#: includes/admin-ui.php:280
 msgid "Access denied"
-msgstr ""
+msgstr "Մուտքը մերժված է"
 
-#: dashd-analytics-pro.php:247 includes/source-publication.php:31
+#: dashd-analytics-pro.php:246 includes/source-publication.php:31
 msgid "Access denied."
-msgstr ""
+msgstr "Մուտքը մերժված է:"
 
 #: includes/admin-settings.php:502 includes/admin-settings.php:664
 msgid "Action"
-msgstr ""
+msgstr "Գործողություն"
 
-#: includes/admin-ui.php:149
+#: includes/admin-ui.php:153
 msgid "Active Sources"
-msgstr ""
+msgstr "Ակտիվ աղբյուրներ"
 
 #: includes/admin-settings.php:769
 msgid "Add"
-msgstr ""
+msgstr "Ավելացնել"
+
+#: includes/admin-settings.php:1584
+msgid "Add Calculated Metric"
+msgstr "Ավելացնել հաշվարկված մետրիկ"
 
 #: includes/admin-settings.php:856
 msgid "Add or update a single raw data point for the selected source."
-msgstr ""
+msgstr "Ընտրված աղբյուրի համար ավելացրեք կամ թարմացրեք մեկ չմշակված տվյալների կետ:"
 
 #: includes/admin-ui.php:89
 msgid "Added"
-msgstr ""
+msgstr "Ավելացված է"
+
+#: includes/integrations/dashd_widget/element.php:399
+msgid "Advanced"
+msgstr "Ընդլայնված"
+
+#: includes/integrations/dashd_widget/element.php:55
+msgid "All"
+msgstr "Բոլորը"
 
 #: includes/widget-renderer.php:625
 msgid "All Countries"
 msgstr "Բոլոր երկրները"
 
+#: includes/admin-settings.php:1545
+msgid "All Tables"
+msgstr "Բոլոր աղյուսակները"
+
 #: includes/admin-settings.php:87
 msgid "All data is up to date."
-msgstr ""
+msgstr "Բոլոր տվյալները թարմացված են:"
 
 #: includes/admin-settings.php:827
 msgid "All records"
-msgstr ""
+msgstr "Բոլոր գրառումները"
 
 #: includes/admin-settings.php:96
 msgid "All records, snapshots, leads, and sync logs have been permanently deleted."
-msgstr ""
+msgstr "Բոլոր գրառումները, լուսանկարները, առաջատարները և համաժամացման տեղեկամատյանները ընդմիշտ ջնջվել են:"
 
 #: includes/widget-renderer.php:638
 msgid "An error occurred."
@@ -90,84 +110,92 @@ msgstr "Սխալ է տեղի ունեցել։"
 msgid "Analytics Overview"
 msgstr "Վերլուծության ամփոփում"
 
-#: dashd-analytics-pro.php:591 includes/integrations/elementor.php:106
+#: dashd-analytics-pro.php:590 includes/integrations/elementor.php:106
 msgid "Analytics Pro"
-msgstr ""
+msgstr "Analytics Pro"
 
-#: includes/admin-ui.php:132
+#: includes/admin-ui.php:136
 msgid "Analytics Pro Dashboard"
-msgstr ""
+msgstr "Analytics Pro-ի կառավարման վահանակ"
 
 #: includes/admin-settings.php:37
 msgid "Analytics Pro Settings"
-msgstr ""
+msgstr "Analytics Pro-ի կարգավորումներ"
 
 #: includes/admin-display-settings.php:95
 msgid "Applies to full and abbreviated month names. Charts can override these defaults in their own settings."
-msgstr ""
+msgstr "Կիրառվում է լրիվ և կրճատ ամիսների անուններին: Գծապատկերները կարող են անտեսել այս լռելյայն կարգավորումներն իրենց սեփական կարգավորումներում:"
 
 #: includes/admin-ui.php:43
 msgid "Are you absolutely sure you want to wipe all plugin data (records, snapshots, leads, logs)? This cannot be undone!"
-msgstr ""
+msgstr "Միանգամայն վստա՞հ եք, որ ցանկանում եք ջնջել plugin-ի բոլոր տվյալները (գրառումներ, նկարներ, առաջատարներ, տեղեկամատյաններ): Սա հնարավոր չէ հետարկել:"
 
 #: includes/admin-settings.php:1559
 msgid "Are you sure? This will delete the item AND ALL its data records from the database!"
-msgstr ""
+msgstr "Համոզվա՞ծ ես։ Սա կջնջի տարրը և դրա ԲՈԼՈՐ տվյալների գրառումները տվյալների բազայից:"
 
 #: includes/admin-settings.php:1506
 msgid "Armenian"
-msgstr ""
+msgstr "հայկ"
 
 #: includes/admin-constructor.php:126 includes/admin-display-settings.php:92
+#: includes/integrations/dashd_widget/element.php:178
 #: includes/integrations/elementor.php:248
 msgid "As in the page language"
-msgstr ""
+msgstr "Ինչպես էջի լեզվում"
+
+#: includes/integrations/dashd_widget/element.php:334
+msgid "Attributes"
+msgstr "Հատկանիշներ"
 
 #: includes/admin-ui.php:26
 msgid "Auto-Synchronization (WP Cron)"
-msgstr ""
+msgstr "Ավտո-համաժամացում (WP Cron)"
 
 #: includes/admin-settings.php:436
 msgid "Automate your workflow by sending data to external services (Zapier, HubSpot, Slack, etc.)."
-msgstr ""
+msgstr "Ավտոմատացրեք ձեր աշխատանքային հոսքը՝ ուղարկելով տվյալներ արտաքին ծառայություններին (Zapier, HubSpot, Slack և այլն):"
 
 #: includes/admin-settings.php:107
 #, php-format
 msgid "Available plugin updates: %d."
-msgstr ""
+msgstr "Հասանելի հավելումների թարմացումներ՝ %d:"
 
 #: includes/integrations/elementor.php:151
 msgid "Axis Scale"
-msgstr ""
+msgstr "Առանցքի սանդղակ"
 
-#: includes/admin-constructor.php:60 includes/widget-renderer.php:500
-#: includes/widget-renderer.php:521
+#: includes/admin-constructor.php:60
+#: includes/integrations/dashd_widget/element.php:87
+#: includes/widget-renderer.php:500 includes/widget-renderer.php:521
 msgid "Bar"
-msgstr "Սյունակային"
+msgstr "Սյունակներ"
 
+#: includes/integrations/dashd_widget/element.php:101
 #: includes/integrations/elementor.php:158
 msgid "Bar Orientation"
-msgstr ""
+msgstr "Բար կողմնորոշում"
 
+#: includes/integrations/dashd_widget/element.php:110
 #: includes/integrations/elementor.php:165 includes/widget-renderer.php:541
 msgid "Bar Type"
 msgstr "Սյունակների տեսակ"
 
 #: includes/admin-constructor.php:76
 msgid "Bar Type: Normal"
-msgstr ""
+msgstr "Բար տեսակը` նորմալ"
 
 #: includes/admin-constructor.php:75
 msgid "Bar Type: Stacked"
-msgstr ""
+msgstr "Բար տեսակը"
 
 #: includes/admin-constructor.php:71
 msgid "Bar: Horizontal"
-msgstr ""
+msgstr "Ձող՝ հորիզոնական"
 
 #: includes/admin-constructor.php:72
 msgid "Bar: Vertical"
-msgstr ""
+msgstr "Ձող՝ ուղղահայաց"
 
 #: includes/widget-renderer.php:534
 msgid "Bars"
@@ -175,231 +203,314 @@ msgstr "Սյունակներ"
 
 #: includes/admin-settings.php:905
 msgid "Bulk Delete Raw Data"
-msgstr ""
+msgstr "Զանգվածային ջնջել հումքի տվյալները"
+
+#: includes/integrations/dashd_widget/element.php:253
+msgid "By default, fields of related sources with single items are available for mapping. Select a related source which has multiple items to map its fields."
+msgstr "Լռելյայնորեն, առնչվող աղբյուրների դաշտերը առանձին տարրերով հասանելի են քարտեզագրման համար: Ընտրեք հարակից աղբյուր, որն ունի բազմաթիվ տարրեր՝ իր դաշտերը քարտեզագրելու համար:"
 
 #: includes/admin-settings.php:415
 msgid "CRM webhook was not saved: use a valid public HTTP(S) URL (local/private addresses are blocked)."
-msgstr ""
+msgstr "CRM վեբ-կեռիկը չի պահպանվել. օգտագործեք վավեր հանրային HTTP(S) URL (տեղական/մասնավոր հասցեներն արգելափակված են):"
+
+#: includes/integrations/dashd_widget/element.php:344
+msgid "CSS"
+msgstr "CSS"
 
 #: includes/admin-settings.php:1700
 msgid "CSV file is too large."
-msgstr ""
+msgstr "CSV ֆայլը չափազանց մեծ է:"
 
 #: includes/admin-settings.php:2339 includes/admin-settings.php:2536
 msgid "CSV has too many columns."
-msgstr ""
+msgstr "CSV-ն չափազանց շատ սյունակներ ունի:"
+
+#: includes/admin-settings.php:1497
+msgid "Calc?"
+msgstr "Հաշվարկվա՞ծ"
+
+#: includes/admin-settings.php:1497
+msgid "Calculated Indicator?"
+msgstr "Հաշվարկված ցուցիչ."
 
 #: includes/admin-settings.php:1419
 msgid "Calculated indicator added."
-msgstr ""
+msgstr "Ավելացվեց հաշվարկված ցուցիչ:"
 
 #: includes/admin-settings.php:1408
 msgid "Calculated indicator was not added: invalid name or formula format."
-msgstr ""
+msgstr "Հաշվարկված ցուցիչը չի ավելացվել՝ անվավեր անուն կամ բանաձևի ձևաչափ:"
 
 #: includes/admin-settings.php:749
 msgid "Cancel"
-msgstr ""
+msgstr "Չեղարկել"
 
 #: includes/admin-settings.php:1474
 msgid "Changes saved."
-msgstr ""
+msgstr "Փոփոխությունները պահված են:"
 
 #: includes/admin-settings.php:137
 msgid "Charts use the shared network data. A network administrator manages sources and synchronization on the designated data site."
-msgstr ""
+msgstr "Գծապատկերները օգտագործում են ընդհանուր ցանցի տվյալները: Ցանցի ադմինիստրատորը կառավարում է աղբյուրները և համաժամացումը նշված տվյալների կայքում:"
 
 #: includes/admin-settings.php:111
 msgid "Check result expired. Run Check updates now again to see current versions."
-msgstr ""
+msgstr "Ստուգեք արդյունքը ժամկետանց է: Այժմ նորից գործարկեք Ստուգեք թարմացումները՝ ընթացիկ տարբերակները տեսնելու համար:"
 
 #: includes/admin-settings.php:45
 msgid "Check updates now"
-msgstr ""
+msgstr "Ստուգեք թարմացումները հիմա"
 
 #: includes/admin-settings.php:105
 #, php-format
 msgid "Checked WordPress.org and GitHub. DashD installed: %1$s; latest release: %2$s."
-msgstr ""
+msgstr "Ստուգել է WordPress.org-ը և GitHub-ը: Տեղադրված է DashD՝ %1$s; վերջին թողարկումը՝ %2$s:"
 
 #: includes/admin-settings.php:322
 msgid "Choose Company Logo"
-msgstr ""
+msgstr "Ընտրեք ընկերության լոգոն"
 
 #: includes/admin-settings.php:282
 msgid "Choose from Media Library"
-msgstr ""
+msgstr "Ընտրեք Media Library-ից"
 
 #: includes/admin-display-settings.php:70
 msgid "Choose how the last data update is displayed in all charts and PDF reports."
-msgstr ""
+msgstr "Ընտրեք, թե ինչպես է ցուցադրվում տվյալների վերջին թարմացումը բոլոր գծապատկերներում և PDF հաշվետվություններում:"
+
+#: includes/integrations/dashd_widget/element.php:329
+msgid "Classes"
+msgstr "Դասեր"
 
 #: includes/admin-ui.php:79
 msgid "Clear Sync Logs"
-msgstr ""
+msgstr "Մաքրել համաժամացման մատյանները"
 
 #: includes/admin-ui.php:75
 msgid "Clear all sync logs? This cannot be undone."
-msgstr ""
+msgstr "Ջնջե՞լ բոլոր համաժամացման մատյանները: Սա հնարավոր չէ հետարկել:"
 
+#: includes/integrations/dashd_widget/element.php:190
 #: includes/integrations/elementor.php:261
 msgid "Color Palette"
-msgstr ""
+msgstr "Գունավոր գունապնակ"
 
 #: includes/admin-constructor.php:164
 msgid "Color Palette:"
-msgstr ""
+msgstr "Գույնի պալիտրա."
+
+#: includes/integrations/dashd_widget/element.php:390
+msgid "Colors follow Country Display Order: #1 is the first country, #2 the second, and so on."
+msgstr "Գույները հետևում են երկրի ցուցադրման կարգին. #1-ը առաջին երկիրն է, #2-ը՝ երկրորդը և այլն:"
 
 #: includes/admin-constructor.php:115
 msgid "Comma-separated country names. Example: Ukraine, Moldova, Georgia, Armenia. Unlisted countries will be shown after listed ones."
-msgstr ""
+msgstr "Ստորակետերով բաժանված երկրների անունները. Օրինակ՝ Ուկրաինա, Մոլդովա, Վրաստան, Հայաստան։ Չգրանցված երկրները կցուցադրվեն ցուցակվածներից հետո:"
 
 #: includes/admin-settings.php:279
 msgid "Company Logo (Top Right):"
-msgstr ""
+msgstr "Ընկերության լոգոն (վերևի աջ)."
+
+#: includes/integrations/dashd_widget/element.php:285
+msgid "Condition"
+msgstr "Վիճակ"
 
 #: includes/admin-settings.php:653
 msgid "Connected Sources"
-msgstr ""
+msgstr "Կապակցված աղբյուրներ"
 
-#: dashd-analytics-pro.php:592
+#: dashd-analytics-pro.php:591
 msgid "Constructor 🎨"
-msgstr ""
+msgstr "Կառուցիչ 🎨"
 
 #: includes/admin-constructor.php:132
 msgid "Controls Visibility:"
-msgstr ""
+msgstr "Կառավարում է տեսանելիությունը."
+
+#: includes/integrations/dashd_widget/element.php:156
+msgid "Controls frontend warning badges, warning borders, tooltips, and fallback notices for problematic data."
+msgstr "Կառավարում է ճակատային նախազգուշացման կրծքանշանները, նախազգուշացման եզրագծերը, գործիքների հուշումները և խնդրահարույց տվյալների հետադարձ ծանուցումները:"
 
 #: includes/source-publication.php:51
 msgid "Could not save publication settings."
-msgstr ""
+msgstr "Չհաջողվեց պահպանել հրապարակման կարգավորումները:"
 
-#: includes/admin-ui.php:141
+#: includes/admin-ui.php:145
 msgid "Countries"
-msgstr ""
+msgstr "Երկրներ"
 
 #: includes/admin-settings.php:142
 msgid "Countries Translation"
-msgstr ""
+msgstr "Երկրների թարգմանություն"
 
 #: includes/admin-settings.php:868 includes/admin-settings.php:924
 msgid "Country"
-msgstr ""
+msgstr "Երկիր"
 
+#: includes/integrations/dashd_widget/element.php:184
 #: includes/integrations/elementor.php:254
 msgid "Country Display Order"
-msgstr ""
+msgstr "Երկրի ցուցադրման կարգը"
 
 #: includes/admin-constructor.php:112
 msgid "Country Display Order (optional):"
-msgstr ""
+msgstr "Երկրի ցուցադրման կարգը (ըստ ցանկության):"
 
-#: includes/admin-constructor.php:170 includes/integrations/elementor.php:270
+#: includes/admin-settings.php:1573
+msgid "Create Calculated Indicator"
+msgstr "Ստեղծեք հաշվարկված ցուցիչ"
+
+#: includes/integrations/dashd_widget/element.php:388
+msgid "Custom Color Palette"
+msgstr "Պատվերով գույների ներկապնակ"
+
+#: includes/admin-constructor.php:170
+#: includes/integrations/dashd_widget/element.php:192
+#: includes/integrations/elementor.php:270
 msgid "Custom Palette"
-msgstr ""
+msgstr "Պատվերով գունապնակ"
 
 #: includes/integrations/elementor.php:276
 msgid "Custom Palette (HEX colors in country order)"
-msgstr ""
+msgstr "Պատվերով գունապնակ (HEX գույները ըստ երկրի կարգի)"
 
 #: includes/admin-display-settings.php:81
 msgid "Custom format"
-msgstr ""
+msgstr "Պատվերով ձևաչափ"
 
 #: includes/admin-ui.php:41
 msgid "Danger Zone: Wipe Data"
-msgstr ""
+msgstr "Վտանգավոր գոտի. ջնջել տվյալները"
 
-#: includes/admin-constructor.php:24 includes/integrations/elementor.php:265
+#: includes/admin-constructor.php:24
+#: includes/integrations/dashd_widget/element.php:48
+#: includes/integrations/elementor.php:265
 msgid "DashD Default"
-msgstr ""
+msgstr "DashD կանխադրված"
 
 #: includes/integrations/elementor.php:122
 msgid "Dashboard Settings"
-msgstr ""
+msgstr "Վահանակի կարգավորումներ"
 
 #: includes/admin-constructor.php:149
 msgid "Data Quality Warnings:"
-msgstr ""
+msgstr "Տվյալների որակի նախազգուշացումներ."
 
 #: includes/admin-settings.php:802
 msgid "Data Source:"
-msgstr ""
+msgstr "Տվյալների աղբյուրը."
 
 #: includes/admin-settings.php:141
 msgid "Data Sources & Raw Data"
-msgstr ""
+msgstr "Տվյալների աղբյուրներ և հումքային տվյալներ"
 
 #: includes/admin-settings.php:743 includes/admin-settings.php:767
 msgid "Data URL (API Endpoint)"
-msgstr ""
+msgstr "Տվյալների URL (API վերջնակետ)"
 
 #: includes/admin-settings.php:825
 msgid "Data quality:"
-msgstr ""
+msgstr "Տվյալների որակը."
 
 #: includes/admin-settings.php:96
 msgid "Data wiped."
-msgstr ""
+msgstr "Տվյալները ջնջվել են:"
 
 #: includes/admin-settings.php:498 includes/admin-ui.php:89
 msgid "Date & Time"
-msgstr ""
+msgstr "Ամսաթիվ և ժամ"
 
 #: includes/admin-display-settings.php:76
 msgid "Date format"
-msgstr ""
+msgstr "Ամսաթվի ձևաչափ"
 
 #: includes/admin-settings.php:129
 msgid "Date format saved."
-msgstr ""
+msgstr "Պահպանված ամսաթվի ձևաչափը:"
 
 #: includes/admin-constructor.php:57
 msgid "Default Mode & Scale:"
-msgstr ""
+msgstr "Կանխադրված ռեժիմ և մասշտաբ."
+
+#: includes/integrations/dashd_widget/element.php:29
+msgid "Default Table (table1)"
+msgstr "Կանխադրված աղյուսակ (աղյուսակ 1)"
 
 #: includes/integrations/elementor.php:144
 msgid "Default View Mode"
-msgstr ""
+msgstr "Դիտման կանխադրված ռեժիմ"
+
+#: includes/integrations/dashd_widget/element.php:226
+msgid "Define a name to easily identify this element inside the builder."
+msgstr "Սահմանեք անուն, որպեսզի հեշտությամբ նույնականացնեք այս տարրը շինարարի ներսում:"
+
+#: includes/integrations/dashd_widget/element.php:325
+msgid "Define a unique identifier for the element."
+msgstr "Սահմանեք տարրի եզակի նույնացուցիչ:"
+
+#: includes/integrations/dashd_widget/element.php:335
+msgid "Define one or more attributes for the element. Separate attribute name and value by <code>=</code> character. One attribute per line."
+msgstr "Սահմանեք մեկ կամ մի քանի հատկանիշ տարրի համար: Առանձնացրեք հատկանիշի անունը և արժեքը <code>=</code> նիշով: Մեկ հատկանիշ յուրաքանչյուր տողում:"
+
+#: includes/integrations/dashd_widget/element.php:330
+msgid "Define one or more class names for the element. Separate multiple classes with spaces."
+msgstr "Սահմանեք մեկ կամ մի քանի դասի անուններ տարրի համար: Բազմաթիվ դասեր առանձնացրեք բացատներով:"
+
+#: includes/admin-settings.php:1509
+msgid "Del"
+msgstr "Ջնջել"
 
 #: includes/admin-settings.php:913 includes/admin-settings.php:974
 msgid "Delete Selected"
-msgstr ""
+msgstr "Ջնջել ընտրվածը"
 
 #: includes/admin-settings.php:965
 msgid "Delete selected records? This action cannot be undone."
-msgstr ""
+msgstr "Ջնջե՞լ ընտրված գրառումները: Այս գործողությունը հնարավոր չէ հետարկել:"
 
 #: includes/admin-settings.php:513
 msgid "Delete this lead?"
-msgstr ""
+msgstr "Ջնջե՞լ այս առաջատարը:"
 
 #: includes/admin-settings.php:699
 msgid "Delete this source?"
-msgstr ""
+msgstr "Ջնջե՞լ այս աղբյուրը"
 
 #: includes/admin-ui.php:89
 msgid "Details"
-msgstr ""
+msgstr "Մանրամասներ"
 
 #: includes/admin-settings.php:156
 msgid "Dictionaries Actions:"
-msgstr ""
+msgstr "Բառարաններ Գործողություններ."
+
+#: includes/integrations/dashd_widget/element.php:233
+msgid "Disable element"
+msgstr "Անջատել տարրը"
+
+#: includes/integrations/dashd_widget/element.php:231
+msgid "Disable the element and publish it later."
+msgstr "Անջատեք տարրը և հրապարակեք այն ավելի ուշ:"
 
 #: includes/admin-ui.php:32
 msgid "Disabled"
-msgstr ""
+msgstr "Հաշմանդամ"
 
 #: includes/admin-constructor.php:105
 msgid "Disabled (Free Download)"
-msgstr ""
+msgstr "Հաշմանդամ (անվճար ներբեռնում)"
 
 #: includes/admin-settings.php:147
 msgid "Display"
-msgstr ""
+msgstr "Ցուցադրել"
 
-#: includes/admin-constructor.php:62 includes/widget-renderer.php:502
-#: includes/widget-renderer.php:523
+#: includes/integrations/dashd_widget/element.php:266
+msgid "Display Condition"
+msgstr "Ցուցադրման վիճակը"
+
+#: includes/admin-constructor.php:62
+#: includes/integrations/dashd_widget/element.php:89
+#: includes/widget-renderer.php:502 includes/widget-renderer.php:523
 msgid "Donut"
 msgstr "Օղակաձև"
 
@@ -421,56 +532,76 @@ msgstr "Ներբեռնել հաշվետվությունը"
 
 #: includes/admin-settings.php:500
 msgid "Download Type"
-msgstr ""
+msgstr "Ներբեռնման տեսակը"
 
 #: includes/admin-settings.php:488
 msgid "Download as CSV"
-msgstr ""
+msgstr "Ներբեռնեք որպես CSV"
+
+#: includes/integrations/dashd_widget/element.php:243
+msgid "Dynamic Content"
+msgstr "Դինամիկ բովանդակություն"
+
+#: includes/integrations/dashd_widget/element.php:49
+msgid "EBRD Blue Theme"
+msgstr "EBRD Կապույտ թեմա"
+
+#: includes/integrations/dashd_widget/element.php:51
+msgid "Eco Greens"
+msgstr "Բնական կանաչ երանգներ"
 
 #: includes/admin-settings.php:726
 msgid "Edit Source"
-msgstr ""
+msgstr "Խմբագրել Աղբյուրը"
 
 #: includes/admin-settings.php:943 includes/admin-settings.php:1187
 msgid "Edit Value"
-msgstr ""
+msgstr "Խմբագրել արժեքը"
 
 #: includes/admin-settings.php:696
 msgid "Edit source"
-msgstr ""
+msgstr "Խմբագրել աղբյուրը"
 
 #: includes/admin-settings.php:499
 msgid "Email Address"
-msgstr ""
+msgstr "Էլփոստի հասցե"
 
 #: includes/admin-constructor.php:21 includes/integrations/elementor.php:267
 msgid "Emerald Nature"
-msgstr ""
+msgstr "Զմրուխտ բնություն"
 
 #: includes/admin-ui.php:33
 msgid "Enabled (Daily)"
-msgstr ""
+msgstr "Միացված է (ամեն օր)"
 
 #: includes/admin-constructor.php:106
 msgid "Enabled (Require Email)"
-msgstr ""
+msgstr "Միացված է (Պահանջվում է էլ. փոստ)"
 
 #: includes/admin-constructor.php:93
 #, php-format
 msgid "End: %s"
-msgstr ""
+msgstr "Վերջ՝ %s"
 
 #: includes/admin-constructor.php:91 includes/integrations/elementor.php:185
 msgid "End: All"
-msgstr ""
+msgstr "Վերջ: Բոլորը"
 
 #: includes/admin-settings.php:1490
 msgid "English (Key)"
-msgstr ""
+msgstr "Անգլերեն (բանալի)"
+
+#: includes/integrations/dashd_widget/element.php:345
+msgid "Enter your own custom CSS. The following selectors will be prefixed automatically for this element: <code>.el-element</code>"
+msgstr "Մուտքագրեք ձեր սեփական մաքսային CSS-ը: Հետևյալ ընտրիչները ավտոմատ կերպով կդրվեն այս տարրի նախածանցով՝ <code>.el-element</code>"
+
+#: includes/admin-ui.php:99
+msgid "Error"
+msgstr "Սխալ"
 
 #: includes/admin-settings.php:966
 msgid "Error deleting selected records."
-msgstr ""
+msgstr "Չհաջողվեց ջնջել ընտրված գրառումները:"
 
 #: includes/widget-renderer.php:636
 msgid "Error generating PDF."
@@ -478,241 +609,276 @@ msgstr "PDF ստեղծելիս սխալ է տեղի ունեցել։"
 
 #: includes/admin-settings.php:963
 msgid "Error updating value."
-msgstr ""
+msgstr "Չհաջողվեց թարմացնել արժեքը:"
 
 #: includes/admin-settings.php:779
 msgid "Export All Raw Data"
-msgstr ""
+msgstr "Արտահանել բոլոր հումքային տվյալները"
 
 #: includes/admin-settings.php:483
 msgid "Export Leads:"
-msgstr ""
+msgstr "Արտահանման առաջատարներ."
 
 #: includes/admin-constructor.php:103
 msgid "Export Protection (Gated Content):"
-msgstr ""
+msgstr "Արտահանման պաշտպանություն (Gated Content):"
 
 #: includes/admin-ui.php:69
 msgid "Export Sync Logs (CSV)"
-msgstr ""
+msgstr "Արտահանել համաժամացման մատյանները (CSV)"
 
 #: includes/admin-settings.php:162
 msgid "Export Tab to CSV"
-msgstr ""
+msgstr "Արտահանել ներդիրը CSV"
 
 #: includes/admin-settings.php:2070
 msgid "Failed to delete records."
-msgstr ""
+msgstr "Չհաջողվեց ջնջել գրառումները:"
 
 #: includes/admin-settings.php:133
 msgid "Failed to save date format. Please try again."
-msgstr ""
+msgstr "Չհաջողվեց պահել ամսաթվի ձևաչափը: Խնդրում ենք կրկին փորձել:"
 
 #: includes/admin-settings.php:969 includes/admin-settings.php:2201
 msgid "Failed to save raw data point."
-msgstr ""
+msgstr "Չհաջողվեց պահպանել չմշակված տվյալների կետը:"
 
 #: includes/admin-settings.php:125
 msgid "Failed to save update cache TTL. Please try again."
-msgstr ""
+msgstr "Չհաջողվեց պահել թարմացման TTL քեշը: Խնդրում ենք կրկին փորձել:"
 
 #: includes/admin-ui.php:15
 msgid "Fetch the latest data from all connected remote CSV sources."
-msgstr ""
+msgstr "Ներբեռնեք վերջին տվյալները բոլոր միացված հեռավոր CSV աղբյուրներից:"
 
 #: includes/admin-settings.php:1652
 msgid "File upload was interrupted. Please try again."
-msgstr ""
+msgstr "Ֆայլի վերբեռնումն ընդհատվել է: Խնդրում ենք կրկին փորձել:"
 
 #: includes/integrations/elementor.php:280
 msgid "First color belongs to the first country in Country Display Order."
-msgstr ""
+msgstr "Առաջին գույնը պատկանում է երկրի ցուցադրման կարգի առաջին երկրին:"
+
+#: includes/admin-settings.php:1494
+msgid "Flag URL"
+msgstr "Նշել URL-ը"
 
 #: includes/admin-settings.php:304
 msgid "Footer Signature:"
-msgstr ""
+msgstr "Ստորագրություն՝"
 
 #: includes/admin-display-settings.php:85
 msgid "Format template"
-msgstr ""
+msgstr "Ձևաչափի ձևանմուշ"
+
+#: includes/admin-settings.php:1541
+msgid "Format: IndID:CountryID:Offset"
+msgstr "Ձևաչափ՝ IndID:CountryID:Offset"
+
+#: includes/admin-settings.php:1498
+msgid "Formula"
+msgstr "Բանաձև"
+
+#: includes/admin-settings.php:1577
+msgid "Formula (e.g. 5::-1Y or 5:2:-1Q)"
+msgstr "Բանաձև (օրինակ՝ 5::-1Y կամ 5:2:-1Q)"
+
+#: includes/integrations/dashd_widget/element.php:130
+msgid "Gated Content"
+msgstr "Փակված բովանդակություն"
 
 #: includes/integrations/elementor.php:191
 msgid "Gated Content (Require Email)"
-msgstr ""
+msgstr "Փակված բովանդակություն (պահանջվում է էլ.փոստ)"
 
 #: includes/admin-settings.php:1508
 msgid "Georgian"
-msgstr ""
+msgstr "վրաց"
 
 #: includes/github-updater.php:501
 #, php-format
 msgid "GitHub update check failed: %s"
-msgstr ""
+msgstr "GitHub-ի թարմացման ստուգումը ձախողվեց՝ %s"
 
 #: includes/github-updater.php:450
 msgid "GitHub update checks are disabled by a filter."
-msgstr ""
+msgstr "GitHub-ի թարմացումների ստուգումն անջատված է զտիչով:"
 
 #: includes/admin-ui.php:14
 msgid "Global Synchronization"
-msgstr ""
+msgstr "Համաշխարհային համաժամացման"
 
-#: includes/admin-ui.php:157
+#: includes/admin-ui.php:161
 msgid "Global synchronization, schedule controls, data wipe actions, and sync logs are now managed in Settings tabs."
-msgstr ""
+msgstr "Համաշխարհային համաժամացումը, ժամանակացույցի վերահսկումները, տվյալների ջնջման գործողությունները և համաժամացման մատյաններն այժմ կառավարվում են Կարգավորումների ներդիրներում:"
 
 #: includes/admin-constructor.php:52
 msgid "Hold Cmd/Ctrl to select multiple indicators for one chart."
-msgstr ""
+msgstr "Պահեք Cmd/Ctrl՝ մեկ գծապատկերի համար մի քանի ցուցիչներ ընտրելու համար:"
 
+#: includes/integrations/dashd_widget/element.php:104
 #: includes/widget-renderer.php:509 includes/widget-renderer.php:536
 msgid "Horizontal"
 msgstr "Հորիզոնական"
 
+#: includes/integrations/dashd_widget/element.php:324
+msgid "ID"
+msgstr "ID"
+
 #: includes/admin-constructor.php:108
 msgid "If enabled, users will be prompted to enter their email before downloading CSV or PDF reports."
-msgstr ""
+msgstr "Եթե ​​միացված է, օգտատերերին կառաջարկվի մուտքագրել իրենց էլ.փոստը՝ նախքան CSV կամ PDF հաշվետվությունները ներբեռնելը:"
 
 #: includes/admin-settings.php:788
 msgid "Import Raw Data"
-msgstr ""
+msgstr "Ներմուծեք չմշակված տվյալները"
 
 #: includes/admin-settings.php:174
 msgid "Import Tab CSV"
-msgstr ""
+msgstr "Ներմուծեք ներդիր CSV"
+
+#: includes/integrations/dashd_widget/element.php:162
+msgid "Include negative values in charts and tables"
+msgstr "Ներառեք բացասական արժեքներ գծապատկերներում և աղյուսակներում"
 
 #: includes/integrations/elementor.php:231
 msgid "Include negative values in charts, tables, and exports."
-msgstr ""
+msgstr "Ներառեք բացասական արժեքներ գծապատկերներում, աղյուսակներում և արտահանումներում:"
 
 #: includes/admin-settings.php:860 includes/admin-settings.php:923
 #: includes/widget-renderer.php:627
 msgid "Indicator"
 msgstr "Ցուցանիշ"
 
-#: includes/admin-ui.php:145
+#: includes/admin-ui.php:149
 msgid "Indicators"
-msgstr ""
+msgstr "Ցուցանիշներ"
 
+#: includes/integrations/dashd_widget/element.php:70
 #: includes/integrations/elementor.php:127
 msgid "Indicators (Data Source)"
-msgstr ""
+msgstr "Ցուցանիշներ (Տվյալների աղբյուր)"
 
 #: includes/admin-constructor.php:39
 msgid "Indicators (Data Source):"
-msgstr ""
+msgstr "Ցուցանիշներ (Տվյալների աղբյուր)."
 
 #: includes/admin-settings.php:143
 msgid "Indicators Translation"
-msgstr ""
+msgstr "Ցուցանիշների թարգմանություն"
 
 #: includes/admin-settings.php:412
 msgid "Integrations saved."
-msgstr ""
+msgstr "Ինտեգրումները պահպանված են:"
 
 #: includes/admin-settings.php:2532
 msgid "Invalid CSV"
-msgstr ""
+msgstr "Անվավեր CSV"
 
-#: dashd-analytics-pro.php:885
+#: dashd-analytics-pro.php:884
 msgid "Invalid SVG markup."
-msgstr ""
+msgstr "Անվավեր SVG նշում:"
 
 #: includes/admin-settings.php:122
 msgid "Invalid cache TTL value. Use a number between 12 and 24 hours."
-msgstr ""
+msgstr "Քեշի անվավեր TTL արժեք: Օգտագործեք թիվ 12-ից 24 ժամվա ընթացքում:"
 
 #: includes/admin-settings.php:1715 includes/admin-settings.php:1727
 msgid "Invalid file type. Please upload a valid CSV."
-msgstr ""
+msgstr "Ֆայլի անվավեր տեսակ: Խնդրում ենք վերբեռնել վավեր CSV:"
 
 #: includes/admin-settings.php:2120
 msgid "Invalid indicator or country."
-msgstr ""
+msgstr "Անվավեր ցուցիչ կամ երկիր:"
 
 #: includes/admin-settings.php:1993 includes/admin-settings.php:2131
 msgid "Invalid numeric value."
-msgstr ""
+msgstr "Անվավեր թվային արժեք:"
 
 #: includes/admin-settings.php:2335
 msgid "Invalid or empty CSV file."
-msgstr ""
+msgstr "Անվավեր կամ դատարկ CSV ֆայլ:"
 
-#: dashd-analytics-pro.php:612
+#: dashd-analytics-pro.php:611
 msgid "Invalid preview request."
-msgstr ""
+msgstr "Նախադիտման անվավեր հարցում:"
 
 #: includes/admin-settings.php:2126
 msgid "Invalid quarter."
-msgstr ""
+msgstr "Անվավեր եռամսյակ:"
 
 #: includes/admin-settings.php:1986
 msgid "Invalid record ID."
-msgstr ""
+msgstr "Գրառման անվավեր ID:"
 
-#: dashd-analytics-pro.php:229 dashd-analytics-pro.php:233
+#: dashd-analytics-pro.php:228 dashd-analytics-pro.php:232
 #: includes/analytics-api.php:31
 msgid "Invalid request method."
-msgstr ""
+msgstr "Հարցման անվավեր մեթոդ:"
 
 #: includes/admin-settings.php:2102
 msgid "Invalid source key."
-msgstr ""
+msgstr "Աղբյուրի անվավեր բանալի:"
 
 #: includes/admin-settings.php:2123
 msgid "Invalid year."
-msgstr ""
+msgstr "Անվավեր տարի:"
 
 #: includes/admin-settings.php:1387
 msgid "Item and ALL its data were permanently deleted."
-msgstr ""
+msgstr "Տարրը և դրա ԲՈԼՈՐ տվյալները ընդմիշտ ջնջվել են:"
 
 #: includes/admin-settings.php:659
 msgid "Key"
-msgstr ""
+msgstr "Բանալին"
 
 #: includes/admin-settings.php:662 includes/admin-settings.php:739
 #: includes/admin-settings.php:766
 msgid "Label"
-msgstr ""
+msgstr "Պիտակ"
 
 #: includes/widget-renderer.php:630
 msgid "Last updated:"
 msgstr "Վերջին թարմացումը՝"
 
 #: includes/admin-constructor.php:120 includes/admin-display-settings.php:69
+#: includes/integrations/dashd_widget/element.php:167
 #: includes/integrations/elementor.php:235
 msgid "Last updated: date format"
-msgstr ""
+msgstr "Վերջին թարմացումը՝ ամսաթվի ձևաչափ"
 
 #: includes/admin-settings.php:355
 msgid "Lead deleted."
-msgstr ""
+msgstr "Առաջատարը ջնջվել է:"
 
 #: includes/admin-settings.php:146
 msgid "Leads (Emails) 📩"
-msgstr ""
+msgstr "Առաջատարներ (էլ. նամակներ) 📩"
 
+#: includes/integrations/dashd_widget/element.php:79
 #: includes/integrations/elementor.php:136
 msgid "Legacy Source (fallback)"
-msgstr ""
+msgstr "Ժառանգության աղբյուր (հետադարձ)"
 
 #: includes/widget-renderer.php:505
 msgid "Lin"
-msgstr "Գծային"
+msgstr "Գծ."
 
-#: includes/admin-constructor.php:61 includes/widget-renderer.php:501
-#: includes/widget-renderer.php:522
+#: includes/admin-constructor.php:61
+#: includes/integrations/dashd_widget/element.php:88
+#: includes/widget-renderer.php:501 includes/widget-renderer.php:522
 msgid "Line"
-msgstr "Գծային"
+msgstr "Գիծ"
 
-#: includes/admin-constructor.php:65 includes/widget-renderer.php:529
+#: includes/admin-constructor.php:65
+#: includes/integrations/dashd_widget/element.php:96
+#: includes/widget-renderer.php:529
 msgid "Linear"
 msgstr "Գծային"
 
 #: includes/admin-constructor.php:200
 msgid "Loading preview..."
-msgstr ""
+msgstr "Բեռնվում է նախադիտումը..."
 
 #: includes/admin-constructor.php:66 includes/widget-renderer.php:506
 msgid "Log"
@@ -722,79 +888,102 @@ msgstr "Լոգ."
 msgid "Log scale is not suitable for negative values. Showing linear scale instead."
 msgstr "Լոգարիթմական սանդղակը հարմար չէ բացասական արժեքների համար։ Փոխարենը ցուցադրվում է գծային սանդղակ։"
 
+#: includes/integrations/dashd_widget/element.php:97
 #: includes/widget-renderer.php:530
 msgid "Logarithmic"
 msgstr "Լոգարիթմական"
 
 #: includes/admin-settings.php:149
 msgid "Logs"
-msgstr ""
+msgstr "Տեղեկամատյաններ"
 
 #: includes/admin-ui.php:64
 msgid "Logs Actions:"
-msgstr ""
+msgstr "Գրանցամատյանների գործողություններ."
 
 #: includes/admin-constructor.php:127 includes/admin-display-settings.php:93
+#: includes/integrations/dashd_widget/element.php:179
 #: includes/integrations/elementor.php:249
 msgid "Lowercase (october / oct)"
-msgstr ""
+msgstr "Փոքրատառ (հոկտեմբեր/հոկտ.)"
 
 #: includes/admin-settings.php:184
 msgid "Manage Country Names"
-msgstr ""
+msgstr "Կառավարեք երկրների անունները"
 
 #: includes/admin-settings.php:186
 msgid "Manage Indicator Names"
-msgstr ""
+msgstr "Կառավարեք ցուցիչների անունները"
 
 #: includes/admin-settings.php:854
 msgid "Manual Raw Data Entry"
-msgstr ""
+msgstr "Ձեռքով հումքի տվյալների մուտքագրում"
+
+#: includes/integrations/dashd_widget/element.php:84
+msgid "Mode"
+msgstr "Ռեժիմ"
 
 #: includes/admin-constructor.php:123 includes/admin-display-settings.php:90
+#: includes/integrations/dashd_widget/element.php:174
 #: includes/integrations/elementor.php:243
 msgid "Month name"
-msgstr ""
+msgstr "Ամսվա անվանումը"
+
+#: includes/integrations/dashd_widget/element.php:251
+msgid "Multiple Items Source"
+msgstr "Բազմաթիվ նյութեր Աղբյուր"
+
+#: includes/integrations/dashd_widget/element.php:225
+msgid "Name"
+msgstr "Անուն"
 
 #: includes/admin-settings.php:942 includes/admin-settings.php:977
 msgid "Needs review"
-msgstr ""
+msgstr "Վերանայման կարիք ունի"
 
 #: includes/admin-settings.php:892 includes/admin-settings.php:976
 msgid "Negative value: keep it for review and verify with the data owner."
-msgstr ""
+msgstr "Բացասական արժեք. պահեք այն վերանայման համար և հաստատեք տվյալների սեփականատիրոջ հետ:"
 
 #: includes/admin-settings.php:828
 msgid "Negative values"
-msgstr ""
+msgstr "Բացասական արժեքներ"
 
 #: includes/admin-settings.php:967
 msgid "Network error during delete."
-msgstr ""
+msgstr "Ցանցի սխալ ջնջման ժամանակ:"
 
 #: includes/admin-settings.php:970
 msgid "Network error during raw data save."
-msgstr ""
+msgstr "Ցանցի սխալ՝ չմշակված տվյալների պահպանման ժամանակ:"
 
 #: includes/admin-settings.php:964
 msgid "Network error during update."
-msgstr ""
+msgstr "Ցանցի սխալ թարմացման ժամանակ:"
 
 #: includes/admin-settings.php:90
 msgid "Network synchronization is already running or could not acquire its lock."
-msgstr ""
+msgstr "Ցանցի համաժամացումը արդեն աշխատում է կամ չի կարողացել ձեռք բերել դրա կողպեքը:"
+
+#: includes/admin-settings.php:1576
+msgid "New Indicator Name (English)"
+msgstr "Նոր ցուցիչի անվանումը (անգլերեն)"
 
 #: includes/admin-settings.php:654
 msgid "New sources are private. Publish a source only when all its records are approved for public access across the network. Administrators can preview private sources on the data management site."
-msgstr ""
+msgstr "Նոր աղբյուրները մասնավոր են։ Հրապարակեք աղբյուրը միայն այն դեպքում, երբ դրա բոլոր գրառումները հաստատված են ցանցում հանրային հասանելիության համար: Ադմինիստրատորները կարող են նախադիտել մասնավոր աղբյուրները տվյալների կառավարման կայքում:"
 
 #: includes/admin-settings.php:844
 msgid "Next"
-msgstr ""
+msgstr "Հաջորդը"
+
+#: includes/admin-ui.php:105
+msgid "No Changes"
+msgstr "Փոփոխություններ չկան"
 
 #: includes/github-updater.php:372
 msgid "No changelog provided in the latest GitHub release."
-msgstr ""
+msgstr "GitHub-ի վերջին թողարկումում փոփոխություններ չկան:"
 
 #: includes/widget-renderer.php:640
 msgid "No chart periods are available. Please try again."
@@ -802,47 +991,51 @@ msgstr "Գծապատկերի համար ժամանակահատվածներ չկ�
 
 #: includes/admin-settings.php:2260
 msgid "No data to export in this tab."
-msgstr ""
+msgstr "Այս ներդիրում արտահանման համար տվյալներ չկան:"
 
 #: includes/admin-settings.php:1654 includes/admin-settings.php:1673
 msgid "No file uploaded."
-msgstr ""
+msgstr "Ոչ մի ֆայլ չի վերբեռնվել:"
+
+#: includes/integrations/dashd_widget/element.php:44
+msgid "No indicators available"
+msgstr "Ցուցանիշներ չկան"
 
 #: includes/admin-constructor.php:48
 msgid "No indicators available yet"
-msgstr ""
+msgstr "Ցուցանիշներ դեռ չկան"
 
 #: includes/admin-settings.php:522
 msgid "No leads collected yet."
-msgstr ""
+msgstr "Դեռևս ոչ մի կապ չի հավաքվել:"
 
 #: includes/admin-settings.php:1769
 msgid "No leads found."
-msgstr ""
+msgstr "Ոչ մի կապ չի գտնվել:"
 
 #: includes/admin-settings.php:106
 msgid "No newer DashD release is available."
-msgstr ""
+msgstr "DashD-ի ավելի նոր թողարկում հասանելի չէ:"
 
 #: includes/admin-settings.php:2482
 msgid "No raw data found."
-msgstr ""
+msgstr "Հում տվյալներ չեն գտնվել:"
 
 #: includes/admin-settings.php:954 includes/admin-settings.php:978
 msgid "No records found for this source."
-msgstr ""
+msgstr "Այս աղբյուրի համար գրառումներ չեն գտնվել:"
 
 #: includes/admin-settings.php:805
 msgid "No sources connected"
-msgstr ""
+msgstr "Միացված աղբյուրներ չկան"
 
-#: includes/admin-ui.php:92 includes/admin-ui.php:248
+#: includes/admin-ui.php:92 includes/admin-ui.php:252
 msgid "No sync logs available yet."
-msgstr ""
+msgstr "Համաժամացման մատյաններ դեռ հասանելի չեն:"
 
 #: includes/admin-settings.php:2062
 msgid "No valid record IDs provided."
-msgstr ""
+msgstr "Գրառման վավեր ID-ներ չեն տրամադրվել:"
 
 #: includes/integrations/elementor.php:170 includes/widget-renderer.php:514
 #: includes/widget-renderer.php:544
@@ -852,71 +1045,84 @@ msgstr "Սովորական"
 #: includes/admin-settings.php:1998 includes/admin-settings.php:2006
 #: includes/admin-settings.php:2135 includes/admin-settings.php:2143
 msgid "Numeric value is out of allowed range."
-msgstr ""
+msgstr "Թվային արժեքը թույլատրելի միջակայքից դուրս է:"
 
 #: includes/admin-settings.php:1690
 msgid "Only CSV files are allowed."
-msgstr ""
+msgstr "Թույլատրվում են միայն CSV ֆայլեր:"
 
-#: includes/admin-ui.php:160
+#: includes/admin-ui.php:164
 msgid "Open Data Sources & Raw Data"
-msgstr ""
+msgstr "Բաց տվյալների աղբյուրներ և հում տվյալներ"
 
-#: includes/admin-ui.php:163
+#: includes/admin-ui.php:167
 msgid "Open Logs"
-msgstr ""
+msgstr "Բացեք տեղեկամատյանները"
 
-#: includes/admin-ui.php:155
+#: includes/admin-ui.php:159
 msgid "Operational Controls Moved"
-msgstr ""
+msgstr "Գործառնական հսկիչները տեղափոխվեցին"
 
 #: includes/admin-constructor.php:98
 msgid "Optional chart period window. Leave both fields as All to show every available period."
-msgstr ""
+msgstr "Ընտրովի գծապատկերային ժամանակաշրջանի պատուհան: Երկու դաշտերը թողեք «Բոլորը»՝ յուրաքանչյուր հասանելի ժամանակաշրջան ցուցադրելու համար:"
 
+#: includes/integrations/dashd_widget/element.php:186
 #: includes/integrations/elementor.php:257
 msgid "Optional comma-separated names (e.g. Ukraine, Moldova, Georgia, Armenia)."
-msgstr ""
+msgstr "Ընտրովի ստորակետերով բաժանված անուններ (օրինակ՝ Ուկրաինա, Մոլդովա, Վրաստան, Հայաստան):"
 
+#: includes/integrations/dashd_widget/element.php:119
 #: includes/integrations/elementor.php:178
 msgid "Optional lower bound for chart periods."
-msgstr ""
+msgstr "Ընտրովի ստորին սահման գծապատկերների ժամանակաշրջանների համար:"
 
+#: includes/integrations/dashd_widget/element.php:126
 #: includes/integrations/elementor.php:187
 msgid "Optional upper bound for chart periods."
-msgstr ""
+msgstr "Ցանկության վերին սահմանը գծապատկերների ժամանակաշրջանների համար:"
+
+#: includes/admin-settings.php:1493
+msgid "Order"
+msgstr "Պատվիրել"
 
 #: includes/admin-settings.php:263
 msgid "PDF Branding settings saved successfully."
-msgstr ""
+msgstr "PDF ապրանքանիշի կարգավորումները հաջողությամբ պահպանվեցին:"
 
 #: includes/admin-settings.php:145
 msgid "PDF Branding 🎨"
-msgstr ""
+msgstr "PDF բրենդինգ 🎨"
 
 #: includes/admin-settings.php:273
 msgid "PDF Export Branding"
-msgstr ""
+msgstr "PDF հաշվետվության ձևավորում"
 
 #: includes/widget-renderer.php:635
 msgid "PDF libraries are still loading. Please try again in a second."
 msgstr "PDF գրադարանները դեռ բեռնվում են։ Խնդրում ենք մի պահ անց կրկին փորձել։"
 
-#: includes/admin-settings.php:922
+#: includes/admin-settings.php:922 includes/widget-renderer.php:2619
 msgid "Period"
-msgstr ""
+msgstr "Ժամանակաշրջան"
 
+#: includes/integrations/dashd_widget/element.php:123
 #: includes/integrations/elementor.php:183
 msgid "Period End"
-msgstr ""
+msgstr "Ժամանակաշրջանի ավարտ"
 
 #: includes/admin-constructor.php:82
 msgid "Period Range:"
-msgstr ""
+msgstr "Ժամանակաշրջանի միջակայք."
 
+#: includes/integrations/dashd_widget/element.php:116
 #: includes/integrations/elementor.php:174
 msgid "Period Start"
-msgstr ""
+msgstr "Ժամանակաշրջանի սկիզբ"
+
+#: includes/admin-settings.php:1559
+msgid "Permanently Delete"
+msgstr "Ընդմիշտ ջնջել"
 
 #: includes/widget-renderer.php:634
 msgid "Please enter a valid email address."
@@ -928,27 +1134,31 @@ msgstr "Արտահանման հնարավորությունն ակտիվացնե
 
 #: includes/admin-settings.php:968
 msgid "Please fill all fields for manual entry."
-msgstr ""
+msgstr "Խնդրում ենք լրացնել բոլոր դաշտերը ձեռքով մուտքագրելու համար:"
 
 #: includes/admin-settings.php:843
 msgid "Prev"
-msgstr ""
+msgstr "Նախորդը"
 
 #: includes/admin-display-settings.php:72
 msgid "Preview unavailable. Check the format or try again."
-msgstr ""
+msgstr "Նախադիտումն անհասանելի է: Ստուգեք ձևաչափը կամ նորից փորձեք:"
 
 #: includes/admin-display-settings.php:98
 msgid "Preview:"
-msgstr ""
+msgstr "Նախադիտում:"
 
 #: includes/admin-constructor.php:20 includes/integrations/elementor.php:266
 msgid "Professional Blue"
-msgstr ""
+msgstr "Պրոֆեսիոնալ կապույտ"
 
 #: includes/admin-settings.php:681
 msgid "Public source"
-msgstr ""
+msgstr "Հանրային աղբյուր"
+
+#: includes/widget-renderer.php:2621
+msgid "QoQ"
+msgstr "Փոփոխություն նախորդ եռամսյակի համեմատ"
 
 #: includes/admin-settings.php:880 includes/widget-renderer.php:552
 msgid "Quarter"
@@ -956,35 +1166,39 @@ msgstr "Եռամսյակ"
 
 #: includes/admin-settings.php:775
 msgid "Raw Data Management:"
-msgstr ""
+msgstr "Հում տվյալների կառավարում."
 
 #: includes/admin-settings.php:971
 msgid "Raw data point added."
-msgstr ""
+msgstr "Հում տվյալների կետն ավելացվել է:"
 
 #: includes/admin-settings.php:973
 msgid "Raw data point is unchanged."
-msgstr ""
+msgstr "Հում տվյալների կետն անփոփոխ է:"
 
 #: includes/admin-settings.php:972
 msgid "Raw data point updated."
-msgstr ""
+msgstr "Չմշակված տվյալների կետը թարմացվել է:"
 
 #: includes/admin-settings.php:2014
 msgid "Raw data record not found."
-msgstr ""
+msgstr "Հում տվյալների գրառումը չի գտնվել:"
 
 #: includes/admin-ui.php:86
 msgid "Recent Sync Logs"
-msgstr ""
+msgstr "Համաժամացման վերջին գրանցամատյանները"
 
 #: includes/admin-settings.php:815
 msgid "Records per page:"
-msgstr ""
+msgstr "Գրառումներ մեկ էջում."
 
 #: includes/admin-constructor.php:187
 msgid "Refresh & Preview"
-msgstr ""
+msgstr "Թարմացնել և նախադիտել"
+
+#: includes/integrations/dashd_widget/element.php:132
+msgid "Require Email"
+msgstr "Պահանջվում է էլ"
 
 #: includes/widget-renderer.php:569
 msgid "Retry loading"
@@ -992,87 +1206,100 @@ msgstr "Կրկին բեռնել"
 
 #: includes/admin-settings.php:1507
 msgid "Romanian"
-msgstr ""
+msgstr "ռումիներեն"
 
-#: dashd-analytics-pro.php:875
+#: dashd-analytics-pro.php:874
 msgid "SVG file is empty or unreadable."
-msgstr ""
+msgstr "SVG ֆայլը դատարկ է կամ անընթեռնելի:"
 
-#: dashd-analytics-pro.php:869 dashd-analytics-pro.php:880
+#: dashd-analytics-pro.php:868 dashd-analytics-pro.php:879
 msgid "SVG file is too large."
-msgstr ""
+msgstr "SVG ֆայլը չափազանց մեծ է:"
 
-#: dashd-analytics-pro.php:852
+#: dashd-analytics-pro.php:851
 msgid "SVG upload is allowed for administrators only."
-msgstr ""
+msgstr "SVG վերբեռնումը թույլատրվում է միայն ադմինիստրատորների համար:"
 
 #: includes/admin-settings.php:310
 msgid "Save Branding"
-msgstr ""
+msgstr "Պահպանել բրենդինգը"
 
 #: includes/admin-settings.php:1568
 msgid "Save Changes"
-msgstr ""
+msgstr "Պահպանել փոփոխությունները"
 
 #: includes/admin-settings.php:896
 msgid "Save Data Point"
-msgstr ""
+msgstr "Պահպանել տվյալների կետը"
 
 #: includes/admin-settings.php:476
 msgid "Save Integrations"
-msgstr ""
+msgstr "Պահպանեք ինտեգրումները"
 
 #: includes/admin-ui.php:35
 msgid "Save Schedule"
-msgstr ""
+msgstr "Պահպանել ժամանակացույցը"
 
 #: includes/admin-settings.php:748
 msgid "Save Source"
-msgstr ""
+msgstr "Պահպանել աղբյուրը"
 
 #: includes/admin-settings.php:60
 msgid "Save TTL"
-msgstr ""
+msgstr "Պահպանեք TTL-ը"
 
 #: includes/admin-display-settings.php:102
 msgid "Save date format"
-msgstr ""
+msgstr "Պահպանել ամսաթվի ձևաչափը"
 
 #: includes/admin-settings.php:683
 msgid "Save visibility"
-msgstr ""
+msgstr "Պահպանել տեսանելիությունը"
 
 #: includes/integrations/elementor.php:264
 msgid "Saved Colors (Existing Widgets)"
-msgstr ""
+msgstr "Պահպանված գույներ (առկա վիդջեթներ)"
 
+#: includes/integrations/dashd_widget/element.php:192
+msgid "Saved palette (existing elements)"
+msgstr "Պահված պալիտրա (առկա տարրեր)"
+
+#: includes/integrations/dashd_widget/element.php:93
 #: includes/widget-renderer.php:527
 msgid "Scale"
 msgstr "Սանդղակ"
 
 #: includes/admin-settings.php:93
 msgid "Schedule updated."
-msgstr ""
+msgstr "Ժամանակացույցը թարմացվել է:"
+
+#: includes/integrations/dashd_widget/element.php:359
+msgid "Select Element"
+msgstr "Ընտրեք տարր"
+
+#: includes/integrations/dashd_widget/element.php:245
+msgid "Select a content source to make its fields available for mapping. Choose between sources of the current page or query a custom source."
+msgstr "Ընտրեք բովանդակության աղբյուր՝ դրա դաշտերը քարտեզագրման համար հասանելի դարձնելու համար: Ընտրեք ընթացիկ էջի աղբյուրների միջև կամ հարցում կատարեք հատուկ աղբյուրի համար:"
 
 #: includes/admin-settings.php:920
 msgid "Select all rows"
-msgstr ""
+msgstr "Ընտրեք բոլոր տողերը"
 
 #: includes/integrations/elementor.php:132
 msgid "Select one or more indicators. Source is resolved from indicator tokens."
-msgstr ""
+msgstr "Ընտրեք մեկ կամ մի քանի ցուցանիշ: Աղբյուրը լուծվում է ցուցիչի նշաններից:"
 
 #: includes/admin-settings.php:908
 msgid "Select one or more rows and delete them. This operation is irreversible."
-msgstr ""
+msgstr "Ընտրեք մեկ կամ մի քանի տող և ջնջեք դրանք: Այս գործողությունն անշրջելի է։"
 
 #: includes/admin-settings.php:933 includes/admin-settings.php:1211
 msgid "Select row"
-msgstr ""
+msgstr "Ընտրեք տող"
 
 #: includes/admin-settings.php:2155
 msgid "Selected indicator or country does not exist."
-msgstr ""
+msgstr "Ընտրված ցուցանիշը կամ երկիրը գոյություն չունի:"
 
 #: includes/widget-renderer.php:637
 msgid "Server connection error."
@@ -1080,71 +1307,110 @@ msgstr "Սերվերին միանալու սխալ։"
 
 #: includes/admin-settings.php:1658
 msgid "Server could not process uploaded file."
-msgstr ""
+msgstr "Սերվերը չկարողացավ մշակել բեռնված ֆայլը:"
 
 #: includes/admin-ui.php:27
 msgid "Set up automatic daily data fetching from your sources (max once a day)."
-msgstr ""
+msgstr "Կարգավորեք ավտոմատ ամենօրյա տվյալների առբերում ձեր աղբյուրներից (առավելագույնը օրը մեկ անգամ):"
 
-#: dashd-analytics-pro.php:593
+#: dashd-analytics-pro.php:592
+#: includes/integrations/dashd_widget/element.php:368
 msgid "Settings"
-msgstr ""
+msgstr "Կարգավորումներ"
 
 #: includes/admin-constructor.php:184
 msgid "Shortcode:"
-msgstr ""
+msgstr "Կարճ կոդ՝"
+
+#: includes/integrations/dashd_widget/element.php:137
+msgid "Show Bar / Line / Donut"
+msgstr "Ցուցադրել գծապատկերների տեսակները"
 
 #: includes/admin-constructor.php:135
 msgid "Show Bar / Line / Donut switch"
-msgstr ""
+msgstr "Ցուցադրել գծապատկերի տեսակի փոխարկիչը"
 
 #: includes/integrations/elementor.php:198
 msgid "Show Bar/Line/Donut Switch"
-msgstr ""
+msgstr "Ցուցադրել գծի/գծի/բլոկի անջատիչ"
 
+#: includes/integrations/dashd_widget/element.php:153
 #: includes/integrations/elementor.php:219
 msgid "Show Data Quality Warnings"
-msgstr ""
+msgstr "Ցույց տալ տվյալների որակի նախազգուշացումները"
+
+#: includes/integrations/dashd_widget/element.php:143
+msgid "Show Lin / Log"
+msgstr "Ցույց տալ Lin / Log"
 
 #: includes/admin-constructor.php:139
 msgid "Show Lin / Log switch"
-msgstr ""
+msgstr "Ցույց տալ Lin / Log անջատիչը"
 
 #: includes/integrations/elementor.php:205
 msgid "Show Lin/Log Switch"
-msgstr ""
+msgstr "Ցույց տալ Lin/Log անջատիչը"
 
+#: includes/integrations/dashd_widget/element.php:160
 #: includes/integrations/elementor.php:227
 msgid "Show Negative Values"
-msgstr ""
+msgstr "Ցույց տալ բացասական արժեքներ"
+
+#: includes/integrations/dashd_widget/element.php:147
+msgid "Show Period Controls"
+msgstr "Ցուցադրել ժամանակաշրջանի կառավարումը"
+
+#: includes/integrations/dashd_widget/element.php:141
+msgid "Show Scale Switch"
+msgstr "Ցույց տալ Scale Switch-ը"
+
+#: includes/integrations/dashd_widget/element.php:135
+msgid "Show View Switch"
+msgstr "Ցույց տալ Դիտման անջատիչը"
+
+#: includes/integrations/dashd_widget/element.php:149
+msgid "Show Year / Quarter"
+msgstr "Ցույց տալ տարի / եռամսյակ"
 
 #: includes/admin-constructor.php:143
 msgid "Show Year / Quarter controls"
-msgstr ""
+msgstr "Ցույց տալ տարին / եռամսյակի հսկիչները"
 
 #: includes/integrations/elementor.php:212
 msgid "Show Year/Quarter Controls"
-msgstr ""
+msgstr "Ցույց տալ տարվա/եռամսյակի հսկիչները"
+
+#: includes/integrations/dashd_widget/element.php:313
+msgid "Show element only if dynamic content is empty"
+msgstr "Ցուցադրել տարրը միայն այն դեպքում, եթե դինամիկ բովանդակությունը դատարկ է"
+
+#: includes/integrations/dashd_widget/element.php:155
+msgid "Show negative / invalid data warnings"
+msgstr "Ցույց տալ բացասական / անվավեր տվյալների նախազգուշացումները"
 
 #: includes/admin-constructor.php:152
 msgid "Show negative values in charts and tables"
-msgstr ""
+msgstr "Ցույց տալ բացասական արժեքները գծապատկերներում և աղյուսակներում"
+
+#: includes/integrations/dashd_widget/element.php:269
+msgid "Show or hide the item depending on the content of a field."
+msgstr "Ցույց տալ կամ թաքցնել տարրը՝ կախված դաշտի բովանդակությունից:"
 
 #: includes/admin-constructor.php:156
 msgid "Show warnings for negative or incorrect values"
-msgstr ""
+msgstr "Ցույց տալ նախազգուշացումները բացասական կամ սխալ արժեքների համար"
 
 #: includes/integrations/elementor.php:223
 msgid "Show warnings for negative or incorrect values on charts and tables."
-msgstr ""
+msgstr "Ցույց տալ նախազգուշացումները գծապատկերների և աղյուսակների վրա բացասական կամ սխալ արժեքների համար:"
 
 #: includes/admin-settings.php:418
 msgid "Slack/Discord webhook was not saved: use a valid public HTTP(S) URL (local/private addresses are blocked)."
-msgstr ""
+msgstr "Slack/Discord webhook-ը չի պահպանվել. օգտագործեք վավեր հանրային HTTP(S) URL (տեղական/մասնավոր հասցեներն արգելափակված են):"
 
 #: includes/admin-settings.php:1476
 msgid "Some calculated indicators were disabled because their formula format is invalid."
-msgstr ""
+msgstr "Որոշ հաշվարկված ցուցիչներ անջատվել են, քանի որ դրանց բանաձևի ձևաչափն անվավեր է:"
 
 #: includes/widget-renderer.php:641
 msgid "Some values are negative and should be verified with the data owner."
@@ -1152,40 +1418,41 @@ msgstr "Որոշ արժեքներ բացասական են և պետք է ճշտ�
 
 #: includes/admin-settings.php:757
 msgid "Source Key"
-msgstr ""
+msgstr "Աղբյուրի բանալի"
 
 #: includes/admin-settings.php:501
 msgid "Source Widget"
-msgstr ""
+msgstr "Աղբյուրի վիդջեթ"
 
 #: includes/admin-settings.php:2110
 msgid "Source does not exist."
-msgstr ""
+msgstr "Աղբյուրը գոյություն չունի։"
 
 #: includes/admin-settings.php:727
 msgid "Source key is immutable to preserve data integrity and shortcode compatibility."
-msgstr ""
+msgstr "Աղբյուրի բանալին անփոփոխ է տվյալների ամբողջականությունը և կարճ կոդի համատեղելիությունը պահպանելու համար:"
 
 #: includes/admin-settings.php:72
 msgid "Source not added: invalid or unsafe URL/headers configuration."
-msgstr ""
+msgstr "Աղբյուրը ավելացված չէ. անվավեր կամ անապահով URL/վերնագրերի կազմաձևում:"
 
 #: includes/admin-settings.php:75
 msgid "Source not added: source key already exists."
-msgstr ""
+msgstr "Աղբյուրը չի ավելացվել. աղբյուրի բանալին արդեն գոյություն ունի:"
 
 #: includes/admin-settings.php:81
 msgid "Source update failed: invalid or unsafe URL/headers configuration."
-msgstr ""
+msgstr "Աղբյուրի թարմացումը ձախողվեց. անվավեր կամ անապահով URL/վերնագրերի կազմաձևում:"
 
 #: includes/admin-settings.php:84
 msgid "Source update failed: source not found."
-msgstr ""
+msgstr "Աղբյուրի թարմացումը ձախողվեց. աղբյուրը չի գտնվել:"
 
 #: includes/admin-settings.php:78
 msgid "Source updated successfully."
-msgstr ""
+msgstr "Աղբյուրը հաջողությամբ թարմացվեց:"
 
+#: includes/integrations/dashd_widget/element.php:112
 #: includes/integrations/elementor.php:169 includes/widget-renderer.php:513
 #: includes/widget-renderer.php:543
 msgid "Stacked"
@@ -1193,66 +1460,82 @@ msgstr "Կուտակային"
 
 #: includes/admin-ui.php:20
 msgid "Start Manual Sync"
-msgstr ""
+msgstr "Սկսեք ձեռքով համաժամեցումը"
 
 #: includes/admin-constructor.php:87
 #, php-format
 msgid "Start: %s"
-msgstr ""
+msgstr "Սկիզբը՝ %s"
 
 #: includes/admin-constructor.php:85 includes/integrations/elementor.php:176
 msgid "Start: All"
-msgstr ""
+msgstr "Սկիզբ: Բոլորը"
 
-#: includes/admin-ui.php:89
+#: includes/admin-ui.php:89 includes/integrations/dashd_widget/element.php:230
 msgid "Status"
-msgstr ""
+msgstr "Կարգավիճակ"
+
+#: includes/integrations/dashd_widget/element.php:52
+msgid "Strict Monochrome"
+msgstr "Խիստ մոնոխրոմ"
+
+#: includes/admin-ui.php:102
+msgid "Success"
+msgstr "Հաջողվեց"
 
 #: includes/admin-settings.php:66
 #, php-format
 msgid "Successfully imported %s dictionary records."
-msgstr ""
+msgstr "%s բառարանի գրառումները հաջողությամբ ներմուծվեցին:"
 
 #: includes/admin-settings.php:69
 #, php-format
 msgid "Successfully processed %s Raw Data records."
-msgstr ""
+msgstr "%s հումքի տվյալների գրառումները հաջողությամբ մշակվել են:"
+
+#: includes/integrations/dashd_widget/element.php:50
+msgid "Sunset Fire"
+msgstr "Մայրամուտի կրակ"
 
 #: includes/admin-constructor.php:22 includes/integrations/elementor.php:268
 msgid "Sunset Warmth"
-msgstr ""
+msgstr "Մայրամուտի ջերմություն"
 
 #: includes/admin-settings.php:99
 msgid "Sync logs cleared."
-msgstr ""
+msgstr "Համաժամեցման մատյանները ջնջվեցին:"
 
 #: includes/admin-settings.php:207
 msgid "Synchronization Logs"
-msgstr ""
+msgstr "Համաժամացման տեղեկամատյաններ"
 
 #: includes/admin-settings.php:87
 msgid "Synchronization complete."
-msgstr ""
+msgstr "Համաժամացումն ավարտված է:"
+
+#: includes/admin-settings.php:1499
+msgid "Target Table"
+msgstr "Թիրախային աղյուսակ"
 
 #: includes/admin-settings.php:306
 msgid "Text displayed at the very bottom of the PDF page."
-msgstr ""
+msgstr "Տեքստը ցուցադրվում է PDF էջի ամենաներքևում:"
 
 #: includes/admin-display-settings.php:101
 msgid "The preview uses today's date and your admin language. Charts use the page language when its WordPress language pack is installed. All times use the WordPress timezone."
-msgstr ""
+msgstr "Նախադիտումն օգտագործում է այսօրվա ամսաթիվը և ձեր ադմինիստրատորի լեզուն: Գծապատկերները օգտագործում են էջի լեզուն, երբ տեղադրվում է դրա WordPress լեզվական փաթեթը: Բոլոր ժամանակներն օգտագործում են WordPress-ի ժամային գոտին:"
 
 #: includes/admin-settings.php:274
 msgid "These elements will be automatically injected into the PDF report when users download it from the frontend."
-msgstr ""
+msgstr "Այս տարրերը ավտոմատ կերպով կներարկվեն PDF զեկույցում, երբ օգտվողները ներբեռնեն այն ճակատային մասից:"
 
 #: includes/admin-ui.php:42
 msgid "This action will permanently delete all records, snapshots, and captured leads."
-msgstr ""
+msgstr "Այս գործողությունը ընդմիշտ կջնջի բոլոր գրառումները, ակնթարթային նկարները և գրանցված առաջատարները:"
 
 #: includes/admin-settings.php:209
 msgid "This section contains sync history, anomaly details, and maintenance actions for logs."
-msgstr ""
+msgstr "Այս բաժինը պարունակում է համաժամացման պատմություն, անոմալիաների մանրամասներ և տեղեկամատյանների պահպանման գործողություններ:"
 
 #: includes/widget-renderer.php:639
 #, php-format
@@ -1263,9 +1546,17 @@ msgstr "Հարցումների քանակը չափազանց մեծ է։ Խնդ�
 msgid "Total"
 msgstr "Ընդամենը"
 
-#: includes/admin-ui.php:137
+#: includes/admin-ui.php:141
 msgid "Total Records"
-msgstr ""
+msgstr "Ընդհանուր գրառումներ"
+
+#: includes/integrations/dashd_widget/element.php:356
+msgid "Transform"
+msgstr "Փոխակերպել"
+
+#: includes/integrations/dashd_widget/element.php:357
+msgid "Transform the element into another element while keeping its content and settings. Unused content and settings are removed. Transforming into a preset only keeps the content but adopts all preset settings."
+msgstr "Տարրը փոխակերպեք մեկ այլ տարրի՝ պահպանելով դրա բովանդակությունը և կարգավորումները: Չօգտագործված բովանդակությունը և կարգավորումները հեռացվում են: Նախադրվածի վերածվելը միայն պահպանում է բովանդակությունը, բայց ընդունում է բոլոր նախադրված կարգավորումները:"
 
 #: includes/widget-renderer.php:628
 msgid "Trend"
@@ -1273,120 +1564,129 @@ msgstr "Դինամիկա"
 
 #: includes/admin-settings.php:660
 msgid "Type"
-msgstr ""
+msgstr "Տեսակ"
+
+#: includes/admin-settings.php:663
+msgid "URL & Headers"
+msgstr "URL և վերնագրեր"
 
 #: includes/admin-settings.php:1505
 msgid "Ukrainian"
-msgstr ""
+msgstr "ուկրաինական"
 
 #: includes/admin-settings.php:2329 includes/admin-settings.php:2526
 msgid "Unable to read uploaded CSV file."
-msgstr ""
+msgstr "Հնարավոր չէ կարդալ վերբեռնված CSV ֆայլը:"
 
 #: includes/github-updater.php:466
 msgid "Unable to run WordPress update checker."
-msgstr ""
+msgstr "Չհաջողվեց գործարկել WordPress-ի թարմացման ստուգիչը:"
 
 #: includes/admin-settings.php:1661
 msgid "Unable to upload file."
-msgstr ""
+msgstr "Հնարավոր չէ վերբեռնել ֆայլը:"
 
-#: dashd-analytics-pro.php:858
+#: dashd-analytics-pro.php:857
 msgid "Unable to validate SVG file."
-msgstr ""
+msgstr "Հնարավոր չէ վավերացնել SVG ֆայլը:"
 
 #: includes/source-publication.php:35 includes/source-publication.php:43
 msgid "Unknown source."
-msgstr ""
+msgstr "Անհայտ աղբյուր."
 
 #: includes/widget-renderer.php:476 includes/widget-renderer.php:633
 msgid "Unlock & Download"
 msgstr "Ակտիվացնել և ներբեռնել"
 
-#: dashd-analytics-pro.php:892
+#: dashd-analytics-pro.php:891
 msgid "Unsafe SVG content detected. Please upload a sanitized SVG."
-msgstr ""
+msgstr "Հայտնաբերվել է ոչ անվտանգ SVG բովանդակություն: Խնդրում ենք վերբեռնել ախտահանված SVG:"
 
 #: includes/admin-settings.php:52
 msgid "Update cache"
-msgstr ""
+msgstr "Թարմացրեք քեշը"
 
 #: includes/admin-settings.php:119
 msgid "Update cache TTL saved. New value is active."
-msgstr ""
+msgstr "Քեշի TTL-ի թարմացումը պահված է: Նոր արժեքը ակտիվ է:"
 
 #: includes/admin-settings.php:53
 msgid "Update cache time to live in hours"
-msgstr ""
+msgstr "Թարմացրեք քեշի ժամանակը ժամերով ապրելու համար"
 
 #: includes/admin-settings.php:116
 msgid "Update check failed. Run the check again for details."
-msgstr ""
+msgstr "Թարմացման ստուգումը ձախողվեց: Մանրամասների համար նորից կատարեք ստուգումը:"
 
 #: includes/admin-settings.php:2681
 msgid "Update checker is unavailable."
-msgstr ""
+msgstr "Թարմացման ստուգիչն անհասանելի է:"
 
 #: includes/admin-ui.php:89
 msgid "Updated"
-msgstr ""
+msgstr "Թարմացվել է"
 
 #: includes/github-updater.php:152
 #, php-format
 msgid "Updates are delivered from GitHub repository %s."
-msgstr ""
+msgstr "Թարմացումները առաքվում են GitHub %s պահոցից:"
 
 #: includes/admin-settings.php:1695
 msgid "Uploaded CSV is empty."
-msgstr ""
+msgstr "Վերբեռնված CSV-ը դատարկ է:"
 
 #: includes/admin-settings.php:1684
 msgid "Uploaded file is not readable."
-msgstr ""
+msgstr "Վերբեռնված ֆայլը ընթեռնելի չէ:"
 
 #: includes/admin-settings.php:1650
 msgid "Uploaded file is too large."
-msgstr ""
+msgstr "Վերբեռնված ֆայլը չափազանց մեծ է:"
 
-#: includes/admin-constructor.php:125 includes/integrations/elementor.php:247
+#: includes/admin-constructor.php:125
+#: includes/integrations/dashd_widget/element.php:177
+#: includes/integrations/elementor.php:247
 msgid "Use Settings > Display"
-msgstr ""
+msgstr "Օգտագործեք Կարգավորումներ > Ցուցադրում"
 
 #: includes/admin-settings.php:131
 msgid "Use a plain-text date format up to 100 bytes, without HTML, control characters, or an unfinished escape."
-msgstr ""
+msgstr "Օգտագործեք պարզ տեքստի ամսաթվի ձևաչափ մինչև 100 բայթ՝ առանց HTML-ի, կառավարման նիշերի կամ անավարտ փախուստի:"
 
 #: includes/admin-settings.php:323
 msgid "Use this logo"
-msgstr ""
+msgstr "Օգտագործեք այս լոգոն"
 
 #: includes/admin-settings.php:889 includes/admin-settings.php:925
+#: includes/integrations/dashd_widget/element.php:306
+#: includes/widget-renderer.php:2620
 msgid "Value"
-msgstr ""
+msgstr "Արժեք"
 
 #: includes/admin-settings.php:462
 msgid "Value is currently managed by wp-config.php constant DASHD_CRM_WEBHOOK."
-msgstr ""
+msgstr "Արժեքը ներկայումս կառավարվում է wp-config.php constant DASHD_CRM_WEBHOOK-ի կողմից:"
 
 #: includes/admin-settings.php:471
 msgid "Value is currently managed by wp-config.php constant DASHD_SLACK_WEBHOOK."
-msgstr ""
+msgstr "Արժեքը ներկայումս կառավարվում է wp-config.php constant DASHD_SLACK_WEBHOOK-ի կողմից:"
 
 #: includes/admin-settings.php:445 includes/admin-settings.php:453
 msgid "Value is currently managed by wp-config.php constant."
-msgstr ""
+msgstr "Արժեքը ներկայումս կառավարվում է wp-config.php constant-ի կողմից:"
 
 #: includes/widget-renderer.php:632
 msgid "Verifying..."
 msgstr "Ստուգվում է..."
 
+#: includes/integrations/dashd_widget/element.php:105
 #: includes/widget-renderer.php:510 includes/widget-renderer.php:537
 msgid "Vertical"
 msgstr "Ուղղահայաց"
 
 #: includes/admin-constructor.php:23 includes/integrations/elementor.php:269
 msgid "Vibrant Mix"
-msgstr ""
+msgstr "Կենսունակ խառնուրդ"
 
 #: includes/widget-renderer.php:519
 msgid "View"
@@ -1398,7 +1698,7 @@ msgstr "Դիտել մանրամասն աղյուսակը"
 
 #: includes/admin-settings.php:108
 msgid "View plugins"
-msgstr ""
+msgstr "Դիտեք պլագինները"
 
 #: includes/widget-renderer.php:631
 msgid "Wait..."
@@ -1410,77 +1710,86 @@ msgstr "Ուշադրություն․ բացասական արժեքը պետք �
 
 #: includes/admin-settings.php:298
 msgid "Watermark Text:"
-msgstr ""
+msgstr "Ջրի նշագծի տեքստ."
+
+#: includes/integrations/dashd_widget/element.php:163
+msgid "When disabled, negative values are omitted from charts, tables, and exports."
+msgstr "Երբ անջատված է, բացասական արժեքները բաց են թողնվում գծապատկերներից, աղյուսակներից և արտահանումից:"
 
 #: includes/admin-constructor.php:159
 msgid "When disabled, the chart keeps rendering selected data without warning badges, warning borders, or fallback warning messages."
-msgstr ""
+msgstr "Երբ անջատված է, գծապատկերը շարունակում է տրամադրել ընտրված տվյալները՝ առանց նախազգուշացման նշանների, նախազգուշացման եզրագծերի կամ հետադարձ նախազգուշացման հաղորդագրությունների:"
 
 #: includes/admin-constructor.php:145
 msgid "When hidden, selected defaults still work in background."
-msgstr ""
+msgstr "Երբ թաքնված են, ընտրված լռելյայնները դեռ աշխատում են հետին պլանում:"
 
-#: dashd-analytics-pro.php:592 includes/admin-constructor.php:32
+#: dashd-analytics-pro.php:591 includes/admin-constructor.php:32
 msgid "Widget Constructor"
-msgstr ""
+msgstr "Վիջեթի կառուցող"
 
 #: includes/admin-constructor.php:36
 msgid "Widget Settings"
-msgstr ""
+msgstr "Վիջեթի կարգավորումներ"
 
 #: includes/admin-ui.php:47
 msgid "Wipe All Plugin Data"
-msgstr ""
+msgstr "Ջնջել բոլոր Plugin-ի տվյալները"
 
 #: includes/admin-display-settings.php:79
 msgid "WordPress date and time settings"
-msgstr ""
+msgstr "WordPress ամսաթվի և ժամի կարգավորումներ"
 
+#: includes/integrations/dashd_widget/element.php:170
 #: includes/integrations/elementor.php:239
 msgid "WordPress format, e.g. d F Y or j M Y. Leave empty to use Settings > Display."
-msgstr ""
+msgstr "WordPress ձևաչափ, օրինակ. d F Y կամ j M Y: Դատարկ թողեք՝ օգտագործելու Կարգավորումներ > Ցուցադրում:"
 
 #: includes/admin-constructor.php:122
 msgid "WordPress format: d F Y = 21 October 2026; j M Y = 21 Oct 2026. Leave empty to use Settings > Display."
-msgstr ""
+msgstr "WordPress ձևաչափ՝ d F Y = 2026 թվականի հոկտեմբերի 21; j M Y = 21 հոկտեմբերի 2026 թ. Դատարկ թողեք՝ օգտագործելու Կարգավորումներ > Ցուցադրում:"
 
 #: includes/github-updater.php:506
 msgid "WordPress.org check did not run. The update result could not be confirmed."
-msgstr ""
+msgstr "WordPress.org ստուգումը չի գործարկվել: Թարմացման արդյունքը չհաջողվեց հաստատել:"
 
 #: includes/github-updater.php:488
 #, php-format
 msgid "WordPress.org returned an invalid update response (HTTP %d)."
-msgstr ""
+msgstr "WordPress.org-ը վերադարձրեց թարմացման անվավեր պատասխան (HTTP %d):"
 
 #: includes/github-updater.php:478
 #, php-format
 msgid "WordPress.org update check failed: %s"
-msgstr ""
+msgstr "WordPress.org-ի թարմացման ստուգումը ձախողվեց՝ %s"
 
 #: includes/admin-settings.php:876 includes/widget-renderer.php:548
 msgid "Year"
 msgstr "Տարի"
 
+#: includes/admin-settings.php:1541
+msgid "e.g. 5::-1Y"
+msgstr "օր. 5::-1 Y"
+
 #: includes/admin-settings.php:299
 msgid "e.g. CONFIDENTIAL"
-msgstr ""
+msgstr "օր. ԳԱՂՏՆԻ"
 
 #: includes/admin-settings.php:305
 msgid "e.g. Generated by Analytics Pro. All rights reserved."
-msgstr ""
+msgstr "օր. Ստեղծված է Analytics Pro-ի կողմից: Բոլոր իրավունքները պաշտպանված են:"
 
 #: includes/admin-settings.php:837 includes/admin-settings.php:975
 msgid "items"
-msgstr ""
+msgstr "իրեր"
 
 #: includes/admin-display-settings.php:87
 msgid "j: day; d: day with leading zero; F: full month; M: short month; Y: year; H:i: hours and minutes. Leave empty to use WordPress settings."
-msgstr ""
+msgstr "ժ: օր; դ՝ օր առաջնային զրոյով; F: լրիվ ամիս; M: կարճ ամիս; Y: տարի; H:i: ժամեր և րոպեներ: Դատարկ թողեք՝ WordPress-ի կարգավորումներն օգտագործելու համար:"
 
 #: includes/admin-settings.php:831
 msgid "warnings"
-msgstr ""
+msgstr "նախազգուշացումներ"
 
 #: includes/widget-renderer.php:474
 msgid "your@email.com"

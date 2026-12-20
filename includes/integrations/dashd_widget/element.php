@@ -26,7 +26,7 @@ if (\function_exists('dashd_integration_get_source_options')) {
     }
 }
 if (empty($table_options)) {
-    $table_options['Default Table (table1)'] = 'table1';
+    $table_options[\__('Default Table (table1)', 'dashd-analytics-pro')] = 'table1';
 }
 
 $indicator_options = [];
@@ -41,18 +41,18 @@ if (\function_exists('dashd_integration_get_indicator_options')) {
     }
 }
 if (empty($indicator_options)) {
-    $indicator_options['No indicators available'] = '';
+    $indicator_options[\__('No indicators available', 'dashd-analytics-pro')] = '';
 }
 
 $color_presets = [
-    'DashD Default' => '#336DFF, #AF9BE2, #3B82F6, #BEE00F, #7FD3F7',
-    'EBRD Blue Theme' => '#03045E, #0077B6, #00B4D8, #90E0EF, #CAF0F8',
-    'Sunset Fire' => '#FF7B00, #FF9500, #FFAA00, #FFC300, #FFDD00',
-    'Eco Greens' => '#2D6A4F, #40916C, #52B788, #74C69D, #95D5B2',
-    'Strict Monochrome' => '#212529, #343A40, #495057, #6C757D, #ADB5BD',
+    \__('DashD Default', 'dashd-analytics-pro') => '#336DFF, #AF9BE2, #3B82F6, #BEE00F, #7FD3F7',
+    \__('EBRD Blue Theme', 'dashd-analytics-pro') => '#03045E, #0077B6, #00B4D8, #90E0EF, #CAF0F8',
+    \__('Sunset Fire', 'dashd-analytics-pro') => '#FF7B00, #FF9500, #FFAA00, #FFC300, #FFDD00',
+    \__('Eco Greens', 'dashd-analytics-pro') => '#2D6A4F, #40916C, #52B788, #74C69D, #95D5B2',
+    \__('Strict Monochrome', 'dashd-analytics-pro') => '#212529, #343A40, #495057, #6C757D, #ADB5BD',
 ];
 
-$period_options = ['All' => ''];
+$period_options = [\__('All', 'dashd-analytics-pro') => ''];
 if (\function_exists('dashd_integration_get_period_options')) {
     foreach (\dashd_integration_get_period_options() as $period_value => $period_label) {
         $period_value = \sanitize_text_field((string) $period_value);
@@ -67,7 +67,7 @@ if (\function_exists('dashd_integration_get_period_options')) {
 return [
     'fields' => [
         'indicators' => [
-            'label' => 'Indicators (Data Source)',
+            'label' => \__('Indicators (Data Source)', 'dashd-analytics-pro'),
             'type' => 'select',
             'options' => $indicator_options,
             'attrs' => [
@@ -76,120 +76,120 @@ return [
             ],
         ],
         'table' => [
-            'label' => 'Legacy Source (fallback)',
+            'label' => \__('Legacy Source (fallback)', 'dashd-analytics-pro'),
             'type' => 'select',
             'options' => $table_options,
         ],
         'mode' => [
-            'label' => 'Mode',
+            'label' => \__('Mode', 'dashd-analytics-pro'),
             'type' => 'select',
             'options' => [
-                'Bar' => 'bar',
-                'Line' => 'line',
-                'Donut' => 'donut',
+                \__('Bar', 'dashd-analytics-pro') => 'bar',
+                \__('Line', 'dashd-analytics-pro') => 'line',
+                \__('Donut', 'dashd-analytics-pro') => 'donut',
             ],
         ],
         'scale' => [
-            'label' => 'Scale',
+            'label' => \__('Scale', 'dashd-analytics-pro'),
             'type' => 'select',
             'options' => [
-                'Linear' => 'linear',
-                'Logarithmic' => 'logarithmic',
+                \__('Linear', 'dashd-analytics-pro') => 'linear',
+                \__('Logarithmic', 'dashd-analytics-pro') => 'logarithmic',
             ],
         ],
         'bar_orientation' => [
-            'label' => 'Bar Orientation',
+            'label' => \__('Bar Orientation', 'dashd-analytics-pro'),
             'type' => 'select',
             'options' => [
-                'Horizontal' => 'horizontal',
-                'Vertical' => 'vertical',
+                \__('Horizontal', 'dashd-analytics-pro') => 'horizontal',
+                \__('Vertical', 'dashd-analytics-pro') => 'vertical',
             ],
             'default' => 'horizontal',
         ],
         'bar_stacked' => [
-            'label' => 'Bar Type',
+            'label' => \__('Bar Type', 'dashd-analytics-pro'),
             'type' => 'checkbox',
-            'text' => 'Stacked',
+            'text' => \__('Stacked', 'dashd-analytics-pro'),
             'default' => true,
         ],
         'period_start' => [
-            'label' => 'Period Start',
+            'label' => \__('Period Start', 'dashd-analytics-pro'),
             'type' => 'select',
             'options' => $period_options,
-            'description' => 'Optional lower bound for chart periods.',
+            'description' => \__('Optional lower bound for chart periods.', 'dashd-analytics-pro'),
             'source' => true,
         ],
         'period_end' => [
-            'label' => 'Period End',
+            'label' => \__('Period End', 'dashd-analytics-pro'),
             'type' => 'select',
             'options' => $period_options,
-            'description' => 'Optional upper bound for chart periods.',
+            'description' => \__('Optional upper bound for chart periods.', 'dashd-analytics-pro'),
             'source' => true,
         ],
         'gated' => [
-            'label' => 'Gated Content',
+            'label' => \__('Gated Content', 'dashd-analytics-pro'),
             'type' => 'checkbox',
-            'text' => 'Require Email',
+            'text' => \__('Require Email', 'dashd-analytics-pro'),
         ],
         'show_view_toggle' => [
-            'label' => 'Show View Switch',
+            'label' => \__('Show View Switch', 'dashd-analytics-pro'),
             'type' => 'checkbox',
-            'text' => 'Show Bar / Line / Donut',
+            'text' => \__('Show Bar / Line / Donut', 'dashd-analytics-pro'),
             'default' => true,
         ],
         'show_scale_toggle' => [
-            'label' => 'Show Scale Switch',
+            'label' => \__('Show Scale Switch', 'dashd-analytics-pro'),
             'type' => 'checkbox',
-            'text' => 'Show Lin / Log',
+            'text' => \__('Show Lin / Log', 'dashd-analytics-pro'),
             'default' => true,
         ],
         'show_periods' => [
-            'label' => 'Show Period Controls',
+            'label' => \__('Show Period Controls', 'dashd-analytics-pro'),
             'type' => 'checkbox',
-            'text' => 'Show Year / Quarter',
+            'text' => \__('Show Year / Quarter', 'dashd-analytics-pro'),
             'default' => true,
         ],
         'show_data_warnings' => [
-            'label' => 'Show Data Quality Warnings',
+            'label' => \__('Show Data Quality Warnings', 'dashd-analytics-pro'),
             'type' => 'checkbox',
-            'text' => 'Show negative / invalid data warnings',
-            'description' => 'Controls frontend warning badges, warning borders, tooltips, and fallback notices for problematic data.',
+            'text' => \__('Show negative / invalid data warnings', 'dashd-analytics-pro'),
+            'description' => \__('Controls frontend warning badges, warning borders, tooltips, and fallback notices for problematic data.', 'dashd-analytics-pro'),
             'default' => true,
         ],
         'show_negative_values' => [
-            'label' => 'Show Negative Values',
+            'label' => \__('Show Negative Values', 'dashd-analytics-pro'),
             'type' => 'checkbox',
-            'text' => 'Include negative values in charts and tables',
-            'description' => 'When disabled, negative values are omitted from charts, tables, and exports.',
+            'text' => \__('Include negative values in charts and tables', 'dashd-analytics-pro'),
+            'description' => \__('When disabled, negative values are omitted from charts, tables, and exports.', 'dashd-analytics-pro'),
             'default' => true,
         ],
         'last_update_format' => [
-            'label' => 'Last updated: date format',
+            'label' => \__('Last updated: date format', 'dashd-analytics-pro'),
             'type' => 'text',
             'attrs' => ['placeholder' => 'd F Y', 'maxlength' => 100],
-            'description' => 'WordPress format, e.g. d F Y or j M Y. Leave empty to use Settings > Display.',
+            'description' => \__('WordPress format, e.g. d F Y or j M Y. Leave empty to use Settings > Display.', 'dashd-analytics-pro'),
             'source' => true,
         ],
         'last_update_month_case' => [
-            'label' => 'Month name',
+            'label' => \__('Month name', 'dashd-analytics-pro'),
             'type' => 'select',
             'options' => [
-                'Use Settings > Display' => 'inherit',
-                'As in the page language' => 'locale',
-                'Lowercase (october / oct)' => 'lowercase',
+                \__('Use Settings > Display', 'dashd-analytics-pro') => 'inherit',
+                \__('As in the page language', 'dashd-analytics-pro') => 'locale',
+                \__('Lowercase (october / oct)', 'dashd-analytics-pro') => 'lowercase',
             ],
             'default' => 'inherit',
         ],
         'country_order' => [
-            'label' => 'Country Display Order',
+            'label' => \__('Country Display Order', 'dashd-analytics-pro'),
             'type' => 'text',
-            'description' => 'Optional comma-separated names (e.g. Ukraine, Moldova, Georgia, Armenia).',
+            'description' => \__('Optional comma-separated names (e.g. Ukraine, Moldova, Georgia, Armenia).', 'dashd-analytics-pro'),
             'source' => true,
         ],
         'palette_mode' => [
-            'label' => 'Color Palette',
+            'label' => \__('Color Palette', 'dashd-analytics-pro'),
             'type' => 'select',
-            'options' => array_merge(['Saved palette (existing elements)' => ''], $color_presets, ['Custom Palette' => 'custom']),
+            'options' => array_merge([\__('Saved palette (existing elements)', 'dashd-analytics-pro') => ''], $color_presets, [\__('Custom Palette', 'dashd-analytics-pro') => 'custom']),
         ],
         'custom_color_1' => [
             'label' => '#1',
@@ -222,15 +222,15 @@ return [
             'source' => true,
         ],
         'name' => [
-            'label' => 'Name',
-            'description' => 'Define a name to easily identify this element inside the builder.',
+            'label' => \__('Name', 'dashd-analytics-pro'),
+            'description' => \__('Define a name to easily identify this element inside the builder.', 'dashd-analytics-pro'),
             'source' => true,
         ],
         'status' => [
-            'label' => 'Status',
-            'description' => 'Disable the element and publish it later.',
+            'label' => \__('Status', 'dashd-analytics-pro'),
+            'description' => \__('Disable the element and publish it later.', 'dashd-analytics-pro'),
             'type' => 'checkbox',
-            'text' => 'Disable element',
+            'text' => \__('Disable element', 'dashd-analytics-pro'),
             'attrs' => [
                 'true-value' => 'disabled',
                 'false-value' => '',
@@ -240,17 +240,17 @@ return [
             'type' => 'fields',
             'fields' => [
                 '_source' => [
-                    'label' => 'Dynamic Content',
+                    'label' => \__('Dynamic Content', 'dashd-analytics-pro'),
                     'type' => 'source-select',
-                    'description' => 'Select a content source to make its fields available for mapping. Choose between sources of the current page or query a custom source.',
+                    'description' => \__('Select a content source to make its fields available for mapping. Choose between sources of the current page or query a custom source.', 'dashd-analytics-pro'),
                 ],
                 '_sourceArgs' => [
                     'type' => 'source-query-args',
                 ],
                 '_sourceField' => [
-                    'label' => 'Multiple Items Source',
+                    'label' => \__('Multiple Items Source', 'dashd-analytics-pro'),
                     'type' => 'source-field-select',
-                    'description' => 'By default, fields of related sources with single items are available for mapping. Select a related source which has multiple items to map its fields.',
+                    'description' => \__('By default, fields of related sources with single items are available for mapping. Select a related source which has multiple items to map its fields.', 'dashd-analytics-pro'),
                     'show' => 'yootheme.builder.helpers.Source.showMultipleSelectField(this.builder.path(this.node))',
                 ],
                 '_sourceFieldArgs' => [
@@ -263,10 +263,10 @@ return [
                     'type' => 'fields',
                     'fields' => [
                         '_sourceConditionProp' => [
-                            'label' => 'Display Condition',
+                            'label' => \__('Display Condition', 'dashd-analytics-pro'),
                             'prop' => '_condition',
                             'type' => 'source-prop-select',
-                            'description' => 'Show or hide the item depending on the content of a field.',
+                            'description' => \__('Show or hide the item depending on the content of a field.', 'dashd-analytics-pro'),
                             'options' => [
                                 [
                                     'evaluate' => 'yootheme.builder.helpers.Source.getSourceField(this.builder.path(this.node)).type.kind === \'LIST\' ? yootheme.builder.sources.conditionMultipleOptions : []',
@@ -282,7 +282,7 @@ return [
                                     'width' => '1-2',
                                     'fields' => [
                                         'condition' => [
-                                            'label' => 'Condition',
+                                            'label' => \__('Condition', 'dashd-analytics-pro'),
                                             'type' => 'select',
                                             'default' => '!!',
                                             'options' => [
@@ -303,14 +303,14 @@ return [
                                             'enable' => '!show_empty',
                                         ],
                                         'condition_value' => [
-                                            'label' => 'Value',
+                                            'label' => \__('Value', 'dashd-analytics-pro'),
                                             'enable' => '!show_empty && $match(condition, \'=|<|>|regex\')',
                                         ],
                                     ],
                                 ],
                                 'show_empty' => [
                                     'type' => 'checkbox',
-                                    'text' => 'Show element only if dynamic content is empty',
+                                    'text' => \__('Show element only if dynamic content is empty', 'dashd-analytics-pro'),
                                 ],
                             ],
                             'show' => 'yootheme.builder.helpers.Source.getProp(this.node, \'_condition\').name',
@@ -321,18 +321,18 @@ return [
             ],
         ],
         'id' => [
-            'label' => 'ID',
-            'description' => 'Define a unique identifier for the element.',
+            'label' => \__('ID', 'dashd-analytics-pro'),
+            'description' => \__('Define a unique identifier for the element.', 'dashd-analytics-pro'),
             'source' => true,
         ],
         'class' => [
-            'label' => 'Classes',
-            'description' => 'Define one or more class names for the element. Separate multiple classes with spaces.',
+            'label' => \__('Classes', 'dashd-analytics-pro'),
+            'description' => \__('Define one or more class names for the element. Separate multiple classes with spaces.', 'dashd-analytics-pro'),
             'source' => true,
         ],
         'attributes' => [
-            'label' => 'Attributes',
-            'description' => 'Define one or more attributes for the element. Separate attribute name and value by <code>=</code> character. One attribute per line.',
+            'label' => \__('Attributes', 'dashd-analytics-pro'),
+            'description' => \__('Define one or more attributes for the element. Separate attribute name and value by <code>=</code> character. One attribute per line.', 'dashd-analytics-pro'),
             'type' => 'editor',
             'editor' => 'code',
             'attrs' => [
@@ -341,8 +341,8 @@ return [
             'source' => true,
         ],
         'css' => [
-            'label' => 'CSS',
-            'description' => 'Enter your own custom CSS. The following selectors will be prefixed automatically for this element: <code>.el-element</code>',
+            'label' => \__('CSS', 'dashd-analytics-pro'),
+            'description' => \__('Enter your own custom CSS. The following selectors will be prefixed automatically for this element: <code>.el-element</code>', 'dashd-analytics-pro'),
             'type' => 'editor',
             'editor' => 'code',
             'mode' => 'css',
@@ -353,10 +353,10 @@ return [
             'source' => true,
         ],
         'transform' => [
-            'label' => 'Transform',
-            'description' => 'Transform the element into another element while keeping its content and settings. Unused content and settings are removed. Transforming into a preset only keeps the content but adopts all preset settings.',
+            'label' => \__('Transform', 'dashd-analytics-pro'),
+            'description' => \__('Transform the element into another element while keeping its content and settings. Unused content and settings are removed. Transforming into a preset only keeps the content but adopts all preset settings.', 'dashd-analytics-pro'),
             'type' => 'button',
-            'text' => 'Select Element',
+            'text' => \__('Select Element', 'dashd-analytics-pro'),
             'event' => 'transformBuilderElement',
         ],
     ],
@@ -365,7 +365,7 @@ return [
             'type' => 'tabs',
             'fields' => [
                 [
-                    'title' => 'Settings',
+                    'title' => \__('Settings', 'dashd-analytics-pro'),
                     'fields' => [
                         'indicators',
                         'mode',
@@ -385,9 +385,9 @@ return [
                         'country_order',
                         'palette_mode',
                         [
-                            'label' => 'Custom Color Palette',
+                            'label' => \__('Custom Color Palette', 'dashd-analytics-pro'),
                             'name' => '_custom_palette_grid',
-                            'description' => 'Colors follow Country Display Order: #1 is the first country, #2 the second, and so on.',
+                            'description' => \__('Colors follow Country Display Order: #1 is the first country, #2 the second, and so on.', 'dashd-analytics-pro'),
                             'type' => 'grid',
                             'width' => '1-5',
                             'show' => 'palette_mode == \'custom\'',
@@ -396,7 +396,7 @@ return [
                     ],
                 ],
                 [
-                    'title' => 'Advanced',
+                    'title' => \__('Advanced', 'dashd-analytics-pro'),
                     'fields' => ['name', 'status', 'source', 'id', 'class', 'attributes', 'css', 'transform'],
                 ],
             ],

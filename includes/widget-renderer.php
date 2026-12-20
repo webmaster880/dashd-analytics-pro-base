@@ -2616,9 +2616,9 @@ function dashd_render_front_widget($atts) {
                             <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
                                 <thead>
                                     <tr>
-                                        <th style="padding:8px 10px; text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.02em; color:#475569; background:#f8fafc; border-bottom:1px solid #e2e8f0;">Period</th>
-                                        <th style="padding:8px 10px; text-align:right; font-size:11px; text-transform:uppercase; letter-spacing:.02em; color:#475569; background:#f8fafc; border-bottom:1px solid #e2e8f0;">Value</th>
-                                        <th style="padding:8px 10px; text-align:right; font-size:11px; text-transform:uppercase; letter-spacing:.02em; color:#475569; background:#f8fafc; border-bottom:1px solid #e2e8f0;">QoQ</th>
+                                        <th style="padding:8px 10px; text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.02em; color:#475569; background:#f8fafc; border-bottom:1px solid #e2e8f0;"><?php esc_html_e('Period', 'dashd-analytics-pro'); ?></th>
+                                        <th style="padding:8px 10px; text-align:right; font-size:11px; text-transform:uppercase; letter-spacing:.02em; color:#475569; background:#f8fafc; border-bottom:1px solid #e2e8f0;"><?php esc_html_e('Value', 'dashd-analytics-pro'); ?></th>
+                                        <th style="padding:8px 10px; text-align:right; font-size:11px; text-transform:uppercase; letter-spacing:.02em; color:#475569; background:#f8fafc; border-bottom:1px solid #e2e8f0;"><?php esc_html_e('QoQ', 'dashd-analytics-pro'); ?></th>
                                     </tr>
                                 </thead>
                                 <tbody>${rows}</tbody>
