@@ -222,31 +222,8 @@ function dashd_default_country_colors() {
 }
 
 function dashd_render_front_widget($atts) {
-    $a = shortcode_atts([
-        'table'  => '',
-        'indicators' => '',
-        'mode'   => 'bar',
-        'scale'  => 'linear',
-        'colors' => '#336dff,#af9be2,#3b82f6,#bee00f,#7fd3f7',
-        'palette_mode' => 'legacy',
-        'weight' => '3',
-        'height' => '420px',
-        'gated'  => 'false',
-        'show_view_toggle' => 'true',
-        'show_scale_toggle' => 'true',
-        'show_periods' => 'true',
-        'show_data_warnings' => 'true',
-        'show_negative_values' => 'true',
-        'bar_orientation' => 'horizontal',
-        'bar_stacked' => 'true',
-        'country_order' => '',
-        'period_start' => '',
-        'period_end' => '',
-        'last_update_format' => '',
-        'last_update_month_case' => 'inherit',
-    ], $atts);
-
-    $default_colors = ['#336DFF', '#AF9BE2', '#3B82F6', '#BEE00F', '#7FD3F7'];
+    $a = DashD_Chart_Configuration::normalize(shortcode_atts(DashD_Chart_Configuration::defaults(), $atts));
+    $default_colors = array_map('trim', explode(',', DashD_Chart_Configuration::presets()['dashd_default']));
 
     $table = function_exists('dashd_normalize_source_key')
         ? dashd_normalize_source_key((string) $a['table'])
@@ -299,92 +276,27 @@ function dashd_render_front_widget($atts) {
         return (int) $token;
     }, $active_indicator_specs)));
 
-    $mode = in_array((string) $a['mode'], ['bar', 'line', 'donut'], true) ? (string) $a['mode'] : 'bar';
-    $scale = in_array((string) $a['scale'], ['linear', 'logarithmic'], true) ? (string) $a['scale'] : 'linear';
-    $gated = ((string) $a['gated'] === 'true') ? 'true' : 'false';
-    $bool_from_atts = static function($value, $default = true) {
-        if (is_bool($value)) {
-            return $value;
-        }
-        $raw = strtolower(trim((string) $value));
-        if ($raw === '') {
-            return (bool) $default;
-        }
-        if (in_array($raw, ['1', 'true', 'yes', 'on'], true)) {
-            return true;
-        }
-        if (in_array($raw, ['0', 'false', 'no', 'off'], true)) {
-            return false;
-        }
-        return (bool) $default;
-    };
-    $show_view_toggle = $bool_from_atts($a['show_view_toggle'] ?? 'true', true);
-    $show_scale_toggle = $bool_from_atts($a['show_scale_toggle'] ?? 'true', true);
-    $show_periods = $bool_from_atts($a['show_periods'] ?? 'true', true);
-    $show_data_warnings = $bool_from_atts($a['show_data_warnings'] ?? 'true', true);
-    $show_negative_values = $bool_from_atts($a['show_negative_values'] ?? 'true', true);
-    $last_update_format = is_string($a['last_update_format'])
-        ? html_entity_decode($a['last_update_format'], ENT_QUOTES | ENT_HTML5, 'UTF-8') : '';
-    $last_update_format = dashd_validate_date_format($last_update_format);
+    $mode = $a['mode'];
+    $scale = $a['scale'];
+    $gated = $a['gated'];
+    $show_view_toggle = $a['show_view_toggle'] === 'true';
+    $show_scale_toggle = $a['show_scale_toggle'] === 'true';
+    $show_periods = $a['show_periods'] === 'true';
+    $show_data_warnings = $a['show_data_warnings'] === 'true';
+    $show_negative_values = $a['show_negative_values'] === 'true';
+    $last_update_format = dashd_validate_date_format(html_entity_decode($a['last_update_format'], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     if (is_wp_error($last_update_format)) $last_update_format = '';
-    $last_update_month_case = in_array($a['last_update_month_case'], ['locale', 'lowercase'], true)
-        ? $a['last_update_month_case'] : 'inherit';
-    $palette_mode = in_array((string) $a['palette_mode'], ['legacy', 'preset', 'custom'], true)
-        ? (string) $a['palette_mode'] : 'legacy';
-    $bar_orientation = strtolower(trim((string) ($a['bar_orientation'] ?? 'horizontal')));
-    if (!in_array($bar_orientation, ['horizontal', 'vertical'], true)) {
-        $bar_orientation = 'horizontal';
-    }
-    $bar_stacked = $bool_from_atts($a['bar_stacked'] ?? 'true', true);
-
-    $weight = is_numeric($a['weight']) ? (float) $a['weight'] : 3.0;
-    $weight = max(1, min(10, $weight));
-
-    $height = trim((string) $a['height']);
-    if (!preg_match('/^\d+(?:\.\d+)?(?:px|em|rem|vh|vw|%)$/', $height)) {
-        $height = '420px';
-    }
-
-    $colors = [];
-    foreach (array_map('trim', explode(',', (string) $a['colors'])) as $color) {
-        if (preg_match('/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $color)) {
-            $colors[] = $color;
-        }
-    }
-    if (empty($colors)) {
-        $colors = $default_colors;
-    }
-    $use_default_country_colors = $palette_mode !== 'custom'
-        && array_map('strtoupper', $colors) === $default_colors;
-
-    $country_order = [];
-    foreach (preg_split('/[,\n;]+/', (string) ($a['country_order'] ?? '')) ?: [] as $country_name) {
-        $country_name = trim(wp_strip_all_tags((string) $country_name));
-        if ($country_name === '') {
-            continue;
-        }
-        $country_order[$country_name] = $country_name;
-        if (count($country_order) >= 100) {
-            break;
-        }
-    }
-    $country_order = array_values($country_order);
-
-    $normalize_period_bound = static function($value) {
-        $value = strtoupper(trim((string) $value));
-        if ($value === '') {
-            return '';
-        }
-        if (preg_match('/^(\d{4})[-_\s]?(Q[1-4])$/', $value, $matches) === 1) {
-            return sprintf('%d-%s', (int) $matches[1], (string) $matches[2]);
-        }
-        if (preg_match('/^(Q[1-4])[-_\s]?(\d{4})$/', $value, $matches) === 1) {
-            return sprintf('%d-%s', (int) $matches[2], (string) $matches[1]);
-        }
-        return '';
-    };
-    $period_start = $normalize_period_bound($a['period_start'] ?? '');
-    $period_end = $normalize_period_bound($a['period_end'] ?? '');
+    $last_update_month_case = $a['last_update_month_case'];
+    $palette_mode = $a['palette_mode'];
+    $bar_orientation = $a['bar_orientation'];
+    $bar_stacked = $a['bar_stacked'] === 'true';
+    $weight = (float) $a['weight'];
+    $height = $a['height'];
+    $colors = array_map('trim', explode(',', $a['colors']));
+    $use_default_country_colors = $palette_mode !== 'custom' && $colors === $default_colors;
+    $country_order = $a['country_order'] !== '' ? explode(', ', $a['country_order']) : [];
+    $period_start = $a['period_start'];
+    $period_end = $a['period_end'];
 
     // Умная проверка и подключение локальных скриптов
     // Проверяем самые частые названия (handles), под которыми другие плагины могли загрузить Chart.js

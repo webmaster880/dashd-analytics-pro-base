@@ -9,32 +9,5 @@
     "templates": {
         "render": "./templates/template.php",
         "content": "./templates/content.php"
-    },
-    "defaults": {
-        "table": "",
-        "indicators": [],
-        "mode": "bar",
-        "scale": "linear",
-        "bar_orientation": "horizontal",
-        "bar_stacked": true,
-        "gated": false,
-        "show_view_toggle": true,
-        "show_scale_toggle": true,
-        "show_periods": true,
-        "show_data_warnings": true,
-        "show_negative_values": true,
-        "country_order": "",
-        "period_start": "",
-        "period_end": "",
-        "last_update_format": "",
-        "last_update_month_case": "inherit",
-        "colors": "#336DFF, #AF9BE2, #3B82F6, #BEE00F, #7FD3F7",
-        "palette_mode": "",
-        "colors_custom": "",
-        "custom_color_1": "",
-        "custom_color_2": "",
-        "custom_color_3": "",
-        "custom_color_4": "",
-        "custom_color_5": ""
     }
 }

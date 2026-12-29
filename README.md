@@ -5,11 +5,41 @@ DashD Analytics Pro Engine — WordPress-плагин для импорта, н�
 ## Version Info
 
 - Stable version: `11.10.6`
+- Stage candidate: `11.10.7-beta.1`, branch `feature/shared-chart-configuration`. Not a production release.
 - Plugin file: `dashd-analytics-pro.php`
 - PHP: `7.4+`
 - WordPress: `6.4+`
 
 ---
+
+## Shared Chart Configuration (Stage Candidate)
+
+`includes/chart-configuration.php` owns chart defaults, preset colors, switch values,
+period bounds and country ordering. Constructor presets, Elementor, Gutenberg,
+YOOtheme and the frontend renderer consume these shared rules. Builder-specific
+storage formats remain adapters; saved pages and widget settings are not rewritten.
+
+- Existing shortcode attributes and legacy source fallback remain supported.
+- Saved YOOtheme raw-HEX presets, text palettes and five color pickers retain their precedence.
+- Empty Elementor switches remain off, while missing newer warning/negative-value switches retain their defaults.
+- Gutenberg keeps its existing attribute names and legacy/custom palette modes.
+- HEX colors accept 3, 4, 6 or 8 digits, with or without `#`; four-digit colors now reach the chart intact.
+- Default country color bindings and custom palette country ordering are unchanged.
+- Date formats remain raw until escaped for shortcode transport and validated by the renderer.
+- Source publication, shared-data ownership, date formatting and analytical reads are not changed.
+
+Run database-free regressions with:
+
+```sh
+php bin/smoke-chart-configuration.php
+php bin/smoke-chart-builders.php
+php bin/smoke-yootheme.php
+```
+
+YOOtheme defaults now live in the PHP element definition and derive from the shared
+module; checkbox and multiple-selection types remain native to YOOtheme.
+Do not run a stable release build/push from this branch. Package this prerelease
+with `./build.sh` without bump/publish options and deploy the runtime ZIP to Stage only.
 
 ## What The Plugin Does
 

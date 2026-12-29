@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [11.10.7-beta.1] - 2026-12-29
+
+- Stage-only chart configuration refactor on `feature/shared-chart-configuration`; production release remains 11.10.6.
+- Centralized chart defaults, preset values and normalization behind one shared module used by the renderer and builder adapters.
+- Preserved existing builder field names, saved palette formats, legacy source fallback, switch defaults and shortcode date escaping without a content migration.
+- Unified HEX validation, including four-digit alpha colors accepted by builders but previously discarded by the renderer.
+- Added database-free configuration and actual-builder-entrypoint regressions; existing YOOtheme Advanced controls remain intact.
+
 ## [11.10.6] - 2026-12-20
 
 - Completed the four Loco Translate catalogs and regenerated their MO files.
