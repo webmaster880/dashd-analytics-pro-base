@@ -9,6 +9,8 @@ All notable changes to this project are documented in this file.
 - Preserved existing builder field names, saved palette formats, legacy source fallback, switch defaults and shortcode date escaping without a content migration.
 - Unified HEX validation, including four-digit alpha colors accepted by builders but previously discarded by the renderer.
 - Added database-free configuration and actual-builder-entrypoint regressions; existing YOOtheme Advanced controls remain intact.
+- Verified actual Stage save/reopen cycles in YOOtheme Pro and Gutenberg with custom/preset palettes and saved chart settings; Elementor remains deferred by request.
+- Fixed YOOtheme native RGB/RGBA color-picker serialization dropping alpha colors and shifting subsequent country colors. Values are converted to validated HEX without rewriting saved widgets.
 
 ## [11.10.6] - 2026-12-20
 

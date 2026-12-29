@@ -58,5 +58,9 @@ namespace {
     $expect($definition['defaults']['palette_mode']==='','YOOtheme saved palette sentinel');
     $expect($definition['defaults']['indicators']===[],'YOOtheme multiple-selection schema');
     $expect(isset($definition['fields']['css'],$definition['fields']['transform']),'YOOtheme advanced controls intact');
+    $picker_output=dashd_yootheme_render_widget_output([
+        'palette_mode'=>'custom', 'custom_color_1'=>'rgba(17, 34, 51, 0.27)', 'custom_color_2'=>'#ABCDEF',
+    ]);
+    $expect(str_contains($picker_output,'colors="#11223345, #ABCDEF"'),'YOOtheme native alpha picker reaches shortcode without shifting countries');
     echo "OK: $checks actual builder adapter checks passed.\n";
 }

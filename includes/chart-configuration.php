@@ -75,7 +75,7 @@ final class DashD_Chart_Configuration {
             $input['gated'] = !empty($input['gated']) ? 'true' : 'false';
             $custom = [];
             for ($i = 1; $i <= 5; $i++) {
-                $color = self::palette($input['custom_color_' . $i] ?? '', 12);
+                $color = self::picker_color($input['custom_color_' . $i] ?? '');
                 if ($color !== '') $custom[] = trim(explode(',', $color)[0]);
             }
             $custom = $custom ? implode(', ', $custom) : self::palette($input['colors_custom'] ?? '', 12);
@@ -146,6 +146,20 @@ final class DashD_Chart_Configuration {
             if ($limit > 0 && count($colors) >= $limit) break;
         }
         return implode(', ', $colors);
+    }
+
+    /** YOOtheme's native picker serializes alpha colors as rgba(), not HEX. */
+    private static function picker_color($value) {
+        $value = trim(self::text($value));
+        if (!preg_match('/^(rgb|rgba)\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*(\d*\.?\d+))?\s*\)$/i', $value, $match)) {
+            return preg_match('/^rgba?\(/i', $value) ? '' : self::palette($value, 1);
+        }
+        $alpha = isset($match[5]) ? (float) $match[5] : null;
+        if ((strtolower($match[1]) === 'rgba') !== ($alpha !== null)
+            || max((int) $match[2], (int) $match[3], (int) $match[4]) > 255
+            || ($alpha !== null && ($alpha < 0 || $alpha > 1))) return '';
+        $hex = sprintf('#%02X%02X%02X', (int) $match[2], (int) $match[3], (int) $match[4]);
+        return $alpha === null ? $hex : $hex . sprintf('%02X', (int) round($alpha * 255));
     }
 
     private static function period($value) {

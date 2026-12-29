@@ -24,9 +24,15 @@ storage formats remain adapters; saved pages and widget settings are not rewritt
 - Empty Elementor switches remain off, while missing newer warning/negative-value switches retain their defaults.
 - Gutenberg keeps its existing attribute names and legacy/custom palette modes.
 - HEX colors accept 3, 4, 6 or 8 digits, with or without `#`; four-digit colors now reach the chart intact.
+- YOOtheme native `rgb()`/`rgba()` picker values are converted to HEX before palette validation, preserving alpha and country order.
 - Default country color bindings and custom palette country ordering are unchanged.
 - Date formats remain raw until escaped for shortcode transport and validated by the renderer.
 - Source publication, shared-data ownership, date formatting and analytical reads are not changed.
+
+Stage interactive QA passed save/reopen cycles in YOOtheme Pro and Gutenberg for
+custom and preset palettes, multiple indicators, switches, periods and date formats.
+Elementor interactive QA is deferred: it is not installed on Stage and was not
+installed for this test. See `docs/qa/chart-configuration-stage.md` for scope and limits.
 
 Run database-free regressions with:
 

@@ -35,6 +35,17 @@ chart_expect($elementor['show_periods'],'false','Elementor missing old switch pr
 $yoo = DashD_Chart_Configuration::from_builder(['custom_color_1'=>'#010203','custom_color_2'=>'#ABC','colors_custom'=>'#F00'], 'yootheme');
 chart_expect($yoo['colors'],'#010203, #ABC','YOOtheme saved pickers retain precedence');
 chart_expect($yoo['palette_mode'],'legacy','YOOtheme old elements keep legacy mode');
+foreach (['rgba(17, 34, 51, 0.27)'=>'#11223345', 'rgb(17, 34, 51)'=>'#112233',
+    'rgba(0, 255, 128, 0)'=>'#00FF8000', 'rgba(0, 255, 128, 1)'=>'#00FF80FF'] as $picker=>$hex) {
+    chart_expect(DashD_Chart_Configuration::from_builder([
+        'palette_mode'=>'custom', 'custom_color_1'=>$picker, 'custom_color_2'=>'#ABCDEF',
+    ], 'yootheme')['colors'], $hex . ', #ABCDEF', 'YOOtheme picker color keeps country position');
+}
+foreach (['rgba(256, 255, 128, 1)', 'rgba(0, 0, 0, 1.1)', 'rgb(-1, 255, 0)', 'rgba(0,255,0,NaN)', 'var(--color)'] as $picker) {
+    chart_expect(DashD_Chart_Configuration::from_builder([
+        'palette_mode'=>'custom', 'custom_color_1'=>$picker, 'custom_color_2'=>'#ABCDEF',
+    ], 'yootheme')['colors'], '#ABCDEF', 'YOOtheme rejects malformed picker color');
+}
 chart_expect(DashD_Chart_Configuration::from_builder(['palette_mode'=>' custom ','custom_color_1'=>'#ABCDEF'], 'yootheme')['palette_mode'],'custom','YOOtheme trims stored palette selection');
 chart_expect(DashD_Chart_Configuration::from_builder(['palette_mode'=>'  ','colors_custom'=>'#ABCDEF'], 'yootheme')['colors'],'#ABCDEF','YOOtheme blank selection keeps saved colors');
 chart_expect(DashD_Chart_Configuration::from_builder(['palette_mode'=>'#03045E, #0077B6','custom_color_1'=>'#FF0000'], 'yootheme')['colors'],'#03045E, #0077B6','YOOtheme raw preset ignores stale pickers');
