@@ -69,6 +69,7 @@ final class DashD_Chart_Configuration {
         $selection = is_scalar($input['palette_mode'] ?? null) ? (string) $input['palette_mode'] : '';
         $presets = self::presets();
         if ($builder === 'yootheme') {
+            $selection = trim($selection);
             $input['table'] = $input['table'] ?? 'table1';
             // Historical YOOtheme gating used checkbox truthiness, even for stored strings.
             $input['gated'] = !empty($input['gated']) ? 'true' : 'false';

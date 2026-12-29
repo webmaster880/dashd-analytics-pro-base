@@ -35,6 +35,8 @@ chart_expect($elementor['show_periods'],'false','Elementor missing old switch pr
 $yoo = DashD_Chart_Configuration::from_builder(['custom_color_1'=>'#010203','custom_color_2'=>'#ABC','colors_custom'=>'#F00'], 'yootheme');
 chart_expect($yoo['colors'],'#010203, #ABC','YOOtheme saved pickers retain precedence');
 chart_expect($yoo['palette_mode'],'legacy','YOOtheme old elements keep legacy mode');
+chart_expect(DashD_Chart_Configuration::from_builder(['palette_mode'=>' custom ','custom_color_1'=>'#ABCDEF'], 'yootheme')['palette_mode'],'custom','YOOtheme trims stored palette selection');
+chart_expect(DashD_Chart_Configuration::from_builder(['palette_mode'=>'  ','colors_custom'=>'#ABCDEF'], 'yootheme')['colors'],'#ABCDEF','YOOtheme blank selection keeps saved colors');
 chart_expect(DashD_Chart_Configuration::from_builder(['palette_mode'=>'#03045E, #0077B6','custom_color_1'=>'#FF0000'], 'yootheme')['colors'],'#03045E, #0077B6','YOOtheme raw preset ignores stale pickers');
 chart_expect(DashD_Chart_Configuration::from_builder(['colors_custom'=>'#ABCDEF'], 'yootheme')['colors'],'#ABCDEF','YOOtheme legacy text colors');
 chart_expect(DashD_Chart_Configuration::from_builder(['gated'=>'false'], 'yootheme')['gated'],'true','Historical YOOtheme checkbox string truthiness retained');
