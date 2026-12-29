@@ -5,7 +5,7 @@ DashD Analytics Pro Engine — WordPress-плагин для импорта, н�
 ## Version Info
 
 - Stable version: `11.10.6`
-- Stage candidate: `11.10.7-beta.1`, branch `feature/shared-chart-configuration`. Not a production release.
+- Stage candidate: `11.10.7-beta.2`, branch `feature/shared-chart-configuration`. Not a production release.
 - Plugin file: `dashd-analytics-pro.php`
 - PHP: `7.4+`
 - WordPress: `6.4+`
@@ -46,6 +46,39 @@ YOOtheme defaults now live in the PHP element definition and derive from the sha
 module; checkbox and multiple-selection types remain native to YOOtheme.
 Do not run a stable release build/push from this branch. Package this prerelease
 with `./build.sh` without bump/publish options and deploy the runtime ZIP to Stage only.
+
+## Shared Period Model (Stage Candidate)
+
+`includes/period-model.php` owns annual/quarterly display rules independently of
+WordPress and the database. Both data-reading methods use `DashD_Period_Model`
+for range bounds, display periods, summation-quarter selection and latest-period
+controls. SQL, authorization, source/indicator scoping, caching, record dates and
+the public response format remain in the existing read adapter.
+
+- A year with only Q4 is an annual value. If Q4 and other quarters are present,
+  the available quarterly values are summed into the annual point.
+- Without Q4, each available quarter remains a separate point, even for an older
+  calendar year. Completion is inferred from available data, not the server date.
+- Only authorized, selected source/indicator rows within the requested range
+  determine display periods. Reversed range bounds are swapped as before.
+- A range excluding Q4 displays separate quarters. A range including Q4 sums only
+  values inside that range. Missing quarters are not synthesized.
+- Zero and negative values retain their existing signed arithmetic. Presentation
+  settings for hiding negatives/warnings are unchanged.
+- Period discovery, history and single-period reads share the same annual rule.
+  Existing cross-country/indicator grouping and zero-fill behavior are preserved;
+  the model does not infer missing values or grant publication permissions.
+
+Database-free checks: `php bin/smoke-period-model.php`.
+Isolated SQL checks on Stage, using temporary tables only:
+
+```sh
+wp --path=/path/to/stage --url=https://stage.example.com --skip-plugins --skip-themes eval-file /private/checkout/bin/smoke-period-api.php
+```
+
+Developer tests remain outside the installed runtime ZIP. Architectural rationale
+and Stage evidence are in `docs/adr/0002-shared-period-model.md` and
+`docs/qa/period-model-stage.md`. No saved-widget or database migration is required.
 
 ## What The Plugin Does
 

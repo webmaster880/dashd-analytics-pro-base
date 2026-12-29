@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [11.10.7-beta.2] - 2026-12-29
+
+- Stage-only period-model extraction on `feature/shared-chart-configuration`; stable Production remains 11.10.6.
+- Moved range normalization, annual/quarterly display planning, annual summation-quarter selection and latest-period controls into a database-free module shared by both read methods.
+- Preserved Q4-only annual values, quarterly sums for completed years, separate incomplete-year quarters, range behavior, zero/negative values and existing response formats.
+- Kept SQL, publication checks before cache reads, source/indicator filtering, caching and record-date handling in the existing read adapter. No database or saved-widget migration.
+- Added exhaustive period-model regressions and temporary-table API checks for sums, gaps, selected indicators, multiple sources, negative/zero values, latest periods and reversed ranges.
+- Stage validation matched 360 explicitly uncached old/new responses across five sites, existing saved chart/content snapshots and seven rendered dashboard charts on desktop/mobile. Production remained unchanged.
+
 ## [11.10.7-beta.1] - 2026-12-29
 
 - Stage-only chart configuration refactor on `feature/shared-chart-configuration`; production release remains 11.10.6.
