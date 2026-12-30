@@ -15,9 +15,11 @@ async function main() {
                 const page = await context.newPage();
                 const errors = [];
                 page.on('pageerror', error => errors.push(error.message));
-                await page.goto(url.href, { waitUntil: 'domcontentloaded' });
-                await page.waitForFunction(() => window.Chart &&
-                    [...document.querySelectorAll('.dashd-canvas')].filter(c => Chart.getChart(c)).length > 0);
+                await page.goto(url.href, { waitUntil: 'load', timeout: 60000 });
+                await page.waitForFunction(() => {
+                    const firstCanvas = document.querySelector('.dashd-widget-container .dashd-canvas');
+                    return Boolean(window.Chart && firstCanvas && Chart.getChart(firstCanvas));
+                }, { timeout: 30000 });
                 const result = await page.evaluate(async () => {
                     const root = document.querySelector('.dashd-widget-container');
                     const canvas = root.querySelector('.dashd-canvas');

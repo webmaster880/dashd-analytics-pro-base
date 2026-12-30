@@ -5,7 +5,7 @@ DashD Analytics Pro Engine — WordPress-плагин для импорта, н�
 ## Version Info
 
 - Stable version: `11.10.6`
-- Stage candidate: `11.10.7-beta.8`, branch `feature/shared-chart-configuration`. Not a production release.
+- Stage candidate: `11.10.7-beta.9`, branch `feature/shared-chart-configuration`. Not a production release.
 - Plugin file: `dashd-analytics-pro.php`
 - PHP: `7.4+`
 - WordPress: `6.4+`
@@ -15,8 +15,8 @@ DashD Analytics Pro Engine — WordPress-плагин для импорта, н�
 ## План развития
 
 [PDF-отчёты и обновление данных из Excel](docs/pdf-excel-roadmap.md): тикеты,
-зависимости, критерии готовности и порядок выполнения. Направление PDF (`PDF-01`–`PDF-03`)
-реализовано в Stage-кандидате `11.10.7-beta.8` и переходит к проверке `PDF-04` на Stage;
+зависимости, критерии готовности и порядок выполнения. Направление PDF (`PDF-01`–`PDF-04`)
+реализовано и проверяется в Stage-кандидате `11.10.7-beta.9`;
 реализация Excel пока не начата.
 
 ## A4 PDF Report Engine (Stage Candidate)

@@ -2,6 +2,30 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const zlib = require('node:zlib');
+
+const extractPdfTextStreams = (pdfBuffer) => {
+    const raw = Buffer.isBuffer(pdfBuffer) ? pdfBuffer : Buffer.from(pdfBuffer, 'latin1');
+    const chunks = [raw.toString('latin1')];
+    let pos = 0;
+    while (pos < raw.length) {
+        const startIdx = raw.indexOf('stream', pos);
+        if (startIdx === -1) break;
+        let dataStart = startIdx + 6;
+        if (raw[dataStart] === 0x0d && raw[dataStart + 1] === 0x0a) dataStart += 2;
+        else if (raw[dataStart] === 0x0a) dataStart += 1;
+        const endIdx = raw.indexOf('endstream', dataStart);
+        if (endIdx === -1) break;
+        const slice = raw.subarray(dataStart, endIdx);
+        try {
+            chunks.push(zlib.inflateSync(slice).toString('latin1'));
+        } catch (e) {
+            // Non-flate or image stream; ignore.
+        }
+        pos = endIdx + 9;
+    }
+    return chunks.join('\n');
+};
 
 const { jsPDF } = require('../assets/vendors/jspdf.umd.min.js');
 const reportCode = fs.readFileSync(path.join(__dirname, '../assets/widget-pdf-report.js'), 'utf8');
@@ -284,12 +308,13 @@ assert.equal(pdf1.getNumberOfPages(), 1);
 assert.ok(Math.abs(pdf1.internal.pageSize.getWidth() - 210) < 0.5, 'A4 width ~210mm');
 assert.ok(Math.abs(pdf1.internal.pageSize.getHeight() - 297) < 0.5, 'A4 height ~297mm');
 const rawPdf1 = pdf1.output();
+const textPdf1 = extractPdfTextStreams(Buffer.from(pdf1.output('arraybuffer')));
 assert.ok(rawPdf1.startsWith('%PDF-'), 'valid PDF header');
 assert.ok(rawPdf1.includes('%%EOF'), 'valid PDF EOF');
-assert.ok(rawPdf1.includes('Compact Report'), 'selectable widget title present in PDF stream');
-assert.ok(rawPdf1.includes('Q2 2026'), 'active period present in PDF stream');
-assert.ok(rawPdf1.includes('18 December 2026'), 'Last updated present in PDF stream');
-assert.ok(rawPdf1.includes('Page 1 / 1'), 'page numbering present in PDF stream');
+assert.ok(textPdf1.includes('Compact Report'), 'selectable widget title present in PDF stream');
+assert.ok(textPdf1.includes('Q2 2026'), 'active period present in PDF stream');
+assert.ok(textPdf1.includes('18 December 2026'), 'Last updated present in PDF stream');
+assert.ok(textPdf1.includes('Page 1 / 1'), 'page numbering present in PDF stream');
 checks += 10;
 
 // Desktop vs Mobile parity: buildReportModel ignores screen width -> identical models and outputs
@@ -300,19 +325,19 @@ checks += 2;
 
 const pdf2 = renderPdfDocument(jsPDF, mediumModel, {});
 assert.equal(pdf2.getNumberOfPages(), 2, '2-page PDF produced when table moves to page 2');
-const rawPdf2 = pdf2.output();
-assert.ok(rawPdf2.includes('Page 1 / 2') && rawPdf2.includes('Page 2 / 2'), 'running page numbers on both pages');
+const textPdf2 = extractPdfTextStreams(Buffer.from(pdf2.output('arraybuffer')));
+assert.ok(textPdf2.includes('Page 1 / 2') && textPdf2.includes('Page 2 / 2'), 'running page numbers on both pages');
 checks += 2;
 
 const pdf3 = renderPdfDocument(jsPDF, hugeModel, {});
 assert.equal(pdf3.getNumberOfPages(), hugeModel.layout.totalPages, 'multi-page PDF matches planned page count');
-const rawPdf3 = pdf3.output();
-assert.ok(rawPdf3.includes(`Page ${hugeModel.layout.totalPages} / ${hugeModel.layout.totalPages}`));
+const textPdf3 = extractPdfTextStreams(Buffer.from(pdf3.output('arraybuffer')));
+assert.ok(textPdf3.includes(`Page ${hugeModel.layout.totalPages} / ${hugeModel.layout.totalPages}`));
 checks += 2;
 
 const pdfEmpty = renderPdfDocument(jsPDF, emptyModel, {});
 assert.equal(pdfEmpty.getNumberOfPages(), 1);
-assert.ok(pdfEmpty.output().includes('No data available for the selected filters.'));
+assert.ok(extractPdfTextStreams(Buffer.from(pdfEmpty.output('arraybuffer'))).includes('No data available for the selected filters.'));
 checks += 2;
 
 // 7. Noto Sans script detection, mixed-script run splitting, lazy loading + real 5-locale Unicode PDFs
@@ -442,7 +467,8 @@ checks += 7;
         assert.ok(bytes.includes('NotoSans'), `${fx.lang}: embeds NotoSans base font`);
         assert.ok(bytes.includes(fx.expectFont), `${fx.lang}: embeds ${fx.expectFont}`);
         assert.equal(doc.getNumberOfPages(), m.layout.totalPages, `${fx.lang}: exact page count`);
-        checks += 5;
+        assert.ok(bytes.length < 300000, `${fx.lang}: compressed Unicode PDF stays compact (${bytes.length} bytes)`);
+        checks += 6;
     }
 
     // Verify font cache avoids duplicate network fetches on repeat export

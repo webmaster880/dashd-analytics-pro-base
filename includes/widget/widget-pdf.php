@@ -25,7 +25,7 @@
                     return entries;
                 };
 
-                const loadImageAsPngDataUrl = (url, maxDim = 1200) => new Promise((resolve) => {
+                const loadImageAsPngDataUrl = (url, maxDim = 600) => new Promise((resolve) => {
                     const src = String(url || '').trim();
                     if (!src) {
                         resolve(null);
@@ -62,6 +62,8 @@
                                 done(null);
                                 return;
                             }
+                            ctx2d.fillStyle = '#ffffff';
+                            ctx2d.fillRect(0, 0, width, height);
                             ctx2d.drawImage(img, 0, 0, width, height);
                             const dataUrl = canvas.toDataURL('image/png');
                             if (!dataUrl || dataUrl === 'data:,') {

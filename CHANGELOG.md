@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## [11.10.7-beta.9] - 2026-12-30
+
+- PDF-04: enable FlateDecode compression in jsPDF (`compress: true`) and `'FAST'`
+  PNG image compression for chart and logo assets, reducing downloaded Stage PDF
+  size from ~6.1 MB to ~150–250 KB at full print sharpness.
+- Cap rasterized site logo dimensions to 600 px on an opaque white background to
+  eliminate unnecessary uncompressed alpha masks in generated PDFs.
+- Harden the Stage Playwright smoke test to wait for `load` and the target
+  widget chart before triggering PDF export.
+
 ## [11.10.7-beta.8] - 2026-12-30
 
 - PDF-01 – PDF-03: replace the DOM screenshot PDF export with a dedicated A4

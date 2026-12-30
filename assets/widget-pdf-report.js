@@ -1175,6 +1175,7 @@
             orientation: model.page.orientation,
             unit: 'mm',
             format: model.page.format,
+            compress: true,
         });
 
         let fonts = resolveFontsConfig(assetBag.fontFamily);
@@ -1203,7 +1204,7 @@
                 logoDrawW = logoDrawH * ratio;
             }
             const imgFormat = /^data:image\/jpe?g/i.test(assetBag.logoImageDataUrl) ? 'JPEG' : 'PNG';
-            doc.addImage(assetBag.logoImageDataUrl, imgFormat, m + w - logoDrawW, cursorY, logoDrawW, logoDrawH);
+            doc.addImage(assetBag.logoImageDataUrl, imgFormat, m + w - logoDrawW, cursorY, logoDrawW, logoDrawH, undefined, 'FAST');
         }
 
         const titleMaxW = hasLogo ? (w - logoDrawW - 6) : w;
@@ -1291,7 +1292,7 @@
             const drawX = m + (w - drawW) / 2;
             const drawY = chartCardY + model.page.chartCardPaddingMm + (innerH - drawH) / 2;
             const imgFormat = /^data:image\/jpe?g/i.test(assetBag.chartImageDataUrl) ? 'JPEG' : 'PNG';
-            doc.addImage(assetBag.chartImageDataUrl, imgFormat, drawX, drawY, drawW, drawH);
+            doc.addImage(assetBag.chartImageDataUrl, imgFormat, drawX, drawY, drawW, drawH, undefined, 'FAST');
         }
 
         // Structured Text Legend below chart
