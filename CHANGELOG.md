@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [11.10.8] - 2026-12-30
+
+- Stable Production and Stage release promoted from `main` (includes all Stage-verified `11.10.7` changes: shared chart configuration, shared period model, modular widget renderer with theme/lifecycle isolation, and A4 Portrait PDF report engine with bundled static **Noto Sans** Unicode fonts across `EN`, `UK`, `RO`, `HY`, `KA`).
+- Published runtime ZIP to GitHub Releases (`v11.10.8`).
+
 ## [11.10.7] - 2026-12-30
 
 - Promoted the Stage-verified `11.10.7-beta.1` – `11.10.7-beta.9` release to `main` and Production:

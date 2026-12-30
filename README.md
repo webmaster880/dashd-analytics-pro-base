@@ -4,7 +4,7 @@ DashD Analytics Pro Engine — WordPress-плагин для импорта, н�
 
 ## Version Info
 
-- Current version: `11.10.7`
+- Stable version: `11.10.8`
 - Plugin file: `dashd-analytics-pro.php`
 - PHP: `7.4+`
 - WordPress: `6.4+`
@@ -15,7 +15,7 @@ DashD Analytics Pro Engine — WordPress-плагин для импорта, н�
 
 [PDF-отчёты и обновление данных из Excel](docs/pdf-excel-roadmap.md): тикеты,
 зависимости, критерии готовности и порядок выполнения. Направление PDF (`PDF-01`–`PDF-04`)
-выпущено в версии `11.10.7`;
+выпущено в версии `11.10.8`;
 реализация Excel пока не начата.
 
 ## A4 PDF Report Engine
@@ -758,7 +758,7 @@ Full changelog is maintained in:
 
 - `CHANGELOG.md`
 
-Latest release: `11.10.6`
+Latest release: `11.10.8`
 ---
 
 ## Notes
