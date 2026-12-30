@@ -251,50 +251,53 @@ if (!class_exists('DashD_Excel_Validator')) {
                 }
             }
 
-            // Locate candidate Fact Sheet Total table(s) across sheets.
-            $candidates = [];
-            foreach ($sheets as $sheet) {
-                $sheet_name = (string) ($sheet['name'] ?? '');
-                if ($preferred_sheet !== '' && strcasecmp($sheet_name, $preferred_sheet) !== 0) {
-                    continue;
-                }
-                $found = self::find_table_in_sheet($sheet, $country_lookup, $ignored_country_lookup);
-                if ($found !== null) {
-                    $candidates[] = $found;
-                }
-            }
-
-            if (empty($candidates)) {
+            if (empty($sheets)) {
                 $errors[] = self::issue(
-                    'table_not_found',
-                    'Could not locate a country header row matching configured countries (Armenia, Georgia, Moldova, Ukraine).',
-                    isset($sheets[0]['name']) ? (string) $sheets[0]['name'] : null,
+                    'no_sheets',
+                    'Workbook does not contain any readable worksheets.',
+                    null,
                     null,
                     null
                 );
                 return self::finalize_report(null, $errors, $warnings, [], [], [], [], []);
             }
 
-            // Prefer candidate with explicit "Fact Sheet Total <Q# YYYY>" title.
-            usort($candidates, static function ($a, $b) {
-                return ($b['score'] <=> $a['score']);
-            });
+            // Contract rule: validate ONLY the first worksheet; ignore additional sheets if present.
+            $first_sheet = $sheets[0];
+            $first_sheet_name = (string) ($first_sheet['name'] ?? 'Sheet1');
+            $ignored_sheets = [];
+            if (count($sheets) > 1) {
+                for ($si = 1; $si < count($sheets); $si++) {
+                    $ignored_sheets[] = (string) ($sheets[$si]['name'] ?? ('Sheet' . ($si + 1)));
+                }
+                $warnings[] = self::issue(
+                    'extra_sheets_ignored',
+                    sprintf(
+                        'Only the first worksheet "%s" is validated; %d additional worksheet(s) ignored (%s).',
+                        $first_sheet_name,
+                        count($ignored_sheets),
+                        implode(', ', $ignored_sheets)
+                    ),
+                    $first_sheet_name,
+                    null,
+                    null
+                );
+            }
 
-            if (count($candidates) > 1 && $candidates[0]['score'] === $candidates[1]['score']) {
-                $sheet_list = implode(', ', array_map(static function ($c) {
-                    return sprintf('"%s" (row %d)', $c['sheet']['name'], $c['header_row']);
-                }, $candidates));
+            $selected = self::find_table_in_sheet($first_sheet, $country_lookup, $ignored_country_lookup);
+            if ($selected === null) {
                 $errors[] = self::issue(
-                    'ambiguous_sheets',
-                    'Multiple worksheets match the Fact Sheet Total layout: ' . $sheet_list . '. Specify one sheet or upload the single-sheet client file.',
-                    $candidates[0]['sheet']['name'],
-                    $candidates[0]['header_row'],
+                    'table_not_found_first_sheet',
+                    sprintf(
+                        'The required Fact Sheet Total table (country header row for Armenia, Georgia, Moldova, Ukraine) was not found on the first worksheet "%s". Place the table on the first worksheet.',
+                        $first_sheet_name
+                    ),
+                    $first_sheet_name,
+                    null,
                     null
                 );
                 return self::finalize_report(null, $errors, $warnings, [], [], [], [], []);
             }
-
-            $selected = $candidates[0];
             $sheet = $selected['sheet'];
             $sheet_name = (string) $sheet['name'];
             $header_row = (int) $selected['header_row'];
@@ -578,6 +581,7 @@ if (!class_exists('DashD_Excel_Validator')) {
 
             $meta = [
                 'sheet_name' => $sheet_name,
+                'ignored_sheets' => $ignored_sheets,
                 'header_row' => $header_row,
                 'period_row' => $period_row,
                 'period_raw' => $period_raw,
@@ -840,8 +844,18 @@ if (!class_exists('DashD_Excel_Validator')) {
         }
 
         private static function issue($code, $message, $sheet, $row, $cell_ref, array $extra = []) {
+            $code = (string) $code;
+            $is_security = (
+                strpos($code, 'security_') === 0
+                || $code === 'zip_unsafe_path'
+                || $code === 'zip_uncompressed_limit'
+                || $code === 'invalid_workbook_xml'
+                || $code === 'invalid_content_types_xml'
+                || $code === 'invalid_rels_xml'
+            );
             return array_merge([
-                'code' => (string) $code,
+                'code' => $code,
+                'severity' => $is_security ? 'security' : 'error',
                 'message' => (string) $message,
                 'sheet' => $sheet,
                 'row' => $row !== null ? (int) $row : null,

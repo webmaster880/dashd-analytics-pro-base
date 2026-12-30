@@ -196,14 +196,13 @@ if (!function_exists('dashd_handle_excel_validate')) {
             exit;
         }
 
-        $sheet_hint = isset($_POST['sheet_name']) && is_string($_POST['sheet_name'])
-            ? sanitize_text_field(wp_unslash($_POST['sheet_name']))
-            : '';
-        $config = dashd_excel_get_validator_config($sheet_hint);
+        $config = dashd_excel_get_validator_config();
         $max_bytes = (int) ($config['reader_options']['max_file_bytes'] ?? DashD_Xlsx_Reader::DEFAULT_MAX_FILE_BYTES);
 
         $stored = DashD_Excel_Storage::store_xlsx($tmp_name, $orig_name, $max_bytes);
         if (empty($stored['ok'])) {
+            $err_code = (string) ($stored['error_code'] ?? 'store_failed');
+            $is_security = (strpos($err_code, 'security_') === 0);
             set_transient($tkey, [
                 'ok' => false,
                 'checked_at' => current_time('mysql'),
@@ -212,7 +211,8 @@ if (!function_exists('dashd_handle_excel_validate')) {
                     'valid' => false,
                     'meta' => null,
                     'errors' => [[
-                        'code' => (string) ($stored['error_code'] ?? 'store_failed'),
+                        'code' => $err_code,
+                        'severity' => $is_security ? 'security' : 'error',
                         'message' => (string) ($stored['error'] ?? __('Unable to store uploaded file.', 'dashd-analytics-pro')),
                         'sheet' => null,
                         'row' => null,
@@ -226,7 +226,7 @@ if (!function_exists('dashd_handle_excel_validate')) {
                     'ignored_countries' => [],
                 ],
             ], 30 * MINUTE_IN_SECONDS);
-            wp_safe_redirect(add_query_arg('status', 'excel_invalid', $redirect_base));
+            wp_safe_redirect(add_query_arg('status', $is_security ? 'excel_security_blocked' : 'excel_invalid', $redirect_base));
             exit;
         }
 
@@ -276,7 +276,18 @@ if (!function_exists('dashd_handle_excel_validate')) {
             'report' => $report,
         ], 30 * MINUTE_IN_SECONDS);
 
-        $status = !empty($report['valid']) ? 'excel_validated' : 'excel_invalid';
+        $has_security_block = false;
+        foreach ((array) ($report['errors'] ?? []) as $err_item) {
+            $ec = (string) ($err_item['code'] ?? '');
+            if (($err_item['severity'] ?? '') === 'security' || strpos($ec, 'security_') === 0) {
+                $has_security_block = true;
+                break;
+            }
+        }
+
+        $status = !empty($report['valid'])
+            ? 'excel_validated'
+            : ($has_security_block ? 'excel_security_blocked' : 'excel_invalid');
         wp_safe_redirect(add_query_arg('status', $status, $redirect_base));
         exit;
     }
@@ -343,7 +354,7 @@ if (!function_exists('dashd_render_excel_import_tab')) {
         <div class="dashd-card" style="margin-top: 12px;">
             <h3 style="margin-top:0;"><?php esc_html_e('Upload & Validate Client Excel (.xlsx)', 'dashd-analytics-pro'); ?></h3>
             <p style="color:#646970; margin-bottom:14px;">
-                <?php esc_html_e('Upload a client Fact Sheet Total (.xlsx) file to verify its structure, period header, countries, and indicator values. Validation is strictly read-only and does not modify analytical data or dictionaries.', 'dashd-analytics-pro'); ?>
+                <?php esc_html_e('Upload a macro-free client Fact Sheet Total (.xlsx) file. Only the first worksheet is analyzed (additional sheets are ignored). Files containing macros, ActiveX, embedded objects, external links, or dangerous formulas are rejected and deleted automatically. Validation is strictly read-only.', 'dashd-analytics-pro'); ?>
             </p>
             <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" enctype="multipart/form-data" style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
                 <input type="hidden" name="action" value="dashd_excel_validate">
@@ -354,16 +365,7 @@ if (!function_exists('dashd_render_excel_import_tab')) {
                     </label>
                     <input id="dashd-excel-file" type="file" name="excel_file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
                     <div style="font-size:12px; color:#646970; margin-top:4px;">
-                        <?php printf(esc_html__('Max size: %s MB. Stored privately outside direct web access.', 'dashd-analytics-pro'), esc_html((string) $max_mb)); ?>
-                    </div>
-                </div>
-                <div>
-                    <label for="dashd-excel-sheet-hint" style="display:block; font-weight:600; margin-bottom:4px;">
-                        <?php esc_html_e('Worksheet Name (optional)', 'dashd-analytics-pro'); ?>
-                    </label>
-                    <input id="dashd-excel-sheet-hint" type="text" name="sheet_name" value="" placeholder="<?php esc_attr_e('Auto-detect', 'dashd-analytics-pro'); ?>" class="regular-text" style="max-width:220px;">
-                    <div style="font-size:12px; color:#646970; margin-top:4px;">
-                        <?php esc_html_e('Leave blank to auto-detect Fact Sheet Total.', 'dashd-analytics-pro'); ?>
+                        <?php printf(esc_html__('Max size: %s MB. Macro-free .xlsx only; stored privately outside direct web access.', 'dashd-analytics-pro'), esc_html((string) $max_mb)); ?>
                     </div>
                 </div>
                 <div>
@@ -381,7 +383,22 @@ if (!function_exists('dashd_render_excel_import_tab')) {
             $warnings = is_array($report['warnings'] ?? null) ? $report['warnings'] : [];
             $records = is_array($report['records'] ?? null) ? $report['records'] : [];
             $is_valid = !empty($report['valid']);
+            $has_security_error = false;
+            foreach ($errors as $e_item) {
+                if (($e_item['severity'] ?? '') === 'security' || strpos((string) ($e_item['code'] ?? ''), 'security_') === 0) {
+                    $has_security_error = true;
+                    break;
+                }
+            }
         ?>
+        <?php if ($has_security_error): ?>
+            <div class="notice notice-error" style="margin:16px 0 0; border-left-width:4px; background:#fef2f2;">
+                <p style="margin:10px 0;">
+                    <strong><?php esc_html_e('Security Alert: Potentially unsafe Excel file rejected and deleted.', 'dashd-analytics-pro'); ?></strong>
+                    <?php esc_html_e('Macros, ActiveX controls, embedded objects, external links, and dangerous formulas are never executed and are strictly blocked.', 'dashd-analytics-pro'); ?>
+                </p>
+            </div>
+        <?php endif; ?>
         <div class="dashd-card" style="margin-top: 16px; border-left: 4px solid <?php echo $is_valid ? '#10b981' : '#d63638'; ?>;">
             <h3 style="margin-top:0;">
                 <?php echo $is_valid
@@ -410,6 +427,11 @@ if (!function_exists('dashd_render_excel_import_tab')) {
                     <?php if (!empty($meta['countries_ignored'])): ?>
                         <span class="dashd-badge" style="background:#f3f4f6; color:#4b5563;">
                             <?php printf(esc_html__('Ignored columns: %s', 'dashd-analytics-pro'), esc_html(implode(', ', (array) $meta['countries_ignored']))); ?>
+                        </span>
+                    <?php endif; ?>
+                    <?php if (!empty($meta['ignored_sheets'])): ?>
+                        <span class="dashd-badge" style="background:#fffbeb; color:#92400e;">
+                            <?php printf(esc_html__('Ignored extra sheets: %s', 'dashd-analytics-pro'), esc_html(implode(', ', (array) $meta['ignored_sheets']))); ?>
                         </span>
                     <?php endif; ?>
                     <span class="dashd-badge" style="background:#ecfdf5; color:#047857;">

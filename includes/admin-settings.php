@@ -134,6 +134,8 @@ function dashd_admin_settings_page() {
         <?php endif; ?>
         <?php if ($status === 'excel_validated'): ?>
             <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Excel validation passed (read-only). Review the parsed values below.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_security_blocked'): ?>
+            <div class="notice notice-error is-dismissible"><p><strong><?php esc_html_e('Security block:', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('The uploaded Excel file contains unsafe content (macros, embedded objects, external links, or dangerous formulas) and was rejected and deleted.', 'dashd-analytics-pro'); ?></p></div>
         <?php elseif ($status === 'excel_invalid'): ?>
             <div class="notice notice-error is-dismissible"><p><?php esc_html_e('Excel validation found errors. No analytical data was changed.', 'dashd-analytics-pro'); ?></p></div>
         <?php elseif ($status === 'excel_mapping_saved'): ?>

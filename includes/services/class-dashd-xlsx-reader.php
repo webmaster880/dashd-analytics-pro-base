@@ -56,13 +56,19 @@ if (!class_exists('DashD_Xlsx_Reader')) {
                 );
             }
 
-            // Verify ZIP local file header magic bytes (PK\x03\x04).
+            // Verify ZIP local file header magic bytes (PK\x03\x04); flag legacy binary OLE2 (.xls) explicitly.
             $fh = @fopen($file_path, 'rb');
-            $magic = $fh ? fread($fh, 4) : '';
+            $magic = $fh ? fread($fh, 8) : '';
             if ($fh) {
                 fclose($fh);
             }
-            if ($magic !== "PK\x03\x04") {
+            if (substr($magic, 0, 8) === "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1") {
+                return self::fail(
+                    'security_legacy_binary',
+                    'Legacy binary Excel (.xls / OLE2) files are blocked for security reasons because they can contain hidden macros. Re-save as a macro-free .xlsx file.'
+                );
+            }
+            if (substr($magic, 0, 4) !== "PK\x03\x04") {
                 return self::fail('invalid_xlsx_signature', 'File is not a valid XLSX (ZIP) archive.');
             }
 
@@ -81,6 +87,7 @@ if (!class_exists('DashD_Xlsx_Reader')) {
                 }
 
                 $total_uncompressed = 0;
+                $entry_names = [];
                 for ($i = 0; $i < $zip->numFiles; $i++) {
                     $stat = $zip->statIndex($i);
                     if (!is_array($stat)) {
@@ -101,6 +108,13 @@ if (!class_exists('DashD_Xlsx_Reader')) {
                             sprintf('XLSX uncompressed content exceeds the safety limit (%d bytes).', $max_uncompressed)
                         );
                     }
+                    $entry_names[] = str_replace('\\', '/', $entry_name);
+                }
+
+                // Security audit across the entire archive (blocks VBA/XLM macros, ActiveX, OLE embeddings, external links, dangerous .rels).
+                $sec = self::scan_archive_security($zip, $entry_names, $max_uncompressed);
+                if (!$sec['ok']) {
+                    return $sec;
                 }
 
                 $workbook_xml = self::read_zip_entry($zip, 'xl/workbook.xml', $max_uncompressed);
@@ -169,6 +183,149 @@ if (!class_exists('DashD_Xlsx_Reader')) {
             } finally {
                 $zip->close();
             }
+        }
+
+        /**
+         * Inspect raw formula or string value for DDE / command-execution / exfiltration payloads.
+         *
+         * @param string|null $formula
+         * @param string|null $text
+         * @return string|null Matched dangerous token, or null if safe.
+         */
+        public static function detect_dangerous_formula($formula, $text = null) {
+            if (is_string($formula) && trim($formula) !== '') {
+                $f = trim($formula);
+                if (preg_match('/\b(CALL|REGISTER|REGISTER\.ID|EXEC|SYSTEM|SHELL|WEBSERVICE|FILTERXML|RTD)\s*\(/i', $f, $m)) {
+                    return strtoupper($m[1]) . '()';
+                }
+                if (preg_match('/\b(CMD|POWERSHELL|MSEXCEL|MSHTA|WSCRIPT|CSCRIPT|REGSVR32|RUNDLL32)\s*\|/i', $f, $m)) {
+                    return strtoupper($m[1]) . '| (DDE)';
+                }
+                if (preg_match('/(?:file|smb|mhtml|javascript):\/\/|\\\\\\\\[a-z0-9_.-]+\\\\/i', $f, $m)) {
+                    return trim($m[0]);
+                }
+            }
+
+            if (is_string($text) && trim($text) !== '') {
+                $t = ltrim($text);
+                if ($t !== '' && in_array($t[0], ['=', '+', '-', '@'], true)) {
+                    if (preg_match('/^[=+\-@]\s*(?:CMD|POWERSHELL|MSEXCEL|MSHTA|WSCRIPT|CSCRIPT|REGSVR32|RUNDLL32)\s*\|/i', $t, $m)) {
+                        return 'DDE formula injection';
+                    }
+                    if (preg_match('/^[=+\-@]\s*(?:CALL|REGISTER|REGISTER\.ID|EXEC|SYSTEM|SHELL|WEBSERVICE|FILTERXML|RTD|HYPERLINK)\s*\(/i', $t, $m)) {
+                        return 'Formula injection (' . trim($m[0]) . ')';
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        /**
+         * Scan the ZIP archive for macros, ActiveX, embedded objects, executables, and external links.
+         *
+         * @param ZipArchive $zip
+         * @param string[]   $entry_names
+         * @param int        $max_bytes
+         * @return array{ok:bool, error_code?:string, error?:string}
+         */
+        private static function scan_archive_security(ZipArchive $zip, array $entry_names, $max_bytes) {
+            foreach ($entry_names as $raw_name) {
+                $name = ltrim($raw_name, '/');
+                $lower = strtolower($name);
+
+                // 1. VBA and Excel 4.0 XLM macros.
+                if (
+                    preg_match('#(^|/)vbaproject[^/]*$#i', $lower)
+                    || preg_match('#(^|/)vbadata\.xml$#i', $lower)
+                    || strpos($lower, 'xl/macrosheets/') === 0
+                    || strpos($lower, 'xl/dialogsheets/') === 0
+                    || (strpos($lower, 'xl/') === 0 && substr($lower, -4) === '.bin' && strpos($lower, 'xl/printersettings/') !== 0)
+                ) {
+                    return self::fail(
+                        'security_macros_detected',
+                        sprintf('Security block: Excel file contains macros or binary script payload (%s). Upload a macro-free .xlsx file.', $name)
+                    );
+                }
+
+                // 2. ActiveX controls, embedded OLE objects, or executable files.
+                if (
+                    strpos($lower, 'xl/activex/') === 0
+                    || strpos($lower, 'xl/embeddings/') === 0
+                    || strpos($lower, 'xl/ctrlprops/') === 0
+                    || preg_match('/\.(exe|dll|bat|cmd|ps1|vbs|vbe|js|jse|hta|scr|jar|com|msi|sh|php|phtml)$/i', $lower)
+                ) {
+                    return self::fail(
+                        'security_embedded_objects',
+                        sprintf('Security block: Excel file contains ActiveX or embedded executable/object (%s).', $name)
+                    );
+                }
+
+                // 3. External links directory.
+                if (strpos($lower, 'xl/externallinks/') === 0) {
+                    return self::fail(
+                        'security_external_links',
+                        sprintf('Security block: Excel file contains external workbook links (%s). Break external links and re-save as static values.', $name)
+                    );
+                }
+            }
+
+            // 4. Inspect [Content_Types].xml for macro-enabled / ActiveX / OLE MIME types.
+            $ct_xml = self::read_zip_entry($zip, '[Content_Types].xml', $max_bytes);
+            if ($ct_xml !== null) {
+                $ct_dom = self::load_safe_xml($ct_xml);
+                if ($ct_dom === null) {
+                    return self::fail('invalid_content_types_xml', '[Content_Types].xml could not be parsed safely.');
+                }
+                if (preg_match('/(vbaProject|macroEnabled|xlMacrosheet|activeX|oleObject)/i', $ct_xml, $m)) {
+                    return self::fail(
+                        'security_macros_detected',
+                        sprintf('Security block: Excel content types declare unsafe macro/ActiveX content (%s).', $m[1])
+                    );
+                }
+            }
+
+            // 5. Inspect every .rels file in the archive for dangerous external targets or macro/OLE relationships.
+            foreach ($entry_names as $raw_name) {
+                $name = ltrim($raw_name, '/');
+                if (strtolower(substr($name, -5)) !== '.rels') {
+                    continue;
+                }
+                $rels_xml = self::read_zip_entry($zip, $name, $max_bytes);
+                if ($rels_xml === null) {
+                    continue;
+                }
+                $rels_dom = self::load_safe_xml($rels_xml);
+                if ($rels_dom === null) {
+                    return self::fail('invalid_rels_xml', sprintf('Relationship file "%s" could not be parsed safely.', $name));
+                }
+                $rels = $rels_dom->getElementsByTagName('Relationship');
+                foreach ($rels as $rel) {
+                    if (!$rel instanceof DOMElement) {
+                        continue;
+                    }
+                    $rel_type = strtolower((string) $rel->getAttribute('Type'));
+                    $target = trim((string) $rel->getAttribute('Target'));
+                    $target_mode = strtolower(trim((string) $rel->getAttribute('TargetMode')));
+
+                    if (preg_match('/(vbaproject|xlmacrosheet|activex|oleobject|attachedtemplate|externallink)/i', $rel_type, $m)) {
+                        return self::fail(
+                            'security_macros_detected',
+                            sprintf('Security block: Excel file declares an unsafe relationship (%s in %s).', $m[1], $name)
+                        );
+                    }
+                    if ($target_mode === 'external') {
+                        if (preg_match('/^(file:|smb:|javascript:|data:|vbscript:|mhtml:|\\\\\\\\)/i', $target) || $target !== '') {
+                            return self::fail(
+                                'security_external_links',
+                                sprintf('Security block: Excel file contains an external relationship target (%s in %s).', $target, $name)
+                            );
+                        }
+                    }
+                }
+            }
+
+            return ['ok' => true];
         }
 
         /**
@@ -413,6 +570,22 @@ if (!class_exists('DashD_Xlsx_Reader')) {
                     }
 
                     $parsed_cell = self::parse_cell($child, $ref, $col_index, $row_num, $shared_strings);
+                    $danger = self::detect_dangerous_formula(
+                        $parsed_cell['formula'] ?? null,
+                        ($parsed_cell['kind'] === 'string') ? (string) ($parsed_cell['value'] ?? '') : null
+                    );
+                    if ($danger !== null) {
+                        return self::fail(
+                            'security_dangerous_formula',
+                            sprintf(
+                                'Security block: Potentially malicious formula or DDE payload (%s) detected on sheet "%s", row %d, cell %s.',
+                                $danger,
+                                $sheet_name,
+                                $row_num,
+                                $ref
+                            )
+                        );
+                    }
                     $cells[$col_index] = $parsed_cell;
                     if ($col_index > $max_col_seen) {
                         $max_col_seen = $col_index;

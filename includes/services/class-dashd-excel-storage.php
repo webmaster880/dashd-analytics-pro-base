@@ -103,11 +103,18 @@ if (!class_exists('DashD_Excel_Storage')) {
             $source_path = (string) $source_path;
             $original_name = self::sanitize_original_filename($original_name);
 
+            if (preg_match('/\.(xlsm|xlsb|xltm|xlam|xls)$/i', $original_name)) {
+                return [
+                    'ok' => false,
+                    'error_code' => 'security_macro_extension',
+                    'error' => 'Security block: Macro-enabled or legacy binary Excel files (.xlsm, .xlsb, .xltm, .xlam, .xls) are rejected. Save as standard macro-free .xlsx.',
+                ];
+            }
             if (!preg_match('/\.xlsx$/i', $original_name)) {
                 return [
                     'ok' => false,
                     'error_code' => 'invalid_extension',
-                    'error' => 'Only .xlsx files are allowed.',
+                    'error' => 'Only standard .xlsx files are allowed.',
                 ];
             }
 
