@@ -2,6 +2,68 @@
 
 All notable changes to this project are documented in this file.
 
+## [11.10.7-beta.8] - 2026-12-30
+
+- PDF-01 – PDF-03: replace the DOM screenshot PDF export with a dedicated A4
+  Portrait Report Model and jsPDF renderer (`assets/widget-pdf-report.js`)
+  producing selectable text and identical output on desktop and mobile.
+- Capture charts on a fixed-size light print canvas without mutating widget DOM
+  or live dark-mode themes; preserve email-gate, concurrency guard and button
+  restoration.
+- Add site-local `PDF Branding` fields for `Report Brand Title` (replacing the
+  hardcoded header) and optional YoY / QoQ percentage change sublines in PDF
+  matrix tables.
+- Display a 3-column metadata strip (Displayed Period, Chart View, record-based
+  Last updated), whole-block table placement (page 1 if it fits, otherwise page 2
+  with repeated headers on page 3+) and a vertical-divided `Total` column.
+- Bundle static **Noto Sans** TTF fonts (`NotoSans`, `NotoSansArmenian`,
+  `NotoSansGeorgian`, SIL OFL 1.1) with lazy loading, memory caching and
+  mixed-script run routing across `en`, `uk`, `hy`, `ka` and `ro`.
+- Add 109 Node/jsPDF PDF regressions (`bin/smoke-pdf-report.js`) and extend the
+  Stage Playwright smoke test to validate downloaded `%PDF-` bytes.
+
+## [11.10.7-beta.7] - 2026-12-30
+
+- T4: add an external-Playwright Stage browser smoke test for desktop and
+  mobile theme isolation, widget disposal/remount and PDF download.
+- Document how to run the test without adding browser dependencies to the plugin.
+- Verified the installed Stage candidate at desktop and mobile sizes. Retained
+  Playwright and Chromium in the personal Codex browser-tools directory.
+
+## [11.10.7-beta.6] - 2026-12-29
+
+- T3: dispose removed widgets, disconnect theme observers, cancel scheduled
+  callbacks and destroy chart and sparkline instances.
+- Remount reinserted widget elements and ignore stale asynchronous responses.
+- Stage verified removal, remount, repeated initialization and dark-mode changes
+  with seven live charts and no chart retained on the detached canvas.
+
+## [11.10.7-beta.5] - 2026-12-29
+
+- T2: isolate chart text, grid and border colors in per-instance options instead
+  of mutating global Chart.js defaults.
+- Redraw on actual dark-mode transitions, not unrelated document class changes.
+
+## [11.10.7-beta.4] - 2026-12-29
+
+- T1: restore widget DOM and the export button in a finally block even when
+  PDF preparation fails before capture. Preserve header nodes and legend styles.
+- Prevent overlapping PDF exports per widget. Stage verified injected preparation
+  and capture failures, double-click protection and a successful PDF download.
+- Continue the Stage-only architecture work; Chart.js isolation, widget lifecycle
+  and broader browser regression coverage remain separate tickets.
+
+## [11.10.7-beta.3] - 2026-12-29
+
+- Split the widget renderer into a view, per-widget controller, chart/table
+  rendering and PDF export partials.
+- Preserve the existing closure state, PHP translations, script queue and AJAX
+  preview behavior without changing saved widgets or database schemas.
+- Stage-only candidate on `feature/shared-chart-configuration`; Production is
+  not part of this change.
+- Verified four rendered HTML snapshots against the previous implementation on
+  Stage, seven dashboard charts and a PDF download.
+
 ## [11.10.7-beta.2] - 2026-12-29
 
 - Stage-only period-model extraction on `feature/shared-chart-configuration`; stable Production remains 11.10.6.

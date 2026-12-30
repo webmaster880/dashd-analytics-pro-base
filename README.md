@@ -5,7 +5,7 @@ DashD Analytics Pro Engine — WordPress-плагин для импорта, н�
 ## Version Info
 
 - Stable version: `11.10.6`
-- Stage candidate: `11.10.7-beta.2`, branch `feature/shared-chart-configuration`. Not a production release.
+- Stage candidate: `11.10.7-beta.8`, branch `feature/shared-chart-configuration`. Not a production release.
 - Plugin file: `dashd-analytics-pro.php`
 - PHP: `7.4+`
 - WordPress: `6.4+`
@@ -15,7 +15,88 @@ DashD Analytics Pro Engine — WordPress-плагин для импорта, н�
 ## План развития
 
 [PDF-отчёты и обновление данных из Excel](docs/pdf-excel-roadmap.md): тикеты,
-зависимости, критерии готовности и порядок выполнения. Реализация пока не начата.
+зависимости, критерии готовности и порядок выполнения. Направление PDF (`PDF-01`–`PDF-03`)
+реализовано в Stage-кандидате `11.10.7-beta.8` и переходит к проверке `PDF-04` на Stage;
+реализация Excel пока не начата.
+
+## A4 PDF Report Engine (Stage Candidate)
+
+`assets/widget-pdf-report.js` separates A4 Portrait report modeling and jsPDF
+rendering from the live widget DOM. Charts are captured on a fixed-size light
+offscreen print canvas so mobile and desktop exports produce identical A4 PDFs
+without changing dark mode or mutating widget controls.
+
+- Site-local `PDF Branding` adds optional `Report Brand Title` (removing the
+  hardcoded report header) and a toggle for muted year-over-year / quarter-over-quarter
+  percentage changes beneath country and `Total` values.
+- Metadata above the chart shows Displayed Period (matching the active chart),
+  Chart View and record-based `Last updated` (without a redundant Countries column).
+- Tables use the matrix layout with a tinted `Total` column, no sparklines, and
+  whole-block placement (below the chart on page 1 when it fits, or moved cleanly
+  to page 2 with repeated headers on page 3+).
+- Bundled static **Noto Sans** TTF fonts (`assets/vendors/fonts/`: `NotoSans`,
+  `NotoSansArmenian`, `NotoSansGeorgian`, Regular + Bold, SIL OFL 1.1) are loaded
+  lazily and cached in memory with mixed-script run routing for `en`, `uk`, `hy`,
+  `ka` and `ro`.
+
+Run database-free PDF regressions with:
+
+```sh
+node bin/smoke-pdf-report.js
+```
+
+## Widget Renderer Structure
+
+`includes/widget-renderer.php` prepares widget settings and queues the boot
+script. The `includes/widget/` partials separate the HTML view, widget
+controller, chart/table rendering and PDF export. The PHP partials are included
+inside the original per-widget JavaScript closure so translations, unique IDs,
+AJAX previews and existing builder script loading keep their previous behavior.
+They are not standalone JavaScript entry points. No saved widget changes are
+required. Production is outside this Stage-only refactor.
+
+Stage validation matched four normalized AJAX render snapshots against the
+previous implementation. The Ukraine dashboard rendered seven charts and
+downloaded a PDF without browser console errors.
+
+PDF export now restores the widget after both preparation and capture failures.
+The export button, original header nodes, legend styles and temporary capture
+elements are restored in a `finally` block. A per-widget guard prevents
+overlapping exports.
+
+Chart theme colors are set per instance. The widget observes dark-mode class
+changes without modifying global Chart.js defaults or redrawing on unrelated
+class changes.
+
+### Browser regression smoke test
+
+The Stage-only browser smoke test checks desktop and mobile chart rendering,
+theme isolation, removal/remount and PDF download. Install Playwright and its
+Chromium browser outside the repository, then run:
+
+```bash
+PLAYWRIGHT_MODULE=/absolute/path/to/node_modules/playwright \
+  node bin/smoke-widget-browser.cjs https://ukraine.stage.eu4business-ebrdcreditline.wss-develope.uk/dashboard/
+```
+
+Use `PLAYWRIGHT_BROWSERS_PATH` if the browser is installed in a custom
+directory. The test accepts only the Stage hostname and does not change site
+content or settings.
+
+On the development Mac, the reusable installation is outside the project:
+
+```bash
+PLAYWRIGHT_BROWSERS_PATH="$HOME/.codex/browser-tools/playwright-browsers" \
+PLAYWRIGHT_MODULE="$HOME/.codex/browser-tools/node_modules/playwright" \
+  node bin/smoke-widget-browser.cjs https://ukraine.stage.eu4business-ebrdcreditline.wss-develope.uk/dashboard/
+```
+
+Stage verification passed at 1440x900 and 393x851.
+
+Widget lifecycle cleanup disconnects the theme observer, cancels scheduled
+widget callbacks and destroys charts when a widget is removed. Reconnecting
+the same element mounts it again. Shared network requests are not cancelled;
+late responses from disposed instances are ignored.
 
 ## Shared Chart Configuration (Stage Candidate)
 
