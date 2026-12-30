@@ -12,6 +12,11 @@ DashD Analytics Pro Engine — WordPress-плагин для импорта, н�
 
 ---
 
+## План развития
+
+[PDF-отчёты и обновление данных из Excel](docs/pdf-excel-roadmap.md): тикеты,
+зависимости, критерии готовности и порядок выполнения. Реализация пока не начата.
+
 ## Shared Chart Configuration (Stage Candidate)
 
 `includes/chart-configuration.php` owns chart defaults, preset colors, switch values,
