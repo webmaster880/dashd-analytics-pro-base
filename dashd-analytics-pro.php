@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DashD Analytics Pro Engine
  * Description: Реляционная система. Добавлена поддержка локализации (.mo/.po файлов).
- * Version: 11.10.6
+ * Version: 11.10.7-beta.9
  * Text Domain: dashd-analytics-pro
  * Domain Path: /languages
  * Author: Yury Vdovychenko
@@ -15,7 +15,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('DASHD_VERSION', '11.10.6');
+define('DASHD_VERSION', '11.10.7-beta.9');
 define('DASHD_DB_SCHEMA_VERSION', '11.0.8');
 define('DASHD_FILE', __FILE__);
 define('DASHD_PATH', plugin_dir_path(__FILE__));
@@ -509,6 +509,7 @@ if (!function_exists('dashd_update_sensitive_setting')) {
 require_once DASHD_PATH . 'includes/database.php';
 require_once DASHD_PATH . 'includes/network-storage.php';
 require_once DASHD_PATH . 'includes/date-format.php';
+require_once DASHD_PATH . 'includes/chart-configuration.php';
 require_once DASHD_PATH . 'includes/repositories/class-dashd-lead-repository.php';
 require_once DASHD_PATH . 'includes/services/class-dashd-api-read-service.php';
 require_once DASHD_PATH . 'includes/services/class-dashd-lead-notifier-service.php';
@@ -565,7 +566,8 @@ add_action('init', function() {
     wp_register_script('dashd-html2canvas', DASHD_URL . 'assets/vendors/html2canvas.min.js', [], '1.4.1', true);
     wp_register_script('dashd-jspdf', DASHD_URL . 'assets/vendors/jspdf.umd.min.js', [], '2.5.1', true);
     wp_register_script('dashd-widget-requests', DASHD_URL . 'assets/widget-request-cache.js', [], DASHD_VERSION, true);
-    wp_register_script('dashd-widget-runtime', false, ['dashd-jspdf', 'dashd-widget-requests'], DASHD_VERSION, true);
+    wp_register_script('dashd-widget-pdf-report', DASHD_URL . 'assets/widget-pdf-report.js', [], DASHD_VERSION, true);
+    wp_register_script('dashd-widget-runtime', false, ['dashd-jspdf', 'dashd-widget-requests', 'dashd-widget-pdf-report'], DASHD_VERSION, true);
 });
 
 // 2. Скрипты и стили для админки
@@ -578,7 +580,11 @@ add_action('admin_enqueue_scripts', function() {
     }
     
     if (isset($_GET['page']) && $_GET['page'] === 'dashd-settings') wp_enqueue_media();
-    if (isset($_GET['page']) && $_GET['page'] === 'dashd-constructor') wp_enqueue_script('dashd-widget-requests');
+    if (isset($_GET['page']) && $_GET['page'] === 'dashd-constructor') {
+        wp_enqueue_script('dashd-jspdf');
+        wp_enqueue_script('dashd-widget-requests');
+        wp_enqueue_script('dashd-widget-pdf-report');
+    }
 });
 
 // 3. Стили для фронтенда (скрипты будут загружаться только внутри шорткода)

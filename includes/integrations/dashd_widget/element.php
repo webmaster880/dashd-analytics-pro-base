@@ -44,12 +44,13 @@ if (empty($indicator_options)) {
     $indicator_options[\__('No indicators available', 'dashd-analytics-pro')] = '';
 }
 
+$presets = \DashD_Chart_Configuration::presets();
 $color_presets = [
-    \__('DashD Default', 'dashd-analytics-pro') => '#336DFF, #AF9BE2, #3B82F6, #BEE00F, #7FD3F7',
-    \__('EBRD Blue Theme', 'dashd-analytics-pro') => '#03045E, #0077B6, #00B4D8, #90E0EF, #CAF0F8',
-    \__('Sunset Fire', 'dashd-analytics-pro') => '#FF7B00, #FF9500, #FFAA00, #FFC300, #FFDD00',
-    \__('Eco Greens', 'dashd-analytics-pro') => '#2D6A4F, #40916C, #52B788, #74C69D, #95D5B2',
-    \__('Strict Monochrome', 'dashd-analytics-pro') => '#212529, #343A40, #495057, #6C757D, #ADB5BD',
+    \__('DashD Default', 'dashd-analytics-pro') => $presets['dashd_default'],
+    \__('EBRD Blue Theme', 'dashd-analytics-pro') => $presets['ebrd_blue'],
+    \__('Sunset Fire', 'dashd-analytics-pro') => $presets['sunset_fire'],
+    \__('Eco Greens', 'dashd-analytics-pro') => $presets['eco_greens'],
+    \__('Strict Monochrome', 'dashd-analytics-pro') => $presets['monochrome'],
 ];
 
 $period_options = [\__('All', 'dashd-analytics-pro') => ''];
@@ -64,7 +65,17 @@ if (\function_exists('dashd_integration_get_period_options')) {
     }
 }
 
+$defaults = \DashD_Chart_Configuration::defaults();
+foreach (['bar_stacked','gated','show_view_toggle','show_scale_toggle','show_periods','show_data_warnings','show_negative_values'] as $name) {
+    $defaults[$name] = $defaults[$name] === 'true';
+}
+$defaults['indicators'] = [];
+$defaults['palette_mode'] = '';
+$defaults['colors_custom'] = '';
+for ($i = 1; $i <= 5; $i++) $defaults['custom_color_' . $i] = '';
+
 return [
+    'defaults' => $defaults,
     'fields' => [
         'indicators' => [
             'label' => \__('Indicators (Data Source)', 'dashd-analytics-pro'),
@@ -104,13 +115,13 @@ return [
                 \__('Horizontal', 'dashd-analytics-pro') => 'horizontal',
                 \__('Vertical', 'dashd-analytics-pro') => 'vertical',
             ],
-            'default' => 'horizontal',
+            'default' => $defaults['bar_orientation'],
         ],
         'bar_stacked' => [
             'label' => \__('Bar Type', 'dashd-analytics-pro'),
             'type' => 'checkbox',
             'text' => \__('Stacked', 'dashd-analytics-pro'),
-            'default' => true,
+            'default' => $defaults['bar_stacked'],
         ],
         'period_start' => [
             'label' => \__('Period Start', 'dashd-analytics-pro'),
@@ -135,33 +146,33 @@ return [
             'label' => \__('Show View Switch', 'dashd-analytics-pro'),
             'type' => 'checkbox',
             'text' => \__('Show Bar / Line / Donut', 'dashd-analytics-pro'),
-            'default' => true,
+            'default' => $defaults['show_view_toggle'],
         ],
         'show_scale_toggle' => [
             'label' => \__('Show Scale Switch', 'dashd-analytics-pro'),
             'type' => 'checkbox',
             'text' => \__('Show Lin / Log', 'dashd-analytics-pro'),
-            'default' => true,
+            'default' => $defaults['show_scale_toggle'],
         ],
         'show_periods' => [
             'label' => \__('Show Period Controls', 'dashd-analytics-pro'),
             'type' => 'checkbox',
             'text' => \__('Show Year / Quarter', 'dashd-analytics-pro'),
-            'default' => true,
+            'default' => $defaults['show_periods'],
         ],
         'show_data_warnings' => [
             'label' => \__('Show Data Quality Warnings', 'dashd-analytics-pro'),
             'type' => 'checkbox',
             'text' => \__('Show negative / invalid data warnings', 'dashd-analytics-pro'),
             'description' => \__('Controls frontend warning badges, warning borders, tooltips, and fallback notices for problematic data.', 'dashd-analytics-pro'),
-            'default' => true,
+            'default' => $defaults['show_data_warnings'],
         ],
         'show_negative_values' => [
             'label' => \__('Show Negative Values', 'dashd-analytics-pro'),
             'type' => 'checkbox',
             'text' => \__('Include negative values in charts and tables', 'dashd-analytics-pro'),
             'description' => \__('When disabled, negative values are omitted from charts, tables, and exports.', 'dashd-analytics-pro'),
-            'default' => true,
+            'default' => $defaults['show_negative_values'],
         ],
         'last_update_format' => [
             'label' => \__('Last updated: date format', 'dashd-analytics-pro'),
@@ -178,7 +189,7 @@ return [
                 \__('As in the page language', 'dashd-analytics-pro') => 'locale',
                 \__('Lowercase (october / oct)', 'dashd-analytics-pro') => 'lowercase',
             ],
-            'default' => 'inherit',
+            'default' => $defaults['last_update_month_case'],
         ],
         'country_order' => [
             'label' => \__('Country Display Order', 'dashd-analytics-pro'),

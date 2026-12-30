@@ -5,6 +5,8 @@
 
 if (!defined('ABSPATH')) exit;
 
+require_once dirname(__DIR__) . '/period-model.php';
+
 if (!class_exists('DashD_Api_Read_Service')) {
     class DashD_Api_Read_Service {
         /**
@@ -34,7 +36,7 @@ if (!class_exists('DashD_Api_Read_Service')) {
 
             $fq_raw = strtoupper((string) ($query['q'] ?? ''));
             $fq = in_array($fq_raw, ['Q1', 'Q2', 'Q3', 'Q4'], true) ? $fq_raw : '';
-            $period_range = self::normalize_period_range($query['period_start'] ?? '', $query['period_end'] ?? '');
+            $period_range = DashD_Period_Model::range($query['period_start'] ?? '', $query['period_end'] ?? '');
 
             $date_format = dashd_validate_date_format($query['last_update_format'] ?? '');
             if (is_wp_error($date_format)) {
@@ -114,7 +116,7 @@ if (!class_exists('DashD_Api_Read_Service')) {
                 $periods_sql .= " ORDER BY r.data_year DESC, r.data_quarter DESC LIMIT %d";
                 $periods_args[] = $max_all_periods;
                 $periods = $wpdb->get_results($wpdb->prepare($periods_sql, ...$periods_args));
-                $display_periods = self::build_display_periods($periods, 'asc');
+                $display_periods = DashD_Period_Model::display($periods, 'asc');
                 $period_labels = array_map(static fn($p) => (string) $p['label'], $display_periods);
                 $period_index_map = [];
                 $periods_meta = [];
@@ -179,7 +181,7 @@ if (!class_exists('DashD_Api_Read_Service')) {
                     $cty_label = function_exists('dashd_api_safe_label') ? dashd_api_safe_label($row->cty ?? '') : sanitize_text_field((string) ($row->cty ?? ''));
                     if ($ind_label === '' || $cty_label === '') continue;
 
-                    $p_key = self::period_source_key((int) $row->data_year, (string) $row->data_quarter);
+                    $p_key = DashD_Period_Model::source_key((int) $row->data_year, (string) $row->data_quarter);
                     if (!isset($period_index_map[$p_key])) continue;
                     $p_idx = (int) $period_index_map[$p_key];
 
@@ -387,7 +389,7 @@ if (!class_exists('DashD_Api_Read_Service')) {
                 : sanitize_key((string) ($query['key'] ?? 'table1'));
             $indicator_specs = self::parse_indicator_specs($query['indicators'] ?? '', $preview);
             if (is_wp_error($indicator_specs)) return $indicator_specs;
-            $period_range = self::normalize_period_range($query['period_start'] ?? '', $query['period_end'] ?? '');
+            $period_range = DashD_Period_Model::range($query['period_start'] ?? '', $query['period_end'] ?? '');
             if ($key === '') {
                 $key = 'table1';
             }
@@ -465,46 +467,13 @@ if (!class_exists('DashD_Api_Read_Service')) {
             $periods_sql .= " ORDER BY r.data_year DESC, r.data_quarter DESC";
             $period_rows = $wpdb->get_results($wpdb->prepare($periods_sql, ...$periods_args));
 
-            $year_quarters = [];
-            $latest = ['year' => null, 'quarter' => null];
-            foreach ($period_rows as $row) {
-                $year = (string) ($row->data_year ?? '');
-                $quarter = self::normalize_quarter((string) ($row->data_quarter ?? ''));
-                if ($year === '' || $quarter === '') {
-                    continue;
-                }
-                if (!isset($year_quarters[$year])) {
-                    $year_quarters[$year] = [];
-                }
-                if (!in_array($quarter, $year_quarters[$year], true)) {
-                    $year_quarters[$year][] = $quarter;
-                }
-            }
-
-            foreach ($year_quarters as $year => $q_list) {
-                if (in_array('Q4', $q_list, true)) {
-                    $year_quarters[$year] = ['Q4'];
-                    continue;
-                }
-                usort($q_list, static function ($a, $b) {
-                    return self::quarter_rank((string) $b) <=> self::quarter_rank((string) $a);
-                });
-                $year_quarters[$year] = array_values($q_list);
-            }
-
-            $display_periods_desc = self::build_display_periods($period_rows, 'desc');
-            if (!empty($display_periods_desc[0])) {
-                $latest = [
-                    'year' => (string) $display_periods_desc[0]['year'],
-                    'quarter' => (string) $display_periods_desc[0]['quarter'],
-                ];
-            }
+            $controls = DashD_Period_Model::controls((array) $period_rows);
 
             $data = [
                 'years' => $years,
                 'quarters' => $quarters,
-                'year_quarters' => $year_quarters,
-                'latest' => $latest,
+                'year_quarters' => $controls['year_quarters'],
+                'latest' => $controls['latest'],
                 'period_model' => 'annual_q4_or_quarters',
             ];
 
@@ -679,61 +648,6 @@ if (!class_exists('DashD_Api_Read_Service')) {
         }
 
         /**
-         * @param mixed $start_raw
-         * @param mixed $end_raw
-         * @return array{start:?array{year:int,quarter:string,rank:int,key:string},end:?array{year:int,quarter:string,rank:int,key:string},start_key:string,end_key:string}
-         */
-        private static function normalize_period_range($start_raw, $end_raw) {
-            $start = self::normalize_period_bound($start_raw);
-            $end = self::normalize_period_bound($end_raw);
-
-            if (is_array($start) && is_array($end) && $start['rank'] > $end['rank']) {
-                [$start, $end] = [$end, $start];
-            }
-
-            return [
-                'start' => $start,
-                'end' => $end,
-                'start_key' => is_array($start) ? $start['key'] : '',
-                'end_key' => is_array($end) ? $end['key'] : '',
-            ];
-        }
-
-        /**
-         * @param mixed $value
-         * @return array{year:int,quarter:string,rank:int,key:string}|null
-         */
-        private static function normalize_period_bound($value) {
-            $value = strtoupper(trim((string) (is_scalar($value) ? $value : '')));
-            if ($value === '') {
-                return null;
-            }
-
-            if (preg_match('/^(\d{4})[-_\s]?(Q[1-4])$/', $value, $matches) !== 1
-                && preg_match('/^(Q[1-4])[-_\s]?(\d{4})$/', $value, $matches) === 1) {
-                $matches = [$matches[0], $matches[2], $matches[1]];
-            }
-
-            if (empty($matches[1]) || empty($matches[2])) {
-                return null;
-            }
-
-            $year = (int) $matches[1];
-            $quarter = self::normalize_quarter((string) $matches[2]);
-            if ($year <= 0 || $quarter === '') {
-                return null;
-            }
-
-            $rank = ($year * 10) + self::quarter_rank($quarter);
-            return [
-                'year' => $year,
-                'quarter' => $quarter,
-                'rank' => $rank,
-                'key' => sprintf('%d-%s', $year, $quarter),
-            ];
-        }
-
-        /**
          * @param array<string,mixed> $range
          * @return array{0:string,1:array<int,mixed>}
          */
@@ -766,74 +680,6 @@ if (!class_exists('DashD_Api_Read_Service')) {
         }
 
         /**
-         * Convert raw quarter rows into chart/display periods.
-         * A year with Q4 is considered completed and all available quarters are summed into one annual point.
-         *
-         * @param array<int,object> $period_rows
-         * @param string            $direction
-         * @return array<int,array<string,mixed>>
-         */
-        private static function build_display_periods($period_rows, $direction = 'asc') {
-            $by_year = [];
-            foreach ((array) $period_rows as $row) {
-                $year = (int) ($row->data_year ?? 0);
-                $quarter = self::normalize_quarter((string) ($row->data_quarter ?? ''));
-                if ($year <= 0 || $quarter === '') {
-                    continue;
-                }
-                if (!isset($by_year[$year])) {
-                    $by_year[$year] = [];
-                }
-                $by_year[$year][$quarter] = true;
-            }
-
-            $years = array_keys($by_year);
-            sort($years, SORT_NUMERIC);
-            if ($direction === 'desc') {
-                $years = array_reverse($years);
-            }
-
-            $display_periods = [];
-            foreach ($years as $year) {
-                $quarters = array_keys($by_year[$year]);
-                usort($quarters, static function ($a, $b) use ($direction) {
-                    $rank_a = self::quarter_rank((string) $a);
-                    $rank_b = self::quarter_rank((string) $b);
-                    return $direction === 'desc' ? ($rank_b <=> $rank_a) : ($rank_a <=> $rank_b);
-                });
-
-                if (isset($by_year[$year]['Q4'])) {
-                    $source_keys = [];
-                    foreach ($quarters as $quarter) {
-                        $source_keys[] = self::period_source_key((int) $year, (string) $quarter);
-                    }
-                    $display_periods[] = [
-                        'label' => (string) $year,
-                        'type' => 'annual',
-                        'year' => (int) $year,
-                        'quarter' => 'Q4',
-                        'source_key' => self::period_source_key((int) $year, 'Q4'),
-                        'source_keys' => $source_keys,
-                    ];
-                    continue;
-                }
-
-                foreach ($quarters as $quarter) {
-                    $display_periods[] = [
-                        'label' => $quarter . ' ' . $year,
-                        'type' => 'quarter',
-                        'year' => (int) $year,
-                        'quarter' => (string) $quarter,
-                        'source_key' => self::period_source_key((int) $year, (string) $quarter),
-                        'source_keys' => [self::period_source_key((int) $year, (string) $quarter)],
-                    ];
-                }
-            }
-
-            return $display_periods;
-        }
-
-        /**
          * Resolve raw quarters that should be aggregated for a requested display period.
          *
          * @param string                         $key
@@ -845,10 +691,7 @@ if (!class_exists('DashD_Api_Read_Service')) {
         private static function resolve_period_query_quarters($key, array $indicator_specs, $year, $quarter) {
             global $wpdb;
 
-            $quarter = self::normalize_quarter((string) $quarter);
-            if ($quarter === '') {
-                $quarter = 'Q4';
-            }
+            $quarter = DashD_Period_Model::quarters_for($quarter, [])[0];
             $year = (int) $year;
             if ($year <= 0 || $quarter !== 'Q4') {
                 return [$quarter];
@@ -871,52 +714,7 @@ if (!class_exists('DashD_Api_Read_Service')) {
             }
 
             $rows = $wpdb->get_col($wpdb->prepare($sql, ...$args));
-            $quarters = [];
-            foreach ((array) $rows as $row_quarter) {
-                $normalized = self::normalize_quarter((string) $row_quarter);
-                if ($normalized !== '' && !in_array($normalized, $quarters, true)) {
-                    $quarters[] = $normalized;
-                }
-            }
-
-            if (!in_array('Q4', $quarters, true)) {
-                return [$quarter];
-            }
-
-            usort($quarters, static function ($a, $b) {
-                return self::quarter_rank((string) $a) <=> self::quarter_rank((string) $b);
-            });
-
-            return !empty($quarters) ? array_values($quarters) : [$quarter];
-        }
-
-        /**
-         * @param int    $year
-         * @param string $quarter
-         * @return string
-         */
-        private static function period_source_key($year, $quarter) {
-            $quarter = self::normalize_quarter((string) $quarter);
-            return $quarter !== '' ? $quarter . ' ' . (int) $year : '';
-        }
-
-        /**
-         * @param string $quarter
-         * @return string
-         */
-        private static function normalize_quarter($quarter) {
-            $quarter = strtoupper(trim((string) $quarter));
-            return in_array($quarter, ['Q1', 'Q2', 'Q3', 'Q4'], true) ? $quarter : '';
-        }
-
-        /**
-         * @param string $quarter
-         * @return int
-         */
-        private static function quarter_rank($quarter) {
-            $rank = ['Q1' => 1, 'Q2' => 2, 'Q3' => 3, 'Q4' => 4];
-            $quarter = self::normalize_quarter((string) $quarter);
-            return $rank[$quarter] ?? 0;
+            return DashD_Period_Model::quarters_for($quarter, (array) $rows);
         }
     }
 }

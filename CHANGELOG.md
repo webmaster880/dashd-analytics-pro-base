@@ -2,6 +2,97 @@
 
 All notable changes to this project are documented in this file.
 
+## [11.10.7-beta.9] - 2026-12-30
+
+- PDF-04: enable FlateDecode compression in jsPDF (`compress: true`) and `'FAST'`
+  PNG image compression for chart and logo assets, reducing downloaded Stage PDF
+  size from ~6.1 MB to ~150–250 KB at full print sharpness.
+- Cap rasterized site logo dimensions to 600 px on an opaque white background to
+  eliminate unnecessary uncompressed alpha masks in generated PDFs.
+- Harden the Stage Playwright smoke test to wait for `load` and the target
+  widget chart before triggering PDF export.
+
+## [11.10.7-beta.8] - 2026-12-30
+
+- PDF-01 – PDF-03: replace the DOM screenshot PDF export with a dedicated A4
+  Portrait Report Model and jsPDF renderer (`assets/widget-pdf-report.js`)
+  producing selectable text and identical output on desktop and mobile.
+- Capture charts on a fixed-size light print canvas without mutating widget DOM
+  or live dark-mode themes; preserve email-gate, concurrency guard and button
+  restoration.
+- Add site-local `PDF Branding` fields for `Report Brand Title` (replacing the
+  hardcoded header) and optional YoY / QoQ percentage change sublines in PDF
+  matrix tables.
+- Display a 3-column metadata strip (Displayed Period, Chart View, record-based
+  Last updated), whole-block table placement (page 1 if it fits, otherwise page 2
+  with repeated headers on page 3+) and a vertical-divided `Total` column.
+- Bundle static **Noto Sans** TTF fonts (`NotoSans`, `NotoSansArmenian`,
+  `NotoSansGeorgian`, SIL OFL 1.1) with lazy loading, memory caching and
+  mixed-script run routing across `en`, `uk`, `hy`, `ka` and `ro`.
+- Add 109 Node/jsPDF PDF regressions (`bin/smoke-pdf-report.js`) and extend the
+  Stage Playwright smoke test to validate downloaded `%PDF-` bytes.
+
+## [11.10.7-beta.7] - 2026-12-30
+
+- T4: add an external-Playwright Stage browser smoke test for desktop and
+  mobile theme isolation, widget disposal/remount and PDF download.
+- Document how to run the test without adding browser dependencies to the plugin.
+- Verified the installed Stage candidate at desktop and mobile sizes. Retained
+  Playwright and Chromium in the personal Codex browser-tools directory.
+
+## [11.10.7-beta.6] - 2026-12-29
+
+- T3: dispose removed widgets, disconnect theme observers, cancel scheduled
+  callbacks and destroy chart and sparkline instances.
+- Remount reinserted widget elements and ignore stale asynchronous responses.
+- Stage verified removal, remount, repeated initialization and dark-mode changes
+  with seven live charts and no chart retained on the detached canvas.
+
+## [11.10.7-beta.5] - 2026-12-29
+
+- T2: isolate chart text, grid and border colors in per-instance options instead
+  of mutating global Chart.js defaults.
+- Redraw on actual dark-mode transitions, not unrelated document class changes.
+
+## [11.10.7-beta.4] - 2026-12-29
+
+- T1: restore widget DOM and the export button in a finally block even when
+  PDF preparation fails before capture. Preserve header nodes and legend styles.
+- Prevent overlapping PDF exports per widget. Stage verified injected preparation
+  and capture failures, double-click protection and a successful PDF download.
+- Continue the Stage-only architecture work; Chart.js isolation, widget lifecycle
+  and broader browser regression coverage remain separate tickets.
+
+## [11.10.7-beta.3] - 2026-12-29
+
+- Split the widget renderer into a view, per-widget controller, chart/table
+  rendering and PDF export partials.
+- Preserve the existing closure state, PHP translations, script queue and AJAX
+  preview behavior without changing saved widgets or database schemas.
+- Stage-only candidate on `feature/shared-chart-configuration`; Production is
+  not part of this change.
+- Verified four rendered HTML snapshots against the previous implementation on
+  Stage, seven dashboard charts and a PDF download.
+
+## [11.10.7-beta.2] - 2026-12-29
+
+- Stage-only period-model extraction on `feature/shared-chart-configuration`; stable Production remains 11.10.6.
+- Moved range normalization, annual/quarterly display planning, annual summation-quarter selection and latest-period controls into a database-free module shared by both read methods.
+- Preserved Q4-only annual values, quarterly sums for completed years, separate incomplete-year quarters, range behavior, zero/negative values and existing response formats.
+- Kept SQL, publication checks before cache reads, source/indicator filtering, caching and record-date handling in the existing read adapter. No database or saved-widget migration.
+- Added exhaustive period-model regressions and temporary-table API checks for sums, gaps, selected indicators, multiple sources, negative/zero values, latest periods and reversed ranges.
+- Stage validation matched 360 explicitly uncached old/new responses across five sites, existing saved chart/content snapshots and seven rendered dashboard charts on desktop/mobile. Production remained unchanged.
+
+## [11.10.7-beta.1] - 2026-12-29
+
+- Stage-only chart configuration refactor on `feature/shared-chart-configuration`; production release remains 11.10.6.
+- Centralized chart defaults, preset values and normalization behind one shared module used by the renderer and builder adapters.
+- Preserved existing builder field names, saved palette formats, legacy source fallback, switch defaults and shortcode date escaping without a content migration.
+- Unified HEX validation, including four-digit alpha colors accepted by builders but previously discarded by the renderer.
+- Added database-free configuration and actual-builder-entrypoint regressions; existing YOOtheme Advanced controls remain intact.
+- Verified actual Stage save/reopen cycles in YOOtheme Pro and Gutenberg with custom/preset palettes and saved chart settings; Elementor remains deferred by request.
+- Fixed YOOtheme native RGB/RGBA color-picker serialization dropping alpha colors and shifting subsequent country colors. Values are converted to validated HEX without rewriting saved widgets.
+
 ## [11.10.6] - 2026-12-20
 
 - Completed the four Loco Translate catalogs and regenerated their MO files.

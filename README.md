@@ -5,11 +5,166 @@ DashD Analytics Pro Engine — WordPress-плагин для импорта, н�
 ## Version Info
 
 - Stable version: `11.10.6`
+- Stage candidate: `11.10.7-beta.9`, branch `feature/shared-chart-configuration`. Not a production release.
 - Plugin file: `dashd-analytics-pro.php`
 - PHP: `7.4+`
 - WordPress: `6.4+`
 
 ---
+
+## План развития
+
+[PDF-отчёты и обновление данных из Excel](docs/pdf-excel-roadmap.md): тикеты,
+зависимости, критерии готовности и порядок выполнения. Направление PDF (`PDF-01`–`PDF-04`)
+реализовано и проверяется в Stage-кандидате `11.10.7-beta.9`;
+реализация Excel пока не начата.
+
+## A4 PDF Report Engine (Stage Candidate)
+
+`assets/widget-pdf-report.js` separates A4 Portrait report modeling and jsPDF
+rendering from the live widget DOM. Charts are captured on a fixed-size light
+offscreen print canvas so mobile and desktop exports produce identical A4 PDFs
+without changing dark mode or mutating widget controls.
+
+- Site-local `PDF Branding` adds optional `Report Brand Title` (removing the
+  hardcoded report header) and a toggle for muted year-over-year / quarter-over-quarter
+  percentage changes beneath country and `Total` values.
+- Metadata above the chart shows Displayed Period (matching the active chart),
+  Chart View and record-based `Last updated` (without a redundant Countries column).
+- Tables use the matrix layout with a tinted `Total` column, no sparklines, and
+  whole-block placement (below the chart on page 1 when it fits, or moved cleanly
+  to page 2 with repeated headers on page 3+).
+- Bundled static **Noto Sans** TTF fonts (`assets/vendors/fonts/`: `NotoSans`,
+  `NotoSansArmenian`, `NotoSansGeorgian`, Regular + Bold, SIL OFL 1.1) are loaded
+  lazily and cached in memory with mixed-script run routing for `en`, `uk`, `hy`,
+  `ka` and `ro`.
+
+Run database-free PDF regressions with:
+
+```sh
+node bin/smoke-pdf-report.js
+```
+
+## Widget Renderer Structure
+
+`includes/widget-renderer.php` prepares widget settings and queues the boot
+script. The `includes/widget/` partials separate the HTML view, widget
+controller, chart/table rendering and PDF export. The PHP partials are included
+inside the original per-widget JavaScript closure so translations, unique IDs,
+AJAX previews and existing builder script loading keep their previous behavior.
+They are not standalone JavaScript entry points. No saved widget changes are
+required. Production is outside this Stage-only refactor.
+
+Stage validation matched four normalized AJAX render snapshots against the
+previous implementation. The Ukraine dashboard rendered seven charts and
+downloaded a PDF without browser console errors.
+
+PDF export now restores the widget after both preparation and capture failures.
+The export button, original header nodes, legend styles and temporary capture
+elements are restored in a `finally` block. A per-widget guard prevents
+overlapping exports.
+
+Chart theme colors are set per instance. The widget observes dark-mode class
+changes without modifying global Chart.js defaults or redrawing on unrelated
+class changes.
+
+### Browser regression smoke test
+
+The Stage-only browser smoke test checks desktop and mobile chart rendering,
+theme isolation, removal/remount and PDF download. Install Playwright and its
+Chromium browser outside the repository, then run:
+
+```bash
+PLAYWRIGHT_MODULE=/absolute/path/to/node_modules/playwright \
+  node bin/smoke-widget-browser.cjs https://ukraine.stage.eu4business-ebrdcreditline.wss-develope.uk/dashboard/
+```
+
+Use `PLAYWRIGHT_BROWSERS_PATH` if the browser is installed in a custom
+directory. The test accepts only the Stage hostname and does not change site
+content or settings.
+
+On the development Mac, the reusable installation is outside the project:
+
+```bash
+PLAYWRIGHT_BROWSERS_PATH="$HOME/.codex/browser-tools/playwright-browsers" \
+PLAYWRIGHT_MODULE="$HOME/.codex/browser-tools/node_modules/playwright" \
+  node bin/smoke-widget-browser.cjs https://ukraine.stage.eu4business-ebrdcreditline.wss-develope.uk/dashboard/
+```
+
+Stage verification passed at 1440x900 and 393x851.
+
+Widget lifecycle cleanup disconnects the theme observer, cancels scheduled
+widget callbacks and destroys charts when a widget is removed. Reconnecting
+the same element mounts it again. Shared network requests are not cancelled;
+late responses from disposed instances are ignored.
+
+## Shared Chart Configuration (Stage Candidate)
+
+`includes/chart-configuration.php` owns chart defaults, preset colors, switch values,
+period bounds and country ordering. Constructor presets, Elementor, Gutenberg,
+YOOtheme and the frontend renderer consume these shared rules. Builder-specific
+storage formats remain adapters; saved pages and widget settings are not rewritten.
+
+- Existing shortcode attributes and legacy source fallback remain supported.
+- Saved YOOtheme raw-HEX presets, text palettes and five color pickers retain their precedence.
+- Empty Elementor switches remain off, while missing newer warning/negative-value switches retain their defaults.
+- Gutenberg keeps its existing attribute names and legacy/custom palette modes.
+- HEX colors accept 3, 4, 6 or 8 digits, with or without `#`; four-digit colors now reach the chart intact.
+- YOOtheme native `rgb()`/`rgba()` picker values are converted to HEX before palette validation, preserving alpha and country order.
+- Default country color bindings and custom palette country ordering are unchanged.
+- Date formats remain raw until escaped for shortcode transport and validated by the renderer.
+- Source publication, shared-data ownership, date formatting and analytical reads are not changed.
+
+Stage interactive QA passed save/reopen cycles in YOOtheme Pro and Gutenberg for
+custom and preset palettes, multiple indicators, switches, periods and date formats.
+Elementor interactive QA is deferred: it is not installed on Stage and was not
+installed for this test. See `docs/qa/chart-configuration-stage.md` for scope and limits.
+
+Run database-free regressions with:
+
+```sh
+php bin/smoke-chart-configuration.php
+php bin/smoke-chart-builders.php
+php bin/smoke-yootheme.php
+```
+
+YOOtheme defaults now live in the PHP element definition and derive from the shared
+module; checkbox and multiple-selection types remain native to YOOtheme.
+Do not run a stable release build/push from this branch. Package this prerelease
+with `./build.sh` without bump/publish options and deploy the runtime ZIP to Stage only.
+
+## Shared Period Model (Stage Candidate)
+
+`includes/period-model.php` owns annual/quarterly display rules independently of
+WordPress and the database. Both data-reading methods use `DashD_Period_Model`
+for range bounds, display periods, summation-quarter selection and latest-period
+controls. SQL, authorization, source/indicator scoping, caching, record dates and
+the public response format remain in the existing read adapter.
+
+- A year with only Q4 is an annual value. If Q4 and other quarters are present,
+  the available quarterly values are summed into the annual point.
+- Without Q4, each available quarter remains a separate point, even for an older
+  calendar year. Completion is inferred from available data, not the server date.
+- Only authorized, selected source/indicator rows within the requested range
+  determine display periods. Reversed range bounds are swapped as before.
+- A range excluding Q4 displays separate quarters. A range including Q4 sums only
+  values inside that range. Missing quarters are not synthesized.
+- Zero and negative values retain their existing signed arithmetic. Presentation
+  settings for hiding negatives/warnings are unchanged.
+- Period discovery, history and single-period reads share the same annual rule.
+  Existing cross-country/indicator grouping and zero-fill behavior are preserved;
+  the model does not infer missing values or grant publication permissions.
+
+Database-free checks: `php bin/smoke-period-model.php`.
+Isolated SQL checks on Stage, using temporary tables only:
+
+```sh
+wp --path=/path/to/stage --url=https://stage.example.com --skip-plugins --skip-themes eval-file /private/checkout/bin/smoke-period-api.php
+```
+
+Developer tests remain outside the installed runtime ZIP. Architectural rationale
+and Stage evidence are in `docs/adr/0002-shared-period-model.md` and
+`docs/qa/period-model-stage.md`. No saved-widget or database migration is required.
 
 ## What The Plugin Does
 

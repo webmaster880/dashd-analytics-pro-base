@@ -16,14 +16,17 @@ function dashd_admin_constructor_page() {
         ? dashd_integration_get_indicator_options()
         : [];
     
+    $presets = DashD_Chart_Configuration::presets();
     $palettes = [
-        'blue'    => ['label' => __('Professional Blue', 'dashd-analytics-pro'), 'colors' => ['#1e87f0','#3e95cd','#7ebae6','#a5d2f3','#58595B']],
-        'emerald' => ['label' => __('Emerald Nature', 'dashd-analytics-pro'),    'colors' => ['#10b981','#34d399','#6ee7b7','#a7f3d0','#064e3b']],
-        'sunset'  => ['label' => __('Sunset Warmth', 'dashd-analytics-pro'),     'colors' => ['#f59e0b','#fbbf24','#fcd34d','#fde68a','#78350f']],
-        'vibrant' => ['label' => __('Vibrant Mix', 'dashd-analytics-pro'),       'colors' => ['#ec4899','#8b5cf6','#3b82f6','#10b981','#f59e0b']],
-        'dashd_default' => ['label' => __('DashD Default', 'dashd-analytics-pro'),'colors' => ['#336DFF','#AF9BE2','#3B82F6','#BEE00F','#7FD3F7']]
+        'blue' => ['label' => __('Professional Blue', 'dashd-analytics-pro'), 'preset' => 'professional_blue'],
+        'emerald' => ['label' => __('Emerald Nature', 'dashd-analytics-pro'), 'preset' => 'emerald_nature'],
+        'sunset' => ['label' => __('Sunset Warmth', 'dashd-analytics-pro'), 'preset' => 'sunset_warmth'],
+        'vibrant' => ['label' => __('Vibrant Mix', 'dashd-analytics-pro'), 'preset' => 'vibrant_mix'],
+        'dashd_default' => ['label' => __('DashD Default', 'dashd-analytics-pro'), 'preset' => 'dashd_default'],
     ];
-    $default_palette = ['#336DFF','#AF9BE2','#3B82F6','#BEE00F','#7FD3F7'];
+    foreach ($palettes as &$palette) $palette['colors'] = array_map('trim', explode(',', $presets[$palette['preset']]));
+    unset($palette);
+    $default_palette = array_map('trim', explode(',', $presets['dashd_default']));
     $period_options = function_exists('dashd_integration_get_period_options')
         ? dashd_integration_get_period_options()
         : [];
@@ -200,6 +203,14 @@ function dashd_admin_constructor_page() {
             loading: "<?php echo esc_js(__('Loading preview...', 'dashd-analytics-pro')); ?>"
         };
         const previewNonce = "<?php echo esc_js(wp_create_nonce('dashd_render_preview')); ?>";
+        const chartDefaults = <?php echo wp_json_encode(DashD_Chart_Configuration::defaults()); ?>;
+        // Country order and initial indicator/preset selection are Constructor-specific.
+        ['mode', 'scale', 'gated', 'bar_orientation', 'bar_stacked', 'last_update_month_case'].forEach((name) => {
+            document.getElementById(`c_${name}`).value = chartDefaults[name];
+        });
+        ['show_view_toggle', 'show_scale_toggle', 'show_periods', 'show_data_warnings', 'show_negative_values'].forEach((name) => {
+            document.getElementById(`c_${name}`).checked = chartDefaults[name] === 'true';
+        });
 
         function getColorsString() {
             const preset = document.getElementById('c_presets');

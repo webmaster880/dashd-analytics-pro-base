@@ -7,6 +7,7 @@
     const { InspectorControls } = wp.blockEditor || wp.editor;
     const { PanelBody, SelectControl, TextControl, ToggleControl } = wp.components;
     const ServerSideRender = wp.serverSideRender;
+    const defaults = dashdBlocksInfo.defaults;
 
     registerBlockType('dashd/analytics-widget', {
         title: 'Analytics Pro Dashboard',
@@ -65,7 +66,7 @@
                         }),
                         el(SelectControl, {
                             label: 'Bar Orientation',
-                            value: attributes.bar_orientation || 'horizontal',
+                            value: attributes.bar_orientation || defaults.bar_orientation,
                             options: [
                                 { label: 'Horizontal', value: 'horizontal' },
                                 { label: 'Vertical', value: 'vertical' }
@@ -74,7 +75,7 @@
                         }),
                         el(SelectControl, {
                             label: 'Bar Type',
-                            value: attributes.bar_stacked || 'true',
+                            value: attributes.bar_stacked || defaults.bar_stacked,
                             options: [
                                 { label: 'Stacked', value: 'true' },
                                 { label: 'Normal', value: 'false' }
@@ -153,7 +154,7 @@
                         }),
                         el(SelectControl, {
                             label: 'Color Palette',
-                            value: attributes.palette_mode || 'legacy',
+                            value: attributes.palette_mode || defaults.palette_mode,
                             options: [
                                 { label: 'Saved Colors (Existing Blocks)', value: 'legacy' },
                                 { label: 'DashD Default', value: 'dashd_default' },
