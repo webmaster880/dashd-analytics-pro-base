@@ -133,7 +133,25 @@ function dashd_admin_settings_page() {
             <div class="notice notice-error is-dismissible"><p><?php esc_html_e('Failed to save date format. Please try again.', 'dashd-analytics-pro'); ?></p></div>
         <?php endif; ?>
         <?php if ($status === 'excel_validated'): ?>
-            <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Excel validation and change preview completed (read-only). Review the calculated deltas below.', 'dashd-analytics-pro'); ?></p></div>
+            <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Excel validation and change preview completed (read-only). Review the calculated deltas below and click Apply when ready.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_applied'): ?>
+            <div class="notice notice-success is-dismissible"><p><strong><?php esc_html_e('Excel import applied atomically.', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('Calculated indicators and network caches have been refreshed.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_apply_failed'): ?>
+            <div class="notice notice-error is-dismissible"><p><strong><?php esc_html_e('Excel import failed:', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('No partial data was written. See details below.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_stale'): ?>
+            <div class="notice notice-warning is-dismissible"><p><strong><?php esc_html_e('Preview expired / stale:', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('Database data changed after preview generation. Re-check the preview before applying.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_sync_busy'): ?>
+            <div class="notice notice-warning is-dismissible"><p><?php esc_html_e('Network synchronization or another Excel import is currently running. Please retry shortly.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_rolled_back'): ?>
+            <div class="notice notice-success is-dismissible"><p><strong><?php esc_html_e('Excel import rolled back.', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('Affected records, calculated indicators, and network caches have been restored.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_rollback_conflict'): ?>
+            <div class="notice notice-error is-dismissible"><p><strong><?php esc_html_e('Rollback blocked to protect newer edits:', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('Some affected records were changed after this import. See conflict details below.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_rollback_failed'): ?>
+            <div class="notice notice-error is-dismissible"><p><?php esc_html_e('Rollback failed. See details below.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_history_cleaned'): ?>
+            <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Excel import history cleanup completed. Analytical data records were not modified.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_source_modes_saved'): ?>
+            <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Source update modes (Excel vs CSV/API) saved.', 'dashd-analytics-pro'); ?></p></div>
         <?php elseif ($status === 'excel_already_imported'): ?>
             <div class="notice notice-info is-dismissible"><p><strong><?php esc_html_e('Already imported:', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('The uploaded data matches existing database records with no changes. Nothing needs to be imported.', 'dashd-analytics-pro'); ?></p></div>
         <?php elseif ($status === 'excel_preview_refreshed'): ?>

@@ -14,7 +14,7 @@ function dashd_network_owner_id() {
 }
 
 function dashd_network_tables() {
-    return ['settings', 'countries', 'indicators', 'data_records', 'snapshots'];
+    return ['settings', 'countries', 'indicators', 'data_records', 'snapshots', 'excel_imports'];
 }
 
 function dashd_network_table($suffix) {
@@ -93,7 +93,9 @@ function dashd_register_shared_data_guards() {
         'dashd_add_source', 'dashd_update_source', 'dashd_delete_source',
         'dashd_export_csv', 'dashd_import_csv', 'dashd_export_raw_data', 'dashd_import_raw_data',
         'dashd_manual_sync', 'dashd_save_auto_sync', 'dashd_export_sync_logs', 'dashd_clear_sync_logs',
-        'dashd_publish_source', 'dashd_excel_validate', 'dashd_excel_refresh_preview', 'dashd_excel_save_mapping',
+        'dashd_publish_source', 'dashd_excel_validate', 'dashd_excel_refresh_preview',
+        'dashd_excel_apply', 'dashd_excel_rollback', 'dashd_excel_cleanup_history',
+        'dashd_excel_save_source_modes', 'dashd_excel_save_mapping',
     ] as $action) {
         add_action('admin_post_' . $action, 'dashd_require_shared_data_access', 0, 0);
     }

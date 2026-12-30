@@ -159,10 +159,54 @@ function dashd_init_analytical_db() {
     dbDelta($sql_leads);
     dbDelta($sql_snapshots);
 
+    dashd_ensure_excel_imports_table();
     dashd_ensure_required_columns();
     if (dashd_ensure_record_date_datetime()) {
         update_option('dashd_db_schema_version', dashd_get_schema_target_version());
     }
+}
+
+function dashd_ensure_excel_imports_table() {
+    global $wpdb;
+    if (!isset($wpdb)) {
+        return false;
+    }
+    $table_name = function_exists('dashd_table') ? dashd_table('excel_imports') : "{$wpdb->prefix}dashd_excel_imports";
+    if (dashd_table_exists($table_name)) {
+        return true;
+    }
+    $charset_collate = $wpdb->get_charset_collate();
+    require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+    $sql = "CREATE TABLE {$table_name} (
+        id bigint(20) NOT NULL AUTO_INCREMENT,
+        status varchar(30) NOT NULL DEFAULT 'applied',
+        data_year int(4) NOT NULL DEFAULT 0,
+        data_quarter varchar(10) NOT NULL DEFAULT '',
+        file_name varchar(255) NOT NULL DEFAULT '',
+        file_sha256 varchar(64) NOT NULL DEFAULT '',
+        file_token varchar(64) NOT NULL DEFAULT '',
+        author_id bigint(20) NOT NULL DEFAULT 0,
+        author_login varchar(100) NOT NULL DEFAULT '',
+        baseline_revision varchar(64) NOT NULL DEFAULT '',
+        after_revision varchar(64) NOT NULL DEFAULT '',
+        source_keys text NOT NULL,
+        records_new int(11) NOT NULL DEFAULT 0,
+        records_updated int(11) NOT NULL DEFAULT 0,
+        records_unchanged int(11) NOT NULL DEFAULT 0,
+        before_snapshot longtext NOT NULL,
+        after_snapshot longtext NOT NULL,
+        cumulative_snapshot longtext NOT NULL,
+        error_message text NOT NULL,
+        imported_at datetime NOT NULL,
+        rolled_back_at datetime DEFAULT NULL,
+        rolled_back_by bigint(20) DEFAULT NULL,
+        rolled_back_by_login varchar(100) DEFAULT NULL,
+        PRIMARY KEY  (id),
+        KEY status_period (status, data_year, data_quarter),
+        KEY imported_at (imported_at)
+    ) {$charset_collate};";
+    dbDelta($sql);
+    return dashd_table_exists($table_name);
 }
 
 function dashd_maybe_upgrade_db_schema() {
