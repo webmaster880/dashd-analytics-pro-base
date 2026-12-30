@@ -516,8 +516,12 @@ require_once DASHD_PATH . 'includes/services/class-dashd-lead-notifier-service.p
 require_once DASHD_PATH . 'includes/services/class-dashd-lead-capture-service.php';
 require_once DASHD_PATH . 'includes/services/class-dashd-sync-dictionary-service.php';
 require_once DASHD_PATH . 'includes/services/class-dashd-sync-source-record-store.php';
+require_once DASHD_PATH . 'includes/services/class-dashd-xlsx-reader.php';
+require_once DASHD_PATH . 'includes/services/class-dashd-excel-storage.php';
+require_once DASHD_PATH . 'includes/services/class-dashd-excel-validator.php';
 require_once DASHD_PATH . 'includes/sync-engine.php';
 require_once DASHD_PATH . 'includes/admin-ui.php';
+require_once DASHD_PATH . 'includes/admin-excel-import.php';
 require_once DASHD_PATH . 'includes/admin-settings.php';
 require_once DASHD_PATH . 'includes/admin-display-settings.php';
 require_once DASHD_PATH . 'includes/integration-helpers.php';

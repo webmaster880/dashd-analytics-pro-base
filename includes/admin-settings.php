@@ -132,6 +132,13 @@ function dashd_admin_settings_page() {
         <?php elseif ($status === 'display_failed'): ?>
             <div class="notice notice-error is-dismissible"><p><?php esc_html_e('Failed to save date format. Please try again.', 'dashd-analytics-pro'); ?></p></div>
         <?php endif; ?>
+        <?php if ($status === 'excel_validated'): ?>
+            <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Excel validation passed (read-only). Review the parsed values below.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_invalid'): ?>
+            <div class="notice notice-error is-dismissible"><p><?php esc_html_e('Excel validation found errors. No analytical data was changed.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_mapping_saved'): ?>
+            <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Excel indicator label aliases saved.', 'dashd-analytics-pro'); ?></p></div>
+        <?php endif; ?>
 
         <?php if (dashd_network_owner_id()): ?>
             <div class="notice notice-info inline"><p><?php esc_html_e('Charts use the shared network data. A network administrator manages sources and synchronization on the designated data site.', 'dashd-analytics-pro'); ?></p></div>
@@ -139,6 +146,7 @@ function dashd_admin_settings_page() {
         <h2 class="nav-tab-wrapper">
             <?php if ($can_manage_data): ?>
             <a href="?page=dashd-settings&tab=sources" class="nav-tab <?php echo $active_tab == 'sources' ? 'nav-tab-active' : ''; ?>"><?php esc_html_e('Data Sources & Raw Data', 'dashd-analytics-pro'); ?></a>
+            <a href="?page=dashd-settings&tab=excel_import" class="nav-tab <?php echo $active_tab == 'excel_import' ? 'nav-tab-active' : ''; ?>" style="color:#0f766e;"><?php esc_html_e('Excel Import', 'dashd-analytics-pro'); ?></a>
             <a href="?page=dashd-settings&tab=countries" class="nav-tab <?php echo $active_tab == 'countries' ? 'nav-tab-active' : ''; ?>"><?php esc_html_e('Countries Translation', 'dashd-analytics-pro'); ?></a>
             <a href="?page=dashd-settings&tab=indicators" class="nav-tab <?php echo $active_tab == 'indicators' ? 'nav-tab-active' : ''; ?>"><?php esc_html_e('Indicators Translation', 'dashd-analytics-pro'); ?></a>
             <?php endif; ?>
@@ -150,7 +158,7 @@ function dashd_admin_settings_page() {
             <?php endif; ?>
         </h2>
 
-        <?php if (!in_array($active_tab, ['branding', 'leads', 'display', 'logs'], true)): ?>
+        <?php if (!in_array($active_tab, ['branding', 'leads', 'display', 'logs', 'excel_import'], true)): ?>
         <div class="dashd-toolbar">
             <div class="dashd-toolbar-group">
                 <p class="dashd-toolbar-title"><?php esc_html_e('Dictionaries Actions:', 'dashd-analytics-pro'); ?></p>
@@ -184,6 +192,8 @@ function dashd_admin_settings_page() {
                 dashd_render_lang_table('dashd_countries', __('Manage Country Names', 'dashd-analytics-pro'));
             } elseif ($active_tab === 'indicators') {
                 dashd_render_lang_table('dashd_indicators', __('Manage Indicator Names', 'dashd-analytics-pro'));
+            } elseif ($active_tab === 'excel_import') {
+                dashd_render_excel_import_tab();
             } elseif ($active_tab === 'branding') {
                 dashd_render_branding_tab();
             } elseif ($active_tab === 'leads') {
