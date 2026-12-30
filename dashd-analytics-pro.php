@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DashD Analytics Pro Engine
  * Description: Реляционная система. Добавлена поддержка локализации (.mo/.po файлов).
- * Version: 11.10.7-beta.9
+ * Version: 11.10.7
  * Text Domain: dashd-analytics-pro
  * Domain Path: /languages
  * Author: Yury Vdovychenko
@@ -15,7 +15,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('DASHD_VERSION', '11.10.7-beta.9');
+define('DASHD_VERSION', '11.10.7');
 define('DASHD_DB_SCHEMA_VERSION', '11.0.8');
 define('DASHD_FILE', __FILE__);
 define('DASHD_PATH', plugin_dir_path(__FILE__));

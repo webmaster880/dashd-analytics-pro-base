@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [11.10.7] - 2026-12-30
+
+- Promoted the Stage-verified `11.10.7-beta.1` – `11.10.7-beta.9` release to `main` and Production:
+  - **Shared Chart Configuration (`includes/chart-configuration.php`):** unified chart defaults, preset palettes, HEX/RGBA normalization (including 4-digit alpha HEX and YOOtheme RGB/RGBA pickers), switch defaults and builder adapters without migrating saved widgets.
+  - **Shared Period Model (`includes/period-model.php`):** extracted pure annual/quarterly period rules shared across analytical reads while preserving authorization-before-cache, `record_date` semantics and response formats.
+  - **Modular Widget Renderer (`includes/widget/`):** separated view, controller, chart/table and PDF export partials; isolated per-instance Chart.js theme colors without mutating global defaults; added full widget lifecycle disposal/remount cleanup and PDF failure recovery.
+  - **A4 Portrait PDF Report Engine (`assets/widget-pdf-report.js`) + Noto Sans Unicode Fonts (`assets/vendors/fonts/`):** replaced DOM screenshot export with selectable-text A4 PDFs (identical output on desktop and mobile, FlateDecode compression reducing file size to ~107–154 KB), site-local `Report Brand Title` and YoY/QoQ growth toggle in `PDF Branding`, 3-column metadata strip, whole-block table placement with repeated headers on continuation pages, and lazy-loaded static **Noto Sans** (`EN`, `UK`, `RO`, `HY`, `KA`).
+- Verified across all 4 Stage country subdomains (`ukraine` EN/UK, `georgia` KA, `armenia` HY, `moldova` RO) and 114 automated PDF checks + full PHP/JS regression suites.
+
 ## [11.10.7-beta.9] - 2026-12-30
 
 - PDF-04: enable FlateDecode compression in jsPDF (`compress: true`) and `'FAST'`
