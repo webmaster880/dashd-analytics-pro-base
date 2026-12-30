@@ -133,7 +133,13 @@ function dashd_admin_settings_page() {
             <div class="notice notice-error is-dismissible"><p><?php esc_html_e('Failed to save date format. Please try again.', 'dashd-analytics-pro'); ?></p></div>
         <?php endif; ?>
         <?php if ($status === 'excel_validated'): ?>
-            <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Excel validation passed (read-only). Review the parsed values below.', 'dashd-analytics-pro'); ?></p></div>
+            <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Excel validation and change preview completed (read-only). Review the calculated deltas below.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_already_imported'): ?>
+            <div class="notice notice-info is-dismissible"><p><strong><?php esc_html_e('Already imported:', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('The uploaded data matches existing database records with no changes. Nothing needs to be imported.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_preview_refreshed'): ?>
+            <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Preview recalculated against the latest database revision (read-only).', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_preview_expired'): ?>
+            <div class="notice notice-warning is-dismissible"><p><?php esc_html_e('Staged Excel file expired or was removed. Please upload the file again.', 'dashd-analytics-pro'); ?></p></div>
         <?php elseif ($status === 'excel_security_blocked'): ?>
             <div class="notice notice-error is-dismissible"><p><strong><?php esc_html_e('Security block:', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('The uploaded Excel file contains unsafe content (macros, embedded objects, external links, or dangerous formulas) and was rejected and deleted.', 'dashd-analytics-pro'); ?></p></div>
         <?php elseif ($status === 'excel_invalid'): ?>

@@ -235,6 +235,7 @@ if (!function_exists('dashd_handle_excel_validate')) {
             return DashD_Excel_Validator::validate_file($readable_path, $config);
         });
 
+        $preview = null;
         if (empty($run['ok']) || !is_array($run['result'])) {
             DashD_Excel_Storage::delete_token($token);
             $report = [
@@ -257,10 +258,20 @@ if (!function_exists('dashd_handle_excel_validate')) {
             $keep_token = '';
         } else {
             $report = $run['result'];
-            // Keep privately staged file only when valid (for upcoming preview/apply); remove invalid uploads immediately.
-            if (empty($report['valid'])) {
+            global $wpdb;
+            $preview = DashD_Excel_Preview_Service::build_preview($wpdb, $report, [
+                'file_token' => $token,
+                'file_name' => (string) $stored['original_name'],
+                'file_sha256' => (string) $stored['sha256'],
+            ]);
+
+            // Keep privately staged file only when valid AND changes exist; remove invalid or already-imported uploads immediately.
+            if (empty($report['valid']) || empty($preview['can_apply'])) {
                 DashD_Excel_Storage::delete_token($token);
                 $keep_token = '';
+                if (is_array($preview)) {
+                    $preview['file_token'] = '';
+                }
             } else {
                 $keep_token = $token;
             }
@@ -274,6 +285,7 @@ if (!function_exists('dashd_handle_excel_validate')) {
             'file_sha256' => (string) $stored['sha256'],
             'checked_at' => current_time('mysql'),
             'report' => $report,
+            'preview' => $preview,
         ], 30 * MINUTE_IN_SECONDS);
 
         $has_security_block = false;
@@ -285,13 +297,83 @@ if (!function_exists('dashd_handle_excel_validate')) {
             }
         }
 
-        $status = !empty($report['valid'])
-            ? 'excel_validated'
-            : ($has_security_block ? 'excel_security_blocked' : 'excel_invalid');
+        if ($has_security_block) {
+            $status = 'excel_security_blocked';
+        } elseif (empty($report['valid']) || (is_array($preview) && !empty($preview['blocking_errors']))) {
+            $status = 'excel_invalid';
+        } elseif (is_array($preview) && !empty($preview['already_imported'])) {
+            $status = 'excel_already_imported';
+        } else {
+            $status = 'excel_validated';
+        }
         wp_safe_redirect(add_query_arg('status', $status, $redirect_base));
         exit;
     }
     add_action('admin_post_dashd_excel_validate', 'dashd_handle_excel_validate');
+}
+
+if (!function_exists('dashd_handle_excel_refresh_preview')) {
+    function dashd_handle_excel_refresh_preview() {
+        dashd_enforce_http_method('POST');
+        dashd_require_shared_data_access();
+        if (!current_user_can('dashd_manage_data') && !current_user_can('manage_options')) {
+            dashd_forbidden_response();
+        }
+        check_admin_referer('dashd_excel_refresh_preview', 'dashd_excel_refresh_preview_nonce');
+
+        $redirect_base = admin_url('admin.php?page=dashd-settings&tab=excel_import');
+        $tkey = dashd_excel_validation_transient_key();
+        $state = get_transient($tkey);
+
+        if (!is_array($state) || empty($state['token'])) {
+            wp_safe_redirect(add_query_arg('status', 'excel_preview_expired', $redirect_base));
+            exit;
+        }
+
+        $token = (string) $state['token'];
+        $config = dashd_excel_get_validator_config();
+        $run = DashD_Excel_Storage::with_readable_xlsx($token, static function ($readable_path) use ($config) {
+            return DashD_Excel_Validator::validate_file($readable_path, $config);
+        });
+
+        if (empty($run['ok']) || !is_array($run['result'])) {
+            DashD_Excel_Storage::delete_token($token);
+            delete_transient($tkey);
+            wp_safe_redirect(add_query_arg('status', 'excel_preview_expired', $redirect_base));
+            exit;
+        }
+
+        global $wpdb;
+        $report = $run['result'];
+        $preview = DashD_Excel_Preview_Service::build_preview($wpdb, $report, [
+            'file_token' => $token,
+            'file_name' => (string) ($state['file_name'] ?? ''),
+            'file_sha256' => (string) ($state['file_sha256'] ?? ''),
+        ]);
+
+        if (empty($report['valid']) || empty($preview['can_apply'])) {
+            DashD_Excel_Storage::delete_token($token);
+            $state['token'] = '';
+            $preview['file_token'] = '';
+        }
+
+        $state['ok'] = !empty($report['valid']);
+        $state['checked_at'] = current_time('mysql');
+        $state['report'] = $report;
+        $state['preview'] = $preview;
+        set_transient($tkey, $state, 30 * MINUTE_IN_SECONDS);
+
+        if (!empty($preview['already_imported'])) {
+            $status = 'excel_already_imported';
+        } elseif (!empty($preview['blocking_errors'])) {
+            $status = 'excel_invalid';
+        } else {
+            $status = 'excel_preview_refreshed';
+        }
+        wp_safe_redirect(add_query_arg('status', $status, $redirect_base));
+        exit;
+    }
+    add_action('admin_post_dashd_excel_refresh_preview', 'dashd_handle_excel_refresh_preview');
 }
 
 if (!function_exists('dashd_handle_excel_save_mapping')) {
@@ -512,7 +594,205 @@ if (!function_exists('dashd_render_excel_import_tab')) {
                 </div>
             <?php endif; ?>
 
-            <?php if (!empty($records)): ?>
+            <?php
+            $preview = is_array($validation['preview'] ?? null) ? $validation['preview'] : null;
+            $preview_rows = is_array($preview['rows'] ?? null) ? $preview['rows'] : [];
+            $preview_summary = is_array($preview['summary'] ?? null) ? $preview['summary'] : null;
+            $preview_errors = is_array($preview['blocking_errors'] ?? null) ? $preview['blocking_errors'] : [];
+            $preview_warnings = is_array($preview['warnings'] ?? null) ? $preview['warnings'] : [];
+            $freshness = null;
+            if ($preview && !empty($preview['baseline_revision']) && !empty($preview['source_keys'])) {
+                global $wpdb;
+                $freshness = DashD_Excel_Preview_Service::verify_preview_freshness($wpdb, $preview);
+            }
+            ?>
+
+            <?php if ($preview && !empty($preview['already_imported'])): ?>
+                <div class="notice notice-info inline" style="margin:12px 0;">
+                    <p>
+                        <strong><?php esc_html_e('Data already uploaded earlier:', 'dashd-analytics-pro'); ?></strong>
+                        <?php
+                        printf(
+                            esc_html__('All %d records for %s already match existing database values (0 new, 0 updated). No import is needed.', 'dashd-analytics-pro'),
+                            (int) ($preview_summary['total'] ?? count($preview_rows)),
+                            esc_html((string) ($preview['period']['label'] ?? ''))
+                        );
+                        ?>
+                    </p>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($freshness && empty($freshness['fresh'])): ?>
+                <div class="notice notice-warning inline" style="margin:12px 0;">
+                    <p style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+                        <span>
+                            <strong><?php esc_html_e('Preview is stale:', 'dashd-analytics-pro'); ?></strong>
+                            <?php esc_html_e('Target database data changed after this preview was generated. Re-check before applying.', 'dashd-analytics-pro'); ?>
+                        </span>
+                        <?php if (!empty($validation['token'])): ?>
+                            <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" style="margin:0;">
+                                <input type="hidden" name="action" value="dashd_excel_refresh_preview">
+                                <?php wp_nonce_field('dashd_excel_refresh_preview', 'dashd_excel_refresh_preview_nonce'); ?>
+                                <button type="submit" class="button button-secondary">
+                                    <span class="dashicons dashicons-update"></span> <?php esc_html_e('Re-check Preview', 'dashd-analytics-pro'); ?>
+                                </button>
+                            </form>
+                        <?php endif; ?>
+                    </p>
+                </div>
+            <?php endif; ?>
+
+            <?php
+            $db_only_errors = array_values(array_filter($preview_errors, static function ($e) use ($errors) {
+                return !in_array($e, $errors, true);
+            }));
+            if (!empty($db_only_errors)):
+            ?>
+                <h4 style="color:#d63638; margin-bottom:8px;">
+                    <?php printf(esc_html__('Database Compatibility Errors (%d)', 'dashd-analytics-pro'), count($db_only_errors)); ?>
+                </h4>
+                <div class="dashd-table-container" style="margin-bottom:16px;">
+                    <table class="dashd-table" style="width:100%;">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left;"><?php esc_html_e('Code', 'dashd-analytics-pro'); ?></th>
+                                <th style="text-align:left;"><?php esc_html_e('Details', 'dashd-analytics-pro'); ?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($db_only_errors as $err): ?>
+                                <tr>
+                                    <td><code><?php echo esc_html((string) ($err['code'] ?? '')); ?></code></td>
+                                    <td><?php echo esc_html((string) ($err['message'] ?? '')); ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+
+            <?php
+            $preview_only_warnings = array_values(array_filter($preview_warnings, static function ($w) use ($warnings) {
+                return !in_array($w, $warnings, true);
+            }));
+            if (!empty($preview_only_warnings)):
+            ?>
+                <h4 style="color:#b45309; margin-bottom:8px;">
+                    <?php printf(esc_html__('Change Preview Notices (%d)', 'dashd-analytics-pro'), count($preview_only_warnings)); ?>
+                </h4>
+                <ul style="margin:0 0 16px 18px; list-style:disc; color:#78350f;">
+                    <?php foreach ($preview_only_warnings as $pw): ?>
+                        <li><?php echo esc_html((string) ($pw['message'] ?? '')); ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+
+            <?php if ($preview && $preview_summary && !empty($preview_rows)): ?>
+                <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px;">
+                    <span class="dashd-badge" style="background:#dcfce7; color:#166534;">
+                        <?php printf(esc_html__('New: +%d', 'dashd-analytics-pro'), (int) ($preview_summary['new'] ?? 0)); ?>
+                    </span>
+                    <span class="dashd-badge" style="background:#fef3c7; color:#92400e;">
+                        <?php printf(esc_html__('Updated: ~%d', 'dashd-analytics-pro'), (int) ($preview_summary['updated'] ?? 0)); ?>
+                    </span>
+                    <span class="dashd-badge" style="background:#f1f5f9; color:#475569;">
+                        <?php printf(esc_html__('Unchanged: %d', 'dashd-analytics-pro'), (int) ($preview_summary['unchanged'] ?? 0)); ?>
+                    </span>
+                    <?php if (!empty($preview_summary['negative_deltas'])): ?>
+                        <span class="dashd-badge" style="background:#fee2e2; color:#991b1b;">
+                            <?php printf(esc_html__('Negative deltas: %d', 'dashd-analytics-pro'), (int) $preview_summary['negative_deltas']); ?>
+                        </span>
+                    <?php endif; ?>
+                    <?php if (!empty($preview['baseline_revision'])): ?>
+                        <span class="dashd-badge" style="background:<?php echo ($freshness && !empty($freshness['fresh'])) ? '#ecfeff' : '#fef2f2'; ?>; color:<?php echo ($freshness && !empty($freshness['fresh'])) ? '#155e75' : '#991b1b'; ?>;">
+                            <?php
+                            printf(
+                                esc_html__('Baseline Rev: %s (%s)', 'dashd-analytics-pro'),
+                                esc_html(substr((string) $preview['baseline_revision'], 0, 12)),
+                                ($freshness && !empty($freshness['fresh']))
+                                    ? esc_html__('fresh', 'dashd-analytics-pro')
+                                    : esc_html__('stale', 'dashd-analytics-pro')
+                            );
+                            ?>
+                        </span>
+                    <?php endif; ?>
+                </div>
+
+                <h4 style="margin-bottom:8px;">
+                    <?php
+                    printf(
+                        esc_html__('Change Preview for %s (%d records — read-only)', 'dashd-analytics-pro'),
+                        esc_html((string) ($preview['period']['label'] ?? '')),
+                        count($preview_rows)
+                    );
+                    ?>
+                </h4>
+                <div class="dashd-table-container">
+                    <table class="dashd-table" style="width:100%;">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left;"><?php esc_html_e('Source', 'dashd-analytics-pro'); ?></th>
+                                <th style="text-align:left;"><?php esc_html_e('Indicator', 'dashd-analytics-pro'); ?></th>
+                                <th style="text-align:left;"><?php esc_html_e('Country', 'dashd-analytics-pro'); ?></th>
+                                <th style="text-align:right;"><?php esc_html_e('Prior Cumulative', 'dashd-analytics-pro'); ?></th>
+                                <th style="text-align:right;"><?php esc_html_e('File Cumulative', 'dashd-analytics-pro'); ?></th>
+                                <th style="text-align:right;"><?php esc_html_e('Current DB (Period)', 'dashd-analytics-pro'); ?></th>
+                                <th style="text-align:right;"><?php esc_html_e('Delta to Write', 'dashd-analytics-pro'); ?></th>
+                                <th style="text-align:left;"><?php esc_html_e('Change & Date Rule', 'dashd-analytics-pro'); ?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($preview_rows as $pr):
+                                $ctype = (string) ($pr['change_type'] ?? 'unchanged');
+                                $row_bg = $ctype === 'new' ? '#f0fdf4' : ($ctype === 'updated' ? '#fffbeb' : '');
+                            ?>
+                                <tr style="<?php echo $row_bg !== '' ? 'background:' . esc_attr($row_bg) . ';' : ''; ?>">
+                                    <td><code><?php echo esc_html((string) $pr['source_key']); ?></code></td>
+                                    <td><?php echo esc_html((string) $pr['indicator_name']); ?></td>
+                                    <td><?php echo esc_html((string) $pr['country_name']); ?></td>
+                                    <td style="text-align:right; font-variant-numeric:tabular-nums;">
+                                        <?php echo esc_html(number_format((float) $pr['baseline_cumulative'], 2, '.', ' ')); ?>
+                                        <div style="font-size:11px; color:#646970;"><?php echo esc_html((string) ($pr['baseline_label'] ?? '')); ?></div>
+                                    </td>
+                                    <td style="text-align:right; font-variant-numeric:tabular-nums;">
+                                        <?php echo esc_html(number_format((float) $pr['uploaded_cumulative'], 2, '.', ' ')); ?>
+                                        <?php if (!empty($pr['from_formula'])): ?>
+                                            <span style="font-size:11px; color:#2563eb;" title="<?php esc_attr_e('Cached formula value', 'dashd-analytics-pro'); ?>">[fx]</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td style="text-align:right; font-variant-numeric:tabular-nums;">
+                                        <?php if ($pr['existing_value'] !== null): ?>
+                                            <?php echo esc_html(number_format((float) $pr['existing_value'], 2, '.', ' ')); ?>
+                                            <?php if (!empty($pr['existing_record_date'])): ?>
+                                                <div style="font-size:11px; color:#646970;"><?php echo esc_html((string) $pr['existing_record_date']); ?></div>
+                                            <?php endif; ?>
+                                        <?php else: ?>
+                                            <span style="color:#94a3b8;">—</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td style="text-align:right; font-variant-numeric:tabular-nums; font-weight:600; color:<?php echo !empty($pr['is_negative']) ? '#b91c1c' : '#0f172a'; ?>;">
+                                        <?php echo esc_html(number_format((float) $pr['calculated_delta'], 2, '.', ' ')); ?>
+                                        <?php if (!empty($pr['is_negative'])): ?>
+                                            <div style="font-size:11px; color:#b91c1c; font-weight:400;"><?php esc_html_e('negative adjustment', 'dashd-analytics-pro'); ?></div>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td>
+                                        <?php if ($ctype === 'new'): ?>
+                                            <span style="color:#166534; font-weight:600;"><?php esc_html_e('New', 'dashd-analytics-pro'); ?></span>
+                                            <div style="font-size:11px; color:#646970;"><?php esc_html_e('Sets initial upload date', 'dashd-analytics-pro'); ?></div>
+                                        <?php elseif ($ctype === 'updated'): ?>
+                                            <span style="color:#92400e; font-weight:600;"><?php esc_html_e('Updated', 'dashd-analytics-pro'); ?></span>
+                                            <div style="font-size:11px; color:#646970;"><?php esc_html_e('Keeps original record date', 'dashd-analytics-pro'); ?></div>
+                                        <?php else: ?>
+                                            <span style="color:#64748b;"><?php esc_html_e('Unchanged', 'dashd-analytics-pro'); ?></span>
+                                        <?php endif; ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php elseif (!empty($records)): ?>
                 <h4 style="margin-bottom:8px;">
                     <?php printf(esc_html__('Validated Cumulative Values (%d cells)', 'dashd-analytics-pro'), count($records)); ?>
                 </h4>
