@@ -80,8 +80,8 @@ function dashd_set_sources_publication(array $public_sources) {
             return new WP_Error('save_failed', __('Could not save publication settings.', 'dashd-analytics-pro'));
         }
         dashd_clear_all_caches();
-        $public_keys = array_keys($grants);
-        $private_keys = array_values(array_diff(array_keys($registered), $public_keys));
+        $public_keys = array_map('strval', array_keys($grants));
+        $private_keys = array_values(array_diff(array_map('strval', array_keys($registered)), $public_keys));
         return [
             'public' => $public_keys,
             'private' => $private_keys,

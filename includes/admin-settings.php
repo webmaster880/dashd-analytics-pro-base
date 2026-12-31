@@ -7,7 +7,7 @@
 if (!defined('ABSPATH')) exit;
 
 function dashd_visibility_redirect_status() {
-    $registered = array_keys(dashd_api_get_allowed_source_map());
+    $registered = array_map('strval', array_keys(dashd_api_get_allowed_source_map()));
     $public = dashd_public_source_keys();
     $private = array_values(array_diff($registered, $public));
     if (!empty($registered) && empty($public)) {
@@ -129,7 +129,7 @@ function dashd_admin_settings_page() {
             <div class="notice notice-warning is-dismissible"><p><strong><?php esc_html_e('Visibility saved: all data sources are now private.', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('Public frontend widgets will not load data until at least one source is published.', 'dashd-analytics-pro'); ?></p></div>
         <?php elseif ($status === 'visibility_partial_private'): ?>
             <?php
-            $vis_all_keys = array_keys(dashd_api_get_allowed_source_map());
+            $vis_all_keys = array_map('strval', array_keys(dashd_api_get_allowed_source_map()));
             $vis_private_keys = array_values(array_diff($vis_all_keys, dashd_public_source_keys()));
             ?>
             <div class="notice notice-warning is-dismissible"><p><strong><?php esc_html_e('Visibility saved.', 'dashd-analytics-pro'); ?></strong> <?php printf(esc_html__('Private sources hidden from public frontend widgets: %s.', 'dashd-analytics-pro'), '<code>' . esc_html(implode(', ', $vis_private_keys)) . '</code>'); ?></p></div>
