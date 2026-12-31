@@ -56,11 +56,15 @@
     };
 
     const getLegendItemColor = (dataset) => {
+        if (dataset && typeof dataset._dashdLegendColor === 'string' && dataset._dashdLegendColor !== '') {
+            return dataset._dashdLegendColor;
+        }
         const bg = dataset ? dataset.backgroundColor : '';
         if (Array.isArray(bg)) {
             return String(bg.find(Boolean) || '#94a3b8');
         }
-        return String(bg || (dataset && dataset.borderColor) || '#94a3b8');
+        const border = dataset && typeof dataset.borderColor === 'string' ? dataset.borderColor : '';
+        return String(bg || border || '#94a3b8');
     };
 
     const getLegendTextColor = (color) => {
@@ -1006,6 +1010,7 @@
                             data: hData,
                             borderColor: colorHex,
                             backgroundColor: bgColor,
+                            _dashdLegendColor: colorHex,
                             borderWidth: config.weight,
                             fill: !multiCountryLine,
                             tension: 0.3,
@@ -1053,6 +1058,7 @@
                             data: meta.hData,
                             borderColor: colorHex,
                             backgroundColor: bgColor,
+                            _dashdLegendColor: colorHex,
                             borderWidth: config.weight,
                             fill: true,
                             tension: 0.3,
