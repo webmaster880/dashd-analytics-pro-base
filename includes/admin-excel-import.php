@@ -1217,14 +1217,14 @@ if (!function_exists('dashd_render_excel_import_tab')) {
                                             <?php endif; ?>
                                         <?php endif; ?>
                                     </td>
-                                    <td style="text-align:right;">
+                                    <td style="text-align:right; vertical-align:middle;">
                                         <?php if ($hst === 'applied'): ?>
-                                            <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" style="margin:0; display:inline;" onsubmit="return confirm('<?php echo esc_js(sprintf(__('Roll back Excel import #%1$d (%2$s)? Affected rows will be restored to their exact previous state if no newer edits conflict.', 'dashd-analytics-pro'), $hid, $period_lbl)); ?>');">
+                                            <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" class="dashd-inline-action-form" onsubmit="<?php echo esc_attr('return confirm(' . wp_json_encode(sprintf(__('Roll back Excel import #%1$d (%2$s)? Affected rows will be restored to their exact previous state if no newer edits conflict.', 'dashd-analytics-pro'), $hid, $period_lbl)) . ');'); ?>">
                                                 <input type="hidden" name="action" value="dashd_excel_rollback">
                                                 <input type="hidden" name="import_id" value="<?php echo $hid; ?>">
                                                 <?php wp_nonce_field('dashd_excel_rollback_' . $hid, 'dashd_excel_rollback_nonce'); ?>
-                                                <button type="submit" class="button button-secondary button-small">
-                                                    <span class="dashicons dashicons-undo" style="vertical-align:middle; margin-top:-2px;"></span>
+                                                <button type="submit" class="button button-secondary button-small dashd-rollback-btn">
+                                                    <span class="dashicons dashicons-undo"></span>
                                                     <?php esc_html_e('Rollback', 'dashd-analytics-pro'); ?>
                                                 </button>
                                             </form>

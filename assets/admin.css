@@ -382,3 +382,22 @@
     vertical-align: middle;
     box-sizing: border-box;
 }
+
+.dashd-inline-action-form {
+    margin: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    vertical-align: middle;
+}
+
+.wp-core-ui .dashd-table .button,
+.wp-core-ui .dashd-table button[type="submit"] {
+    margin: 0 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    line-height: 1.2 !important;
+    vertical-align: middle !important;
+}
