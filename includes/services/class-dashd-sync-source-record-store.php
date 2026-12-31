@@ -73,6 +73,15 @@ if (!class_exists('DashD_Sync_Source_Record_Store')) {
             return count($this->existing_rows);
         }
 
+        /**
+         * Return already loaded source values keyed by "indicator_id|country_id|year|quarter".
+         *
+         * @return array<string,float>
+         */
+        public function get_existing_values_map() {
+            return $this->source_record_values;
+        }
+
         public function prepare_snapshot($snapshot_max_records, $snapshot_max_bytes) {
             $existing_count = $this->get_existing_count();
             $snapshot_dump = '';
@@ -87,12 +96,9 @@ if (!class_exists('DashD_Sync_Source_Record_Store')) {
             }
 
             if ((int) $snapshot_max_records > 0 && $existing_count <= (int) $snapshot_max_records) {
-                $snapshot_source_rows = $this->load_rows_for_snapshot();
-                if (!is_array($snapshot_source_rows)) {
-                    $snapshot_source_rows = [];
-                }
+                // Reuse rows already loaded in __construct() instead of issuing a second full-table SELECT.
                 $snapshot_rows = [];
-                foreach ($snapshot_source_rows as $existing_row) {
+                foreach ($this->existing_rows as $existing_row) {
                     $snapshot_rows[] = [
                         'indicator_id' => (int) ($existing_row['indicator_id'] ?? 0),
                         'country_id' => (int) ($existing_row['country_id'] ?? 0),
@@ -141,31 +147,40 @@ if (!class_exists('DashD_Sync_Source_Record_Store')) {
             ];
         }
 
-        /**
-         * @return array<int,array<string,mixed>>
-         */
-        private function load_rows_for_snapshot() {
-            global $wpdb;
-
-            $rows = $wpdb->get_results($wpdb->prepare(
-                "SELECT indicator_id, country_id, val, data_year, data_quarter
-                 FROM " . dashd_table('data_records') . "
-                 WHERE source_key=%s",
-                $this->source_key
-            ), ARRAY_A);
-
-            return is_array($rows) ? $rows : [];
-        }
-
         public function save_snapshot($records_count, $snapshot_dump) {
             global $wpdb;
 
-            return $wpdb->insert(dashd_table('snapshots'), [
+            $table = dashd_table('snapshots');
+            $inserted = $wpdb->insert($table, [
                 'source_key'    => $this->source_key,
                 'sync_date'     => current_time('mysql'),
                 'records_count' => (int) $records_count,
                 'data_dump'     => (string) $snapshot_dump
             ]);
+
+            // Keep snapshot table bounded per source to prevent unbounded DB growth.
+            $keep = function_exists('apply_filters')
+                ? (int) apply_filters('dashd_sync_max_snapshots_per_source', 10, $this->source_key)
+                : 10;
+            if ($inserted !== false && $keep > 0) {
+                $keep_ids = $wpdb->get_col($wpdb->prepare(
+                    "SELECT id FROM {$table} WHERE source_key = %s ORDER BY id DESC LIMIT %d",
+                    $this->source_key,
+                    $keep
+                ));
+                if (is_array($keep_ids) && count($keep_ids) === $keep) {
+                    $oldest_kept_id = (int) min($keep_ids);
+                    if ($oldest_kept_id > 0) {
+                        $wpdb->query($wpdb->prepare(
+                            "DELETE FROM {$table} WHERE source_key = %s AND id < %d",
+                            $this->source_key,
+                            $oldest_kept_id
+                        ));
+                    }
+                }
+            }
+
+            return $inserted;
         }
 
         public function upsert_record($indicator_id, $country_id, $year, $quarter, $value) {

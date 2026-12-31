@@ -505,7 +505,20 @@ function dashd_render_leads_tab() {
     $telegram_chat_id = $telegram_chat_const ? '' : (string) get_option('dashd_telegram_chat_id', '');
     $crm_hook = $crm_webhook_const ? '' : (string) get_option('dashd_crm_webhook', '');
     $slack_hook = $slack_webhook_const ? '' : (string) get_option('dashd_slack_webhook', '');
-    $leads = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}dashd_leads ORDER BY created_at DESC");
+
+    $leads_per_page = 50;
+    $leads_paged = max(1, (int) ($_GET['leads_paged'] ?? 1));
+    $leads_total = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}dashd_leads");
+    $leads_total_pages = max(1, (int) ceil($leads_total / $leads_per_page));
+    if ($leads_paged > $leads_total_pages) {
+        $leads_paged = $leads_total_pages;
+    }
+    $leads_offset = ($leads_paged - 1) * $leads_per_page;
+    $leads = $wpdb->get_results($wpdb->prepare(
+        "SELECT * FROM {$wpdb->prefix}dashd_leads ORDER BY created_at DESC LIMIT %d OFFSET %d",
+        $leads_per_page,
+        $leads_offset
+    ));
     ?>
 
     <div class="dashd-card" style="margin-top:20px; margin-bottom:30px; max-width: 800px;">
@@ -607,6 +620,25 @@ function dashd_render_leads_tab() {
             </tbody>
         </table>
     </div>
+    <?php if ($leads_total_pages > 1): ?>
+    <div class="tablenav bottom" style="margin-top:12px;">
+        <div class="tablenav-pages">
+            <span class="displaying-num"><?php echo esc_html(sprintf(__('%d items', 'dashd-analytics-pro'), $leads_total)); ?></span>
+            <span class="pagination-links">
+                <?php
+                echo paginate_links([
+                    'base'      => add_query_arg('leads_paged', '%#%'),
+                    'format'    => '',
+                    'prev_text' => '&laquo;',
+                    'next_text' => '&raquo;',
+                    'total'     => $leads_total_pages,
+                    'current'   => $leads_paged,
+                ]);
+                ?>
+            </span>
+        </div>
+    </div>
+    <?php endif; ?>
     <?php
 }
 
@@ -1900,17 +1932,30 @@ function dashd_handle_export_leads() {
     check_admin_referer('dashd_export_leads', 'dashd_export_leads_nonce');
     global $wpdb;
 
-    $results = $wpdb->get_results("SELECT email, download_type, widget_source, created_at FROM {$wpdb->prefix}dashd_leads ORDER BY created_at DESC", ARRAY_A);
-    if (empty($results)) wp_die(__('No leads found.', 'dashd-analytics-pro'));
+    $total_leads = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}dashd_leads");
+    if ($total_leads < 1) wp_die(__('No leads found.', 'dashd-analytics-pro'));
 
+    if (function_exists('nocache_headers')) {
+        nocache_headers();
+    }
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="dashd_leads_' . current_time('Y-m-d') . '.csv"');
 
     $output = fopen('php://output', 'w');
-    fputs($output, $bom =( chr(0xEF) . chr(0xBB) . chr(0xBF) ));
-    fputcsv($output, dashd_csv_safe_row(array_keys($results[0]))); 
-    foreach ($results as $row) {
-        fputcsv($output, dashd_csv_safe_row($row));
+    fputs($output, $bom = (chr(0xEF) . chr(0xBB) . chr(0xBF)));
+    fputcsv($output, ['email', 'download_type', 'widget_source', 'created_at']);
+
+    $chunk = 1000;
+    for ($offset = 0; $offset < $total_leads; $offset += $chunk) {
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT email, download_type, widget_source, created_at FROM {$wpdb->prefix}dashd_leads ORDER BY created_at DESC LIMIT %d OFFSET %d",
+            $chunk,
+            $offset
+        ), ARRAY_A);
+        if (empty($rows)) break;
+        foreach ($rows as $row) {
+            fputcsv($output, dashd_csv_safe_row($row));
+        }
     }
     fclose($output);
     exit;
@@ -2639,24 +2684,33 @@ function dashd_handle_export_raw_data() {
     check_admin_referer('dashd_export_raw_data', 'dashd_export_raw_data_nonce');
     global $wpdb;
 
-    $results = $wpdb->get_results("
-        SELECT r.source_key, i.name_en as indicator, c.name_en as country, r.val, r.data_year, r.data_quarter, r.record_date
-        FROM " . dashd_table('data_records') . " r
-        JOIN " . dashd_table('indicators') . " i ON r.indicator_id = i.id
-        JOIN " . dashd_table('countries') . " c ON r.country_id = c.id
-        ORDER BY r.data_year DESC, r.data_quarter DESC, i.name_en ASC
-    ", ARRAY_A);
+    $total_rows = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . dashd_table('data_records'));
+    if ($total_rows < 1) wp_die(__('No raw data found.', 'dashd-analytics-pro'));
 
-    if (empty($results)) wp_die(__('No raw data found.', 'dashd-analytics-pro'));
-
+    if (function_exists('nocache_headers')) {
+        nocache_headers();
+    }
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="dashd_raw_data_' . current_time('Y-m-d') . '.csv"');
 
     $output = fopen('php://output', 'w');
-    fputs($output, $bom =( chr(0xEF) . chr(0xBB) . chr(0xBF) ));
-    fputcsv($output, dashd_csv_safe_row(array_keys($results[0]))); 
-    foreach ($results as $row) {
-        fputcsv($output, dashd_csv_safe_row($row));
+    fputs($output, $bom = (chr(0xEF) . chr(0xBB) . chr(0xBF)));
+    fputcsv($output, ['source_key', 'indicator', 'country', 'val', 'data_year', 'data_quarter', 'record_date']);
+
+    $chunk = 1000;
+    for ($offset = 0; $offset < $total_rows; $offset += $chunk) {
+        $rows = $wpdb->get_results($wpdb->prepare("
+            SELECT r.source_key, i.name_en as indicator, c.name_en as country, r.val, r.data_year, r.data_quarter, r.record_date
+            FROM " . dashd_table('data_records') . " r
+            JOIN " . dashd_table('indicators') . " i ON r.indicator_id = i.id
+            JOIN " . dashd_table('countries') . " c ON r.country_id = c.id
+            ORDER BY r.data_year DESC, r.data_quarter DESC, i.name_en ASC, r.id ASC
+            LIMIT %d OFFSET %d
+        ", $chunk, $offset), ARRAY_A);
+        if (empty($rows)) break;
+        foreach ($rows as $row) {
+            fputcsv($output, dashd_csv_safe_row($row));
+        }
     }
     fclose($output);
     exit;
@@ -2696,12 +2750,30 @@ function dashd_handle_import_raw_data() {
     $bom = fread($file, 3);
     if ($bom !== b"\xEF\xBB\xBF") rewind($file);
 
-    $headers = fgetcsv($file);
+    $headers = fgetcsv($file, 0, ',', '"', '');
     if (!$headers) wp_die(__('Invalid CSV', 'dashd-analytics-pro'));
     $headers = array_map('trim', $headers);
     if (count($headers) > $raw_max_columns) {
         fclose($file);
         wp_die(__('CSV has too many columns.', 'dashd-analytics-pro'));
+    }
+
+    if (function_exists('dashd_network_sync_lock') && !dashd_network_sync_lock()) {
+        fclose($file);
+        wp_safe_redirect(admin_url('admin.php?page=dashd-settings&tab=sources&status=sync_busy'));
+        exit;
+    }
+
+    $max_abs = (float) apply_filters('dashd_max_raw_value_abs', 1e12);
+    if ($max_abs <= 0 || !is_finite($max_abs)) {
+        $max_abs = 1e12;
+    }
+
+    $known_sources_raw = $wpdb->get_col("SELECT source_key FROM " . dashd_table('settings'));
+    $known_sources = [];
+    foreach ((array) $known_sources_raw as $sk) {
+        $sk_norm = function_exists('dashd_normalize_source_key') ? dashd_normalize_source_key((string) $sk) : sanitize_key((string) $sk);
+        if ($sk_norm !== '') $known_sources[$sk_norm] = true;
     }
 
     $imported_count = 0;
@@ -2712,7 +2784,8 @@ function dashd_handle_import_raw_data() {
         : null;
     $record_store_map = [];
 
-    while (($data = fgetcsv($file)) !== false) {
+    try {
+    while (($data = fgetcsv($file, 0, ',', '"', '')) !== false) {
         $row_count++;
         if ($row_count > $raw_max_rows) {
             break;
@@ -2724,25 +2797,14 @@ function dashd_handle_import_raw_data() {
         $source_key = function_exists('dashd_normalize_source_key')
             ? dashd_normalize_source_key((string) ($row['source_key'] ?? ''))
             : sanitize_key((string) ($row['source_key'] ?? ''));
+        if ($source_key === '' || !isset($known_sources[$source_key])) continue;
+
         $ind_name   = sanitize_text_field($row['indicator'] ?? '');
         $cty_name   = sanitize_text_field($row['country'] ?? '');
-        $val_raw = trim((string) ($row['val'] ?? ''));
-        if ($val_raw === '') {
-            continue;
-        }
-        $val_normalized = str_replace([' ', ','], ['', '.'], $val_raw);
-        if (!preg_match('/^[+-]?(?:\d+|\d*\.\d+)(?:[eE][+-]?\d+)?$/', $val_normalized)) {
-            continue;
-        }
-        $val = (float) $val_normalized;
-        if (!is_finite($val)) {
-            continue;
-        }
-        $max_abs = (float) apply_filters('dashd_max_raw_value_abs', 1e12);
-        if ($max_abs <= 0 || !is_finite($max_abs)) {
-            $max_abs = 1e12;
-        }
-        if (abs($val) > $max_abs) {
+        $val = function_exists('dashd_parse_numeric_value')
+            ? dashd_parse_numeric_value($row['val'] ?? null, $max_abs)
+            : null;
+        if ($val === null) {
             continue;
         }
         $year       = (int)($row['data_year'] ?? 0);
@@ -2807,9 +2869,17 @@ function dashd_handle_import_raw_data() {
         }
     }
     
-    fclose($file);
+        if ($imported_count > 0 && function_exists('dashd_process_calculated_indicators')) {
+            dashd_process_calculated_indicators($sync_date);
+        }
+    } finally {
+        fclose($file);
+        if (function_exists('dashd_network_sync_unlock')) {
+            dashd_network_sync_unlock();
+        }
+    }
     if (function_exists('dashd_clear_all_caches')) dashd_clear_all_caches();
-    wp_redirect(admin_url("admin.php?page=dashd-settings&tab=sources&imported_raw={$imported_count}"));
+    wp_safe_redirect(admin_url("admin.php?page=dashd-settings&tab=sources&imported_raw={$imported_count}"));
     exit;
 }
 

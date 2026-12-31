@@ -264,19 +264,6 @@ function dashd_api_get_modern_data() {
     wp_send_json_success($result);
 }
 
-function dashd_map_yoy_results($results) {
-    $map = [];
-    if (!$results) return $map;
-    foreach ($results as $row) {
-        $ind_label = dashd_api_safe_label($row->ind ?? '');
-        $cty_label = dashd_api_safe_label($row->cty ?? '');
-        if ($ind_label === '' || $cty_label === '') continue;
-        if (!isset($map[$ind_label])) $map[$ind_label] = [];
-        $map[$ind_label][$cty_label] = (float)$row->val;
-    }
-    return $map;
-}
-
 function dashd_api_get_periods_split() {
     if (function_exists('dashd_api_require_http_method')) {
         dashd_api_require_http_method('GET');

@@ -205,29 +205,7 @@ function dashd_sync_repository_run($manual) {
             : 'csv';
 
         // =========================================================
-        // 1. СОЗДАНИЕ СНАПШОТА (History Tracking)
-        // Делаем резервную копию сырых данных ПЕРЕД синхронизацией
-        // =========================================================
-        $record_store = new DashD_Sync_Source_Record_Store($source_key, $sync_time);
-        $existing_count = $record_store->get_existing_count();
-
-        if ($existing_count > 0) {
-            $snapshot = $record_store->prepare_snapshot($snapshot_max_records, $snapshot_max_bytes);
-            $snapshot_notice = (string) ($snapshot['notice'] ?? '');
-            if ($snapshot_notice === 'size_limit') {
-                $log .= "⚠️ {$source_key}: Snapshot stored as summary (size limit)\n";
-            } elseif ($snapshot_notice === 'record_limit') {
-                $log .= "⚠️ {$source_key}: Snapshot stored as summary (record limit)\n";
-            }
-
-            $record_store->save_snapshot(
-                (int) ($snapshot['records_count'] ?? $existing_count),
-                (string) ($snapshot['dump'] ?? '')
-            );
-        }
-
-        // =========================================================
-        // 2. АВТОРИЗАЦИЯ И МЕТОД ЗАПРОСА (POST/GET/Headers)
+        // 1. АВТОРИЗАЦИЯ И ЗАГРУЗКА ДАННЫХ (до создания снапшота!)
         // =========================================================
         $api_method = function_exists('dashd_normalize_http_method')
             ? dashd_normalize_http_method((string) ($src->api_method ?? 'GET'))
@@ -295,6 +273,32 @@ function dashd_sync_repository_run($manual) {
         if ($body === '') {
             $log .= "❌ {$source_key}: Empty response body\n";
             continue;
+        }
+
+        // =========================================================
+        // 2. ЗАГРУЗКА ТЕКУЩЕГО СОСТОЯНИЯ И СНАПШОТ (только после успешного fetch)
+        // =========================================================
+        $record_store = new DashD_Sync_Source_Record_Store($source_key, $sync_time);
+
+        // Предзаполняем кеш значений для детектора аномалий из памяти (убирает N+1 SELECT запросы).
+        foreach ($record_store->get_existing_values_map() as $base_key => $existing_val) {
+            $period_value_cache[$source_key . '|' . $base_key] = (float) $existing_val;
+        }
+
+        $existing_count = $record_store->get_existing_count();
+        if ($existing_count > 0) {
+            $snapshot = $record_store->prepare_snapshot($snapshot_max_records, $snapshot_max_bytes);
+            $snapshot_notice = (string) ($snapshot['notice'] ?? '');
+            if ($snapshot_notice === 'size_limit') {
+                $log .= "⚠️ {$source_key}: Snapshot stored as summary (size limit)\n";
+            } elseif ($snapshot_notice === 'record_limit') {
+                $log .= "⚠️ {$source_key}: Snapshot stored as summary (record limit)\n";
+            }
+
+            $record_store->save_snapshot(
+                (int) ($snapshot['records_count'] ?? $existing_count),
+                (string) ($snapshot['dump'] ?? '')
+            );
         }
 
         // =========================================================
@@ -465,7 +469,6 @@ function dashd_sync_repository_run($manual) {
     $logs = dashd_data_option('dashd_sync_logs', []);
     array_unshift($logs, ['time' => current_time('mysql'), 'status' => $status, 'added' => $total_added, 'updated' => $total_updated, 'log' => $log]);
     dashd_update_data_option('dashd_sync_logs', array_slice($logs, 0, 15));
-    dashd_update_data_option('dashd_last_global_sync', current_time('mysql'));
 
     dashd_clear_all_caches();
     if (dashd_sync_notifications_enabled()) dashd_notify("Sync Results:\nNew: $total_added\nUpdated: $total_updated\n\n$log");

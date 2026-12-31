@@ -167,11 +167,6 @@ if (!function_exists('dashd_handle_excel_validate')) {
         check_admin_referer('dashd_excel_validate', 'dashd_excel_validate_nonce');
 
         $tkey = dashd_excel_validation_transient_key();
-        $prev = get_transient($tkey);
-        if (is_array($prev) && !empty($prev['token'])) {
-            DashD_Excel_Storage::delete_token((string) $prev['token']);
-        }
-
         $redirect_base = admin_url('admin.php?page=dashd-settings&tab=excel_import');
 
         if (empty($_FILES['excel_file']) || !is_array($_FILES['excel_file'])) {
@@ -199,6 +194,22 @@ if (!function_exists('dashd_handle_excel_validate')) {
             ], 30 * MINUTE_IN_SECONDS);
             wp_safe_redirect(add_query_arg('status', 'excel_invalid', $redirect_base));
             exit;
+        }
+
+        // Remove previous staged file only once a new upload is actually submitted,
+        // and opportunistically clean up abandoned staged files older than 24h.
+        $prev = get_transient($tkey);
+        if (is_array($prev) && !empty($prev['token'])) {
+            DashD_Excel_Storage::delete_token((string) $prev['token']);
+        }
+        global $wpdb;
+        if (isset($wpdb) && function_exists('dashd_table')) {
+            $history_table = dashd_table('excel_imports');
+            $keep_tokens = [];
+            if ((string) $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $history_table)) === $history_table) {
+                $keep_tokens = (array) $wpdb->get_col("SELECT file_token FROM {$history_table} WHERE file_token != ''");
+            }
+            DashD_Excel_Storage::prune_orphaned_files($keep_tokens, DAY_IN_SECONDS);
         }
 
         $upload = $_FILES['excel_file'];
