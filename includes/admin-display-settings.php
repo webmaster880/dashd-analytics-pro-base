@@ -30,7 +30,11 @@ function dashd_save_display_settings() {
         $status = get_option('dashd_last_update_format') === $format
             && get_option('dashd_last_update_month_case') === $month_case ? 'display_saved' : 'display_failed';
         if ($status === 'display_saved') {
-            dashd_clear_all_caches();
+            if (function_exists('dashd_can_manage_shared_data') && dashd_can_manage_shared_data()) {
+                dashd_clear_all_caches();
+            } else {
+                update_option('dashd_local_cache_ver', wp_generate_uuid4(), false);
+            }
         }
     }
     wp_safe_redirect(admin_url('admin.php?page=dashd-settings&tab=display&status=' . $status));
@@ -53,7 +57,13 @@ function dashd_preview_update_date() {
 }
 
 add_action('admin_enqueue_scripts', function () {
-    if (($_GET['page'] ?? '') === 'dashd-settings' && ($_GET['tab'] ?? '') === 'display') {
+    if (($_GET['page'] ?? '') !== 'dashd-settings') {
+        return;
+    }
+    $tab = sanitize_key((string) ($_GET['tab'] ?? ''));
+    $is_display_tab = ($tab === 'display')
+        || ($tab === '' && function_exists('dashd_can_manage_shared_data') && !dashd_can_manage_shared_data());
+    if ($is_display_tab) {
         wp_enqueue_script('dashd-display-settings', DASHD_URL . 'assets/admin-display-settings.js', [], DASHD_VERSION, true);
     }
 });
@@ -96,7 +106,7 @@ function dashd_render_display_tab() {
             </div>
             <div class="dashd-date-preview">
                 <strong><?php esc_html_e('Preview:', 'dashd-analytics-pro'); ?></strong>
-                <output id="dashd-date-preview" aria-live="polite"><?php echo esc_html(dashd_format_update_date($now, $format)); ?></output>
+                <output id="dashd-date-preview" aria-live="polite"><?php echo esc_html(dashd_format_update_date($now, $format, null, $month_case)); ?></output>
             </div>
             <p class="description"><?php esc_html_e('The preview uses today\'s date and your admin language. Charts use the page language when its WordPress language pack is installed. All times use the WordPress timezone.', 'dashd-analytics-pro'); ?></p>
             <p><button type="submit" class="button button-primary dashd-admin-action-button"><?php esc_html_e('Save date format', 'dashd-analytics-pro'); ?></button></p>

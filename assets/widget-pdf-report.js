@@ -444,8 +444,20 @@
 
     const estimateLegendHeightMm = (legendEntries) => {
         if (!Array.isArray(legendEntries) || !legendEntries.length) return 0;
-        const approxPerRow = 4;
-        const rows = Math.ceil(legendEntries.length / approxPerRow);
+        const maxRowMm = PAGE.contentWidth - 8;
+        let rows = 1;
+        let curMm = 0;
+        legendEntries.forEach((entry) => {
+            const label = String((entry && entry.label) || '');
+            // Conservative glyph width (~1.65mm per char at 8pt) + swatch + gap.
+            const itemMm = Math.min(maxRowMm, 6.5 + Math.max(10, label.length * 1.65) + 4);
+            if (curMm > 0 && curMm + itemMm > maxRowMm) {
+                rows++;
+                curMm = itemMm;
+            } else {
+                curMm += itemMm;
+            }
+        });
         return 4 + rows * 5.2;
     };
 
@@ -1103,8 +1115,8 @@
                 ? [wrappedFirst[0], truncateWithEllipsis(doc, wrappedFirst.slice(1).join(' '), colWidths[0] - 4, 'bold', 8, fonts)]
                 : wrappedFirst;
             if (firstLines.length === 2) {
-                drawRichLine(doc, firstLines[0], m + 2.5, rowTop + 4, { style: 'bold', fontSize: 8, align: 'left', fonts });
-                drawRichLine(doc, firstLines[1], m + 2.5, rowTop + 7.5, { style: 'bold', fontSize: 8, align: 'left', fonts });
+                drawRichLine(doc, firstLines[0], m + 2.5, rowTop + 3.4, { style: 'bold', fontSize: 8, align: 'left', fonts });
+                drawRichLine(doc, firstLines[1], m + 2.5, rowTop + 6.7, { style: 'bold', fontSize: 8, align: 'left', fonts });
             } else if (firstLines[0]) {
                 drawRichLine(doc, firstLines[0], m + 2.5, rowTop + rowH / 2 + 1.1, { style: 'bold', fontSize: 8, align: 'left', fonts });
             }

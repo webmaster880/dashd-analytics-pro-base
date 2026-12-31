@@ -143,8 +143,18 @@ if (!class_exists('DashD_Excel_Storage')) {
                 ];
             }
 
-            $raw = @file_get_contents($source_path);
-            if (!is_string($raw) || strlen($raw) < 4 || substr($raw, 0, 4) !== "PK\x03\x04") {
+            // Verify ZIP magic signature without loading the entire file into memory.
+            $src_fp = @fopen($source_path, 'rb');
+            if (!is_resource($src_fp)) {
+                return [
+                    'ok' => false,
+                    'error_code' => 'file_unreadable',
+                    'error' => 'Uploaded file could not be opened.',
+                ];
+            }
+            $sig = fread($src_fp, 4);
+            if (!is_string($sig) || strlen($sig) < 4 || $sig !== "PK\x03\x04") {
+                fclose($src_fp);
                 return [
                     'ok' => false,
                     'error_code' => 'invalid_xlsx_signature',
@@ -154,6 +164,7 @@ if (!class_exists('DashD_Excel_Storage')) {
 
             $dir_res = self::ensure_private_dir($dir);
             if (empty($dir_res['ok'])) {
+                fclose($src_fp);
                 return [
                     'ok' => false,
                     'error_code' => 'storage_unavailable',
@@ -163,23 +174,48 @@ if (!class_exists('DashD_Excel_Storage')) {
 
             $token = bin2hex(random_bytes(24));
             $stored_path = $dir_res['dir'] . '/excel-' . $token . '.xlsx.php';
-            $payload = self::GUARD_PREFIX . $raw;
-
-            if (@file_put_contents($stored_path, $payload, LOCK_EX) === false) {
+            $dst_fp = @fopen($stored_path, 'wb');
+            if (!is_resource($dst_fp)) {
+                fclose($src_fp);
                 return [
                     'ok' => false,
                     'error_code' => 'storage_write_failed',
                     'error' => 'Failed to save uploaded file in private storage.',
                 ];
             }
+
+            $copied_bytes = 0;
+            try {
+                if (fwrite($dst_fp, self::GUARD_PREFIX) === false || fwrite($dst_fp, $sig) === false) {
+                    throw new RuntimeException('write_failed');
+                }
+                $rest = stream_copy_to_stream($src_fp, $dst_fp);
+                if ($rest === false) {
+                    throw new RuntimeException('copy_failed');
+                }
+                $copied_bytes = 4 + (int) $rest;
+            } catch (Throwable $e) {
+                fclose($dst_fp);
+                fclose($src_fp);
+                @unlink($stored_path);
+                return [
+                    'ok' => false,
+                    'error_code' => 'storage_write_failed',
+                    'error' => 'Failed to save uploaded file in private storage.',
+                ];
+            }
+
+            fclose($dst_fp);
+            fclose($src_fp);
             @chmod($stored_path, 0600);
+            $sha256 = (string) (@hash_file('sha256', $source_path) ?: '');
 
             return [
                 'ok' => true,
                 'token' => $token,
                 'original_name' => $original_name,
-                'size' => strlen($raw),
-                'sha256' => hash('sha256', $raw),
+                'size' => $copied_bytes,
+                'sha256' => $sha256,
                 'stored_path' => $stored_path,
             ];
         }
@@ -199,20 +235,33 @@ if (!class_exists('DashD_Excel_Storage')) {
                 return ['ok' => false, 'error' => 'Stored Excel file was not found.'];
             }
 
-            $contents = @file_get_contents($stored_path);
-            if (!is_string($contents) || strpos($contents, self::GUARD_PREFIX) !== 0) {
+            $src_fp = @fopen($stored_path, 'rb');
+            if (!is_resource($src_fp)) {
+                return ['ok' => false, 'error' => 'Stored Excel file could not be opened.'];
+            }
+
+            $prefix_len = strlen(self::GUARD_PREFIX);
+            $header = fread($src_fp, $prefix_len);
+            if (!is_string($header) || $header !== self::GUARD_PREFIX) {
+                fclose($src_fp);
                 return ['ok' => false, 'error' => 'Stored Excel file is corrupted or missing its protection header.'];
             }
 
-            $raw_xlsx = substr($contents, strlen(self::GUARD_PREFIX));
             $tmp_path = tempnam(sys_get_temp_dir(), 'dashd_xlsx_');
             if ($tmp_path === false) {
+                fclose($src_fp);
                 return ['ok' => false, 'error' => 'Could not allocate temporary file for XLSX reading.'];
             }
 
             try {
-                if (@file_put_contents($tmp_path, $raw_xlsx, LOCK_EX) === false) {
+                $dst_fp = @fopen($tmp_path, 'wb');
+                if (!is_resource($dst_fp)) {
                     return ['ok' => false, 'error' => 'Could not write temporary XLSX copy.'];
+                }
+                $copied = stream_copy_to_stream($src_fp, $dst_fp);
+                fclose($dst_fp);
+                if ($copied === false) {
+                    return ['ok' => false, 'error' => 'Could not extract temporary XLSX copy.'];
                 }
                 @chmod($tmp_path, 0600);
                 return [
@@ -220,10 +269,53 @@ if (!class_exists('DashD_Excel_Storage')) {
                     'result' => $callback($tmp_path),
                 ];
             } finally {
+                fclose($src_fp);
                 if (is_file($tmp_path)) {
                     @unlink($tmp_path);
                 }
             }
+        }
+
+        /**
+         * Remove abandoned staged .xlsx.php files older than $max_age_seconds that are not in $keep_tokens.
+         *
+         * @param array<int,string> $keep_tokens
+         * @param int               $max_age_seconds
+         * @param string|null       $dir
+         * @return int Number of files deleted.
+         */
+        public static function prune_orphaned_files(array $keep_tokens, $max_age_seconds = 86400, $dir = null) {
+            $base = $dir !== null ? rtrim((string) $dir, '/\\') : self::get_storage_dir();
+            if (!is_dir($base)) {
+                return 0;
+            }
+            $keep_map = [];
+            foreach ($keep_tokens as $t) {
+                $t = strtolower(trim((string) $t));
+                if ($t !== '') {
+                    $keep_map[$t] = true;
+                }
+            }
+            $cutoff = time() - max(60, (int) $max_age_seconds);
+            $deleted = 0;
+            $files = @glob($base . '/excel-*.xlsx.php');
+            if (!is_array($files)) {
+                return 0;
+            }
+            foreach ($files as $path) {
+                $name = basename($path);
+                if (preg_match('/^excel-([a-f0-9]{48})\.xlsx\.php$/', $name, $m) !== 1) {
+                    continue;
+                }
+                if (isset($keep_map[$m[1]])) {
+                    continue;
+                }
+                $mtime = @filemtime($path);
+                if ($mtime !== false && $mtime < $cutoff && @unlink($path)) {
+                    $deleted++;
+                }
+            }
+            return $deleted;
         }
 
         /**

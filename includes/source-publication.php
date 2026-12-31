@@ -56,3 +56,37 @@ function dashd_set_source_publication($source, $publish) {
         dashd_network_sync_unlock();
     }
 }
+
+function dashd_set_sources_publication(array $public_sources) {
+    if (!current_user_can('manage_options') || !dashd_can_manage_shared_data()) {
+        return new WP_Error('forbidden', __('Access denied.', 'dashd-analytics-pro'));
+    }
+    if (!dashd_network_sync_lock()) {
+        return new WP_Error('busy', __('A data operation is running. Please try again.', 'dashd-analytics-pro'));
+    }
+    try {
+        $registered = dashd_api_get_allowed_source_map();
+        $grants = [];
+        foreach ($public_sources as $raw_source) {
+            if (!is_scalar($raw_source)) continue;
+            $source = dashd_normalize_source_key((string) $raw_source);
+            if ($source !== '' && isset($registered[$source])) {
+                $grants[$source] = $registered[$source];
+            }
+        }
+        ksort($grants);
+        dashd_update_data_option('dashd_public_sources', $grants);
+        if (dashd_data_option('dashd_public_sources', []) !== $grants) {
+            return new WP_Error('save_failed', __('Could not save publication settings.', 'dashd-analytics-pro'));
+        }
+        dashd_clear_all_caches();
+        $public_keys = array_map('strval', array_keys($grants));
+        $private_keys = array_values(array_diff(array_map('strval', array_keys($registered)), $public_keys));
+        return [
+            'public' => $public_keys,
+            'private' => $private_keys,
+        ];
+    } finally {
+        dashd_network_sync_unlock();
+    }
+}

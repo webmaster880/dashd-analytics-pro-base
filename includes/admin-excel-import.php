@@ -78,36 +78,53 @@ if (!function_exists('dashd_excel_get_validator_config')) {
     function dashd_excel_get_validator_config($sheet_name = '') {
         global $wpdb;
 
+        $default_countries = DashD_Excel_Validator::default_countries();
+        $ignored_countries = DashD_Excel_Validator::default_ignored_countries();
+        $ignored_norm = [];
+        foreach ($ignored_countries as $ic) {
+            $ignored_norm[DashD_Excel_Validator::normalize_label($ic)] = true;
+        }
+        $default_norm = [];
+        foreach ($default_countries as $dc) {
+            $default_norm[DashD_Excel_Validator::normalize_label($dc)] = $dc;
+        }
+
         $countries = [];
         if (isset($wpdb) && function_exists('dashd_table')) {
             $rows = $wpdb->get_col("SELECT name_en FROM " . dashd_table('countries') . " ORDER BY sort_order ASC, id ASC");
             if (is_array($rows)) {
                 foreach ($rows as $name) {
                     $name = trim((string) $name);
-                    if ($name !== '') {
-                        $countries[] = $name;
+                    if ($name === '') {
+                        continue;
                     }
+                    $norm = DashD_Excel_Validator::normalize_label($name);
+                    if (isset($ignored_norm[$norm]) || !isset($default_norm[$norm])) {
+                        continue;
+                    }
+                    $countries[] = $name;
                 }
             }
         }
         if (empty($countries)) {
-            $countries = DashD_Excel_Validator::default_countries();
+            $countries = $default_countries;
         }
+        $countries = (array) apply_filters('dashd_excel_required_countries', $countries);
 
         $max_file_bytes = (int) apply_filters('dashd_excel_max_file_bytes', DashD_Xlsx_Reader::DEFAULT_MAX_FILE_BYTES);
         $max_rows = (int) apply_filters('dashd_excel_max_rows', DashD_Xlsx_Reader::DEFAULT_MAX_ROWS);
         $max_cols = (int) apply_filters('dashd_excel_max_cols', DashD_Xlsx_Reader::DEFAULT_MAX_COLS);
 
         return [
-            'countries' => $countries,
-            'ignored_countries' => DashD_Excel_Validator::default_ignored_countries(),
+            'countries' => array_values($countries),
+            'ignored_countries' => $ignored_countries,
             'indicator_mappings' => dashd_excel_get_indicator_mappings(),
             'ignored_indicators' => DashD_Excel_Validator::default_ignored_indicators(),
-            'sheet_name' => trim((string) $sheet_name),
             'reader_options' => [
                 'max_file_bytes' => max(1024, $max_file_bytes),
                 'max_rows' => max(10, $max_rows),
                 'max_cols' => max(5, $max_cols),
+                'first_sheet_only' => true,
             ],
         ];
     }
@@ -144,17 +161,12 @@ if (!function_exists('dashd_handle_excel_validate')) {
     function dashd_handle_excel_validate() {
         dashd_enforce_http_method('POST');
         dashd_require_shared_data_access();
-        if (!current_user_can('dashd_manage_data') && !current_user_can('manage_options')) {
+        if (!current_user_can('manage_options')) {
             dashd_forbidden_response();
         }
         check_admin_referer('dashd_excel_validate', 'dashd_excel_validate_nonce');
 
         $tkey = dashd_excel_validation_transient_key();
-        $prev = get_transient($tkey);
-        if (is_array($prev) && !empty($prev['token'])) {
-            DashD_Excel_Storage::delete_token((string) $prev['token']);
-        }
-
         $redirect_base = admin_url('admin.php?page=dashd-settings&tab=excel_import');
 
         if (empty($_FILES['excel_file']) || !is_array($_FILES['excel_file'])) {
@@ -182,6 +194,22 @@ if (!function_exists('dashd_handle_excel_validate')) {
             ], 30 * MINUTE_IN_SECONDS);
             wp_safe_redirect(add_query_arg('status', 'excel_invalid', $redirect_base));
             exit;
+        }
+
+        // Remove previous staged file only once a new upload is actually submitted,
+        // and opportunistically clean up abandoned staged files older than 24h.
+        $prev = get_transient($tkey);
+        if (is_array($prev) && !empty($prev['token'])) {
+            DashD_Excel_Storage::delete_token((string) $prev['token']);
+        }
+        global $wpdb;
+        if (isset($wpdb) && function_exists('dashd_table')) {
+            $history_table = dashd_table('excel_imports');
+            $keep_tokens = [];
+            if ((string) $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $history_table)) === $history_table) {
+                $keep_tokens = (array) $wpdb->get_col("SELECT file_token FROM {$history_table} WHERE file_token != ''");
+            }
+            DashD_Excel_Storage::prune_orphaned_files($keep_tokens, DAY_IN_SECONDS);
         }
 
         $upload = $_FILES['excel_file'];
@@ -336,7 +364,7 @@ if (!function_exists('dashd_handle_excel_refresh_preview')) {
     function dashd_handle_excel_refresh_preview() {
         dashd_enforce_http_method('POST');
         dashd_require_shared_data_access();
-        if (!current_user_can('dashd_manage_data') && !current_user_can('manage_options')) {
+        if (!current_user_can('manage_options')) {
             dashd_forbidden_response();
         }
         check_admin_referer('dashd_excel_refresh_preview', 'dashd_excel_refresh_preview_nonce');
@@ -400,7 +428,7 @@ if (!function_exists('dashd_handle_excel_apply')) {
     function dashd_handle_excel_apply() {
         dashd_enforce_http_method('POST');
         dashd_require_shared_data_access();
-        if (!current_user_can('dashd_manage_data') && !current_user_can('manage_options')) {
+        if (!current_user_can('manage_options')) {
             dashd_forbidden_response();
         }
         check_admin_referer('dashd_excel_apply', 'dashd_excel_apply_nonce');
@@ -474,7 +502,7 @@ if (!function_exists('dashd_handle_excel_rollback')) {
     function dashd_handle_excel_rollback() {
         dashd_enforce_http_method('POST');
         dashd_require_shared_data_access();
-        if (!current_user_can('dashd_manage_data') && !current_user_can('manage_options')) {
+        if (!current_user_can('manage_options')) {
             dashd_forbidden_response();
         }
         $import_id = isset($_POST['import_id']) ? (int) $_POST['import_id'] : 0;
@@ -525,7 +553,7 @@ if (!function_exists('dashd_handle_excel_cleanup_history')) {
     function dashd_handle_excel_cleanup_history() {
         dashd_enforce_http_method('POST');
         dashd_require_shared_data_access();
-        if (!current_user_can('dashd_manage_data') && !current_user_can('manage_options')) {
+        if (!current_user_can('manage_options')) {
             dashd_forbidden_response();
         }
         check_admin_referer('dashd_excel_cleanup_history', 'dashd_excel_cleanup_history_nonce');
@@ -566,7 +594,7 @@ if (!function_exists('dashd_handle_excel_save_source_modes')) {
     function dashd_handle_excel_save_source_modes() {
         dashd_enforce_http_method('POST');
         dashd_require_shared_data_access();
-        if (!current_user_can('dashd_manage_data') && !current_user_can('manage_options')) {
+        if (!current_user_can('manage_options')) {
             dashd_forbidden_response();
         }
         check_admin_referer('dashd_excel_save_source_modes', 'dashd_excel_save_source_modes_nonce');
@@ -574,7 +602,22 @@ if (!function_exists('dashd_handle_excel_save_source_modes')) {
         $selected = isset($_POST['excel_managed_sources']) && is_array($_POST['excel_managed_sources'])
             ? wp_unslash($_POST['excel_managed_sources'])
             : [];
-        dashd_excel_set_managed_sources($selected);
+        global $wpdb;
+        $known = [];
+        if (isset($wpdb) && function_exists('dashd_table')) {
+            foreach ((array) $wpdb->get_col("SELECT source_key FROM " . dashd_table('settings')) as $sk) {
+                $sk = dashd_normalize_source_key((string) $sk);
+                if ($sk !== '') $known[$sk] = true;
+            }
+        }
+        $filtered = [];
+        foreach ($selected as $sk) {
+            $sk = dashd_normalize_source_key((string) $sk);
+            if ($sk !== '' && (empty($known) || isset($known[$sk]))) {
+                $filtered[] = $sk;
+            }
+        }
+        dashd_excel_set_managed_sources($filtered);
 
         wp_safe_redirect(admin_url('admin.php?page=dashd-settings&tab=excel_import&status=excel_source_modes_saved'));
         exit;
@@ -586,7 +629,7 @@ if (!function_exists('dashd_handle_excel_save_mapping')) {
     function dashd_handle_excel_save_mapping() {
         dashd_enforce_http_method('POST');
         dashd_require_shared_data_access();
-        if (!current_user_can('dashd_manage_data') && !current_user_can('manage_options')) {
+        if (!current_user_can('manage_options')) {
             dashd_forbidden_response();
         }
         check_admin_referer('dashd_excel_save_mapping', 'dashd_excel_save_mapping_nonce');
@@ -622,6 +665,7 @@ if (!function_exists('dashd_handle_excel_save_mapping')) {
         }
 
         dashd_update_data_option('dashd_excel_indicator_mapping', $updated);
+        delete_transient(dashd_excel_validation_transient_key());
         wp_safe_redirect(admin_url('admin.php?page=dashd-settings&tab=excel_import&status=excel_mapping_saved'));
         exit;
     }
@@ -1102,17 +1146,17 @@ if (!function_exists('dashd_render_excel_import_tab')) {
                     </p>
                 </div>
                 <?php if (!empty($history_rows)): ?>
-                <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0;" onsubmit="return confirm('<?php echo esc_js(__('Clean selected Excel import history records and their archived files? Analytical data in dashd_data_records will NOT be modified, but removed history entries can no longer be rolled back.', 'dashd-analytics-pro')); ?>');">
+                <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" class="dashd-excel-history-cleanup-form" onsubmit="<?php echo esc_attr('return confirm(' . wp_json_encode(__('Clean selected Excel import history records and their archived files? Analytical data in dashd_data_records will NOT be modified, but removed history entries can no longer be rolled back.', 'dashd-analytics-pro')) . ');'); ?>">
                     <input type="hidden" name="action" value="dashd_excel_cleanup_history">
                     <?php wp_nonce_field('dashd_excel_cleanup_history', 'dashd_excel_cleanup_history_nonce'); ?>
-                    <select name="cleanup_mode" aria-label="<?php esc_attr_e('History cleanup mode', 'dashd-analytics-pro'); ?>">
+                    <select name="cleanup_mode" class="dashd-excel-cleanup-select" aria-label="<?php esc_attr_e('History cleanup mode', 'dashd-analytics-pro'); ?>">
                         <option value="keep_10"><?php esc_html_e('Keep last 10 records', 'dashd-analytics-pro'); ?></option>
                         <option value="keep_5"><?php esc_html_e('Keep last 5 records', 'dashd-analytics-pro'); ?></option>
                         <option value="delete_rolled_back"><?php esc_html_e('Delete rolled-back & failed only', 'dashd-analytics-pro'); ?></option>
                         <option value="clear_all"><?php esc_html_e('Clear all history', 'dashd-analytics-pro'); ?></option>
                     </select>
-                    <button type="submit" class="button button-secondary" style="color:#b91c1c; border-color:#fca5a5;">
-                        <span class="dashicons dashicons-trash" style="vertical-align:middle; margin-top:-2px;"></span>
+                    <button type="submit" class="button dashd-admin-danger-button">
+                        <span class="dashicons dashicons-trash"></span>
                         <?php esc_html_e('Reset History', 'dashd-analytics-pro'); ?>
                     </button>
                 </form>
@@ -1173,14 +1217,14 @@ if (!function_exists('dashd_render_excel_import_tab')) {
                                             <?php endif; ?>
                                         <?php endif; ?>
                                     </td>
-                                    <td style="text-align:right;">
+                                    <td style="text-align:right; vertical-align:middle;">
                                         <?php if ($hst === 'applied'): ?>
-                                            <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" style="margin:0; display:inline;" onsubmit="return confirm('<?php echo esc_js(sprintf(__('Roll back Excel import #%1$d (%2$s)? Affected rows will be restored to their exact previous state if no newer edits conflict.', 'dashd-analytics-pro'), $hid, $period_lbl)); ?>');">
+                                            <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" class="dashd-inline-action-form" onsubmit="<?php echo esc_attr('return confirm(' . wp_json_encode(sprintf(__('Roll back Excel import #%1$d (%2$s)? Affected rows will be restored to their exact previous state if no newer edits conflict.', 'dashd-analytics-pro'), $hid, $period_lbl)) . ');'); ?>">
                                                 <input type="hidden" name="action" value="dashd_excel_rollback">
                                                 <input type="hidden" name="import_id" value="<?php echo $hid; ?>">
                                                 <?php wp_nonce_field('dashd_excel_rollback_' . $hid, 'dashd_excel_rollback_nonce'); ?>
-                                                <button type="submit" class="button button-secondary button-small">
-                                                    <span class="dashicons dashicons-undo" style="vertical-align:middle; margin-top:-2px;"></span>
+                                                <button type="submit" class="button button-secondary button-small dashd-rollback-btn">
+                                                    <span class="dashicons dashicons-undo"></span>
                                                     <?php esc_html_e('Rollback', 'dashd-analytics-pro'); ?>
                                                 </button>
                                             </form>

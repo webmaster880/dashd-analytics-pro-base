@@ -21,10 +21,16 @@ add_action('init', function() {
 });
 
 add_action('enqueue_block_editor_assets', function() {
+    wp_enqueue_style('dashd-style');
+    if (!wp_script_is('chart.js', 'enqueued') && !wp_script_is('chart-js', 'enqueued') && !wp_script_is('chartjs', 'enqueued') && !wp_script_is('chart', 'enqueued')) {
+        wp_enqueue_script('dashd-chart-js');
+    }
+    wp_enqueue_script('dashd-widget-runtime');
+
     wp_enqueue_script(
         'dashd-gutenberg-block',
         DASHD_URL . 'assets/gutenberg-block.js',
-        ['wp-blocks', 'wp-element', 'wp-editor', 'wp-components', 'wp-server-side-render'],
+        ['wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-server-side-render'],
         DASHD_VERSION,
         true
     );

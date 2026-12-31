@@ -61,6 +61,14 @@ if (!function_exists('dashd_integration_get_indicator_options')) {
         $scope = dashd_table('data_records') . ':' . dashd_data_option('dashd_cache_ver', '0');
         if (isset($by_scope[$scope])) return $by_scope[$scope];
 
+        $transient_key = 'dashd_int_ind_' . md5($scope);
+        if (function_exists('get_transient')) {
+            $from_cache = get_transient($transient_key);
+            if (is_array($from_cache)) {
+                return $by_scope[$scope] = $from_cache;
+            }
+        }
+
         $cached = [];
         $source_options = dashd_integration_get_source_options();
         $allowed_sources = array_fill_keys(array_keys($source_options), true);
@@ -123,6 +131,9 @@ if (!function_exists('dashd_integration_get_indicator_options')) {
             $cached[$token] = sprintf('%s (%s)', $name, $resolved_source);
         }
 
+        if (function_exists('set_transient')) {
+            set_transient($transient_key, $cached, 5 * MINUTE_IN_SECONDS);
+        }
         return $by_scope[$scope] = $cached;
     }
 }
@@ -138,6 +149,14 @@ if (!function_exists('dashd_integration_get_period_options')) {
         static $by_scope = [];
         $scope = dashd_table('data_records') . ':' . dashd_data_option('dashd_cache_ver', '0');
         if (isset($by_scope[$scope])) return $by_scope[$scope];
+
+        $transient_key = 'dashd_int_per_' . md5($scope);
+        if (function_exists('get_transient')) {
+            $from_cache = get_transient($transient_key);
+            if (is_array($from_cache)) {
+                return $by_scope[$scope] = $from_cache;
+            }
+        }
 
         $cached = [];
         $rows = $wpdb->get_results(
@@ -157,6 +176,9 @@ if (!function_exists('dashd_integration_get_period_options')) {
             $cached[sprintf('%d-%s', $year, $quarter)] = sprintf('%s %d', $quarter, $year);
         }
 
+        if (function_exists('set_transient')) {
+            set_transient($transient_key, $cached, 5 * MINUTE_IN_SECONDS);
+        }
         return $by_scope[$scope] = $cached;
     }
 }

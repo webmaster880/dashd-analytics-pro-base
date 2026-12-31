@@ -40,7 +40,7 @@ function dashd_render_admin_sync_controls() {
         <div class="dashd-card danger-zone dashd-action-card">
             <h3 style="margin-top:0; color:#d63638;"><?php esc_html_e('Danger Zone: Wipe Data', 'dashd-analytics-pro'); ?></h3>
             <p style="color:#646970; margin-bottom: 20px;"><?php esc_html_e('This action will permanently delete all records, snapshots, and captured leads.', 'dashd-analytics-pro'); ?></p>
-            <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" class="dashd-action-card-form" onsubmit="return confirm('<?php esc_attr_e('Are you absolutely sure you want to wipe all plugin data (records, snapshots, leads, logs)? This cannot be undone!', 'dashd-analytics-pro'); ?>');">
+            <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" class="dashd-action-card-form" onsubmit="<?php echo esc_attr('return confirm(' . wp_json_encode(__('Are you absolutely sure you want to wipe all plugin data (records, snapshots, leads, logs, Excel import history)? This cannot be undone!', 'dashd-analytics-pro')) . ');'); ?>">
                 <input type="hidden" name="action" value="dashd_wipe_all_data">
                 <?php wp_nonce_field('dashd_wipe_all_data', 'dashd_wipe_all_data_nonce'); ?>
                 <button type="submit" class="button dashd-admin-danger-button">
@@ -72,7 +72,7 @@ function dashd_render_admin_sync_logs_table($with_actions = true) {
         </div>
         <div class="dashd-toolbar-divider"></div>
         <div class="dashd-toolbar-group">
-            <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" style="margin:0;" onsubmit="return confirm('<?php esc_attr_e('Clear all sync logs? This cannot be undone.', 'dashd-analytics-pro'); ?>');">
+            <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" style="margin:0;" onsubmit="<?php echo esc_attr('return confirm(' . wp_json_encode(__('Clear all sync logs? This cannot be undone.', 'dashd-analytics-pro')) . ');'); ?>">
                 <input type="hidden" name="action" value="dashd_clear_sync_logs">
                 <?php wp_nonce_field('dashd_clear_sync_logs', 'dashd_clear_sync_logs_nonce'); ?>
                 <button type="submit" class="button" style="display:flex; align-items:center; gap:5px; color:#d63638; border-color:#d63638;">
@@ -160,12 +160,18 @@ function dashd_admin_main_page() {
             <p style="color:#646970; margin-bottom:12px;">
                 <?php esc_html_e('Global synchronization, schedule controls, data wipe actions, and sync logs are now managed in Settings tabs.', 'dashd-analytics-pro'); ?>
             </p>
+            <?php if (dashd_can_manage_shared_data()): ?>
             <a href="<?php echo esc_url(admin_url('admin.php?page=dashd-settings&tab=sources')); ?>" class="button button-primary">
                 <?php esc_html_e('Open Data Sources & Raw Data', 'dashd-analytics-pro'); ?>
             </a>
             <a href="<?php echo esc_url(admin_url('admin.php?page=dashd-settings&tab=logs')); ?>" class="button button-secondary" style="margin-left:8px;">
                 <?php esc_html_e('Open Logs', 'dashd-analytics-pro'); ?>
             </a>
+            <?php else: ?>
+            <a href="<?php echo esc_url(admin_url('admin.php?page=dashd-settings&tab=display')); ?>" class="button button-primary">
+                <?php esc_html_e('Open Display Settings', 'dashd-analytics-pro'); ?>
+            </a>
+            <?php endif; ?>
         </div>
     </div>
     <?php
@@ -208,30 +214,54 @@ add_action('admin_post_dashd_wipe_all_data', function() {
     check_admin_referer('dashd_wipe_all_data', 'dashd_wipe_all_data_nonce');
 
     global $wpdb;
-    $tables = [
-        dashd_table('data_records'),
-        dashd_table('snapshots'),
-        "{$wpdb->prefix}dashd_leads",
-    ];
+    if (function_exists('dashd_network_sync_lock') && !dashd_network_sync_lock()) {
+        wp_safe_redirect(admin_url('admin.php?page=dashd-settings&tab=sources&status=sync_busy'));
+        exit;
+    }
 
-    foreach ($tables as $table) {
-        $exists = (string) $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table));
-        if ($exists !== $table) {
-            continue;
+    try {
+        // Delete private Excel files tied to import history before wiping tables.
+        $excel_history_table = dashd_table('excel_imports');
+        if ((string) $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $excel_history_table)) === $excel_history_table) {
+            if (class_exists('DashD_Excel_Storage')) {
+                $tokens = $wpdb->get_col("SELECT file_token FROM {$excel_history_table} WHERE file_token != ''");
+                if (is_array($tokens)) {
+                    foreach ($tokens as $token) {
+                        DashD_Excel_Storage::delete_token((string) $token);
+                    }
+                }
+            }
         }
 
-        $truncate_result = $wpdb->query("TRUNCATE TABLE {$table}");
-        if ($truncate_result === false) {
-            // Shared hosting / DB permissions may block TRUNCATE; fall back to DELETE.
-            $wpdb->query("DELETE FROM {$table}");
+        $tables = [
+            dashd_table('data_records'),
+            dashd_table('snapshots'),
+            dashd_table('excel_imports'),
+            "{$wpdb->prefix}dashd_leads",
+        ];
+
+        foreach ($tables as $table) {
+            $exists = (string) $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table));
+            if ($exists !== $table) {
+                continue;
+            }
+
+            $truncate_result = $wpdb->query("TRUNCATE TABLE {$table}");
+            if ($truncate_result === false) {
+                // Shared hosting / DB permissions may block TRUNCATE; fall back to DELETE.
+                $wpdb->query("DELETE FROM {$table}");
+            }
+        }
+
+        dashd_update_data_option('dashd_sync_logs', []);
+        dashd_clear_all_caches();
+    } finally {
+        if (function_exists('dashd_network_sync_unlock')) {
+            dashd_network_sync_unlock();
         }
     }
 
-    dashd_update_data_option('dashd_sync_logs', []);
-    delete_option('dashd_last_global_sync');
-    dashd_clear_all_caches();
-
-    wp_redirect(admin_url('admin.php?page=dashd-settings&tab=sources&status=wiped'));
+    wp_safe_redirect(admin_url('admin.php?page=dashd-settings&tab=sources&status=wiped'));
     exit;
 });
 
@@ -252,6 +282,9 @@ add_action('admin_post_dashd_export_sync_logs', function() {
         wp_die(__('No sync logs available yet.', 'dashd-analytics-pro'));
     }
 
+    if (function_exists('nocache_headers')) {
+        nocache_headers();
+    }
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="dashd_sync_logs_' . current_time('Y-m-d') . '.csv"');
     $output = fopen('php://output', 'w');
@@ -263,7 +296,11 @@ add_action('admin_post_dashd_export_sync_logs', function() {
         $added = isset($log_row['added']) ? (int) $log_row['added'] : 0;
         $updated = isset($log_row['updated']) ? (int) $log_row['updated'] : 0;
         $details = isset($log_row['log']) ? (string) $log_row['log'] : '';
-        fputcsv($output, [$time, $status, $added, $updated, $details]);
+        $csv_row = [$time, $status, $added, $updated, $details];
+        if (function_exists('dashd_csv_safe_row')) {
+            $csv_row = dashd_csv_safe_row($csv_row);
+        }
+        fputcsv($output, $csv_row);
     }
     fclose($output);
     exit;

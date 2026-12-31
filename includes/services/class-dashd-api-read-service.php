@@ -23,16 +23,31 @@ if (!class_exists('DashD_Api_Read_Service')) {
             if ($key === '') {
                 $key = 'table1';
             }
-            if (!function_exists('dashd_api_is_allowed_source') || !dashd_api_is_allowed_source($key, $preview)) {
-                return self::error('source_not_public', 'This data source is not published.', 403);
+
+            $indicator_specs = self::parse_indicator_specs($query['indicators'] ?? '', $preview);
+            if (is_wp_error($indicator_specs)) return $indicator_specs;
+
+            // Require $key authorization whenever no explicit source-scoped indicators are given
+            // or when at least one numeric-only indicator falls back to $key.
+            $needs_key_source = empty($indicator_specs);
+            foreach ($indicator_specs as $spec) {
+                if ((string) ($spec['source'] ?? '') === '') {
+                    $needs_key_source = true;
+                    break;
+                }
+            }
+            if ($needs_key_source) {
+                if (!function_exists('dashd_api_is_allowed_source') || !dashd_api_is_allowed_source($key, $preview)) {
+                    return self::error('source_not_public', 'This data source is not published.', 403);
+                }
+            } elseif (!function_exists('dashd_api_is_allowed_source') || !dashd_api_is_allowed_source($key, $preview)) {
+                $key = (string) $indicator_specs[0]['source'];
             }
 
             $lang_raw = sanitize_key((string) ($query['lang'] ?? 'en'));
             $lang = in_array($lang_raw, ['en', 'uk', 'hy', 'ro', 'ka'], true) ? $lang_raw : 'en';
             $is_all = isset($query['all']) && $query['all'] === 'true';
             $fy = isset($query['year']) ? (int) $query['year'] : 0;
-            $indicator_specs = self::parse_indicator_specs($query['indicators'] ?? '', $preview);
-            if (is_wp_error($indicator_specs)) return $indicator_specs;
 
             $fq_raw = strtoupper((string) ($query['q'] ?? ''));
             $fq = in_array($fq_raw, ['Q1', 'Q2', 'Q3', 'Q4'], true) ? $fq_raw : '';
@@ -46,30 +61,36 @@ if (!class_exists('DashD_Api_Read_Service')) {
             $month_case = dashd_last_update_month_case($query['last_update_month_case'] ?? null);
             $date_timezone = dashd_shared_data_timezone();
 
+            $canonical_specs = $indicator_specs;
+            usort($canonical_specs, static function ($a, $b) {
+                $cmp = strcmp((string) ($a['source'] ?? ''), (string) ($b['source'] ?? ''));
+                return $cmp !== 0 ? $cmp : ((int) ($a['id'] ?? 0) <=> (int) ($b['id'] ?? 0));
+            });
+
+            // Exclude date formatting parameters from transient key to prevent wp_options cache flood;
+            // raw update dates are cached and formatted on read.
             $cache_key = function_exists('dashd_api_public_cache_key')
                 ? dashd_api_public_cache_key('modern_data', [
                     'key' => $key,
                     'visibility' => $preview ? 'private_preview' : 'public',
                     'lang' => $lang,
-                    'date_format' => $date_format,
-                    'month_case' => $month_case,
-                    'date_locale' => dashd_date_locale($lang),
-                    'request_locale' => get_locale(),
-                    'date_timezone' => $date_timezone->getName(),
                     'all' => $is_all ? 1 : 0,
                     'year' => $fy,
                     'q' => $fq,
-                    'indicators' => $indicator_specs,
+                    'indicators' => $canonical_specs,
                     'period_start' => $period_range['start_key'],
                     'period_end' => $period_range['end_key'],
                     'period_model' => 'annual_q4_or_quarters_v1',
-                    'update_date_model' => 'record_dates_v1',
+                    'update_date_model' => 'record_dates_v2',
                 ])
                 : '';
             if ($cache_key !== '') {
-                $cached_data = get_transient($cache_key);
-                if (is_array($cached_data)) {
-                    return $cached_data;
+                $cached_entry = get_transient($cache_key);
+                if (is_array($cached_entry) && isset($cached_entry['data']) && is_array($cached_entry['data'])) {
+                    $cached_dates = isset($cached_entry['update_dates']) && is_array($cached_entry['update_dates'])
+                        ? $cached_entry['update_dates']
+                        : [];
+                    return self::attach_update_dates($cached_entry['data'], $cached_dates, $date_format, $lang, $month_case, $date_timezone);
                 }
             }
 
@@ -214,10 +235,8 @@ if (!class_exists('DashD_Api_Read_Service')) {
                 if ($truncated['countries'] || $truncated['indicators']) {
                     $data['truncated'] = $truncated;
                 }
-                $data = self::attach_update_dates($data, $update_dates, $date_format, $lang, $month_case, $date_timezone);
-                self::cache_if_needed($cache_key, $data, 'modern_data');
-
-                return $data;
+                self::cache_if_needed($cache_key, ['data' => $data, 'update_dates' => $update_dates], 'modern_data');
+                return self::attach_update_dates($data, $update_dates, $date_format, $lang, $month_case, $date_timezone);
             }
 
             if (!$fy || empty($fq)) {
@@ -256,58 +275,64 @@ if (!class_exists('DashD_Api_Read_Service')) {
                 ? dashd_api_limit_int(apply_filters('dashd_api_period_max_indicators', 500, $key, $fy, $fq), 500, 1, 5000)
                 : 500;
 
-            $current_quarters = self::resolve_period_query_quarters($key, $indicator_specs, $fy, $fq);
-            $current_quarter_placeholders = implode(', ', array_fill(0, count($current_quarters), '%s'));
+            $current = [];
+            $previous = [];
+            if ($fy > 0 && $fq !== '') {
+                $current_quarters = self::resolve_period_query_quarters($key, $indicator_specs, $fy, $fq);
+                $current_quarter_placeholders = implode(', ', array_fill(0, count($current_quarters), '%s'));
 
-            $current_sql = "
-                SELECT COALESCE(NULLIF(i.$col,''), i.name_en) as ind, COALESCE(NULLIF(c.$col,''), c.name_en) as cty, c.flag_url, SUM(r.val) as val, MAX(r.record_date) as record_date
-                FROM " . dashd_table('data_records') . " r
-                JOIN " . dashd_table('indicators') . " i ON r.indicator_id = i.id
-                JOIN " . dashd_table('countries') . " c ON r.country_id = c.id
-                WHERE r.data_year=%d AND r.data_quarter IN ({$current_quarter_placeholders})";
-            $current_args = array_merge([$fy], $current_quarters);
-            if (!empty($indicator_specs)) {
-                [$indicator_sql, $indicator_args] = self::build_indicator_filter_sql($indicator_specs, 'r', $key);
-                if ($indicator_sql !== '') {
-                    $current_sql .= " AND ({$indicator_sql})";
-                    $current_args = array_merge($current_args, $indicator_args);
+                $current_sql = "
+                    SELECT COALESCE(NULLIF(i.$col,''), i.name_en) as ind, COALESCE(NULLIF(c.$col,''), c.name_en) as cty, c.flag_url, SUM(r.val) as val, MAX(r.record_date) as record_date
+                    FROM " . dashd_table('data_records') . " r
+                    JOIN " . dashd_table('indicators') . " i ON r.indicator_id = i.id
+                    JOIN " . dashd_table('countries') . " c ON r.country_id = c.id
+                    WHERE r.data_year=%d AND r.data_quarter IN ({$current_quarter_placeholders})";
+                $current_args = array_merge([$fy], $current_quarters);
+                if (!empty($indicator_specs)) {
+                    [$indicator_sql, $indicator_args] = self::build_indicator_filter_sql($indicator_specs, 'r', $key);
+                    if ($indicator_sql !== '') {
+                        $current_sql .= " AND ({$indicator_sql})";
+                        $current_args = array_merge($current_args, $indicator_args);
+                    }
+                } else {
+                    $current_sql .= " AND r.source_key=%s";
+                    $current_args[] = $key;
                 }
-            } else {
-                $current_sql .= " AND r.source_key=%s";
-                $current_args[] = $key;
-            }
-            [$range_sql, $range_args] = self::build_period_range_sql('r', $period_range);
-            if ($range_sql !== '') {
-                $current_sql .= " AND {$range_sql}";
-                $current_args = array_merge($current_args, $range_args);
-            }
-            $current_sql .= " GROUP BY ind, cty, c.flag_url, i.sort_order, i.id, c.sort_order, c.id ORDER BY i.sort_order ASC, i.id ASC, c.sort_order ASC, c.id ASC LIMIT %d";
-            $current_args[] = $max_period_rows;
-            $current = $wpdb->get_results($wpdb->prepare($current_sql, ...$current_args));
+                [$range_sql, $range_args] = self::build_period_range_sql('r', $period_range);
+                if ($range_sql !== '') {
+                    $current_sql .= " AND {$range_sql}";
+                    $current_args = array_merge($current_args, $range_args);
+                }
+                $current_sql .= " GROUP BY ind, cty, c.flag_url, i.sort_order, i.id, c.sort_order, c.id ORDER BY i.sort_order ASC, i.id ASC, c.sort_order ASC, c.id ASC LIMIT %d";
+                $current_args[] = $max_period_rows;
+                $current = (array) $wpdb->get_results($wpdb->prepare($current_sql, ...$current_args));
 
-            $prev_year = $fy - 1;
-            $previous_quarters = self::resolve_period_query_quarters($key, $indicator_specs, $prev_year, $fq);
-            $previous_quarter_placeholders = implode(', ', array_fill(0, count($previous_quarters), '%s'));
-            $previous_sql = "
-                SELECT COALESCE(NULLIF(i.$col,''), i.name_en) as ind, COALESCE(NULLIF(c.$col,''), c.name_en) as cty, c.flag_url, SUM(r.val) as val
-                FROM " . dashd_table('data_records') . " r
-                JOIN " . dashd_table('indicators') . " i ON r.indicator_id = i.id
-                JOIN " . dashd_table('countries') . " c ON r.country_id = c.id
-                WHERE r.data_year=%d AND r.data_quarter IN ({$previous_quarter_placeholders})";
-            $previous_args = array_merge([$prev_year], $previous_quarters);
-            if (!empty($indicator_specs)) {
-                [$indicator_sql, $indicator_args] = self::build_indicator_filter_sql($indicator_specs, 'r', $key);
-                if ($indicator_sql !== '') {
-                    $previous_sql .= " AND ({$indicator_sql})";
-                    $previous_args = array_merge($previous_args, $indicator_args);
+                $prev_year = $fy - 1;
+                if ($prev_year > 0) {
+                    $previous_quarters = self::resolve_period_query_quarters($key, $indicator_specs, $prev_year, $fq);
+                    $previous_quarter_placeholders = implode(', ', array_fill(0, count($previous_quarters), '%s'));
+                    $previous_sql = "
+                        SELECT COALESCE(NULLIF(i.$col,''), i.name_en) as ind, COALESCE(NULLIF(c.$col,''), c.name_en) as cty, c.flag_url, SUM(r.val) as val
+                        FROM " . dashd_table('data_records') . " r
+                        JOIN " . dashd_table('indicators') . " i ON r.indicator_id = i.id
+                        JOIN " . dashd_table('countries') . " c ON r.country_id = c.id
+                        WHERE r.data_year=%d AND r.data_quarter IN ({$previous_quarter_placeholders})";
+                    $previous_args = array_merge([$prev_year], $previous_quarters);
+                    if (!empty($indicator_specs)) {
+                        [$indicator_sql, $indicator_args] = self::build_indicator_filter_sql($indicator_specs, 'r', $key);
+                        if ($indicator_sql !== '') {
+                            $previous_sql .= " AND ({$indicator_sql})";
+                            $previous_args = array_merge($previous_args, $indicator_args);
+                        }
+                    } else {
+                        $previous_sql .= " AND r.source_key=%s";
+                        $previous_args[] = $key;
+                    }
+                    $previous_sql .= " GROUP BY ind, cty, c.flag_url, i.sort_order, i.id, c.sort_order, c.id ORDER BY i.sort_order ASC, i.id ASC, c.sort_order ASC, c.id ASC LIMIT %d";
+                    $previous_args[] = $max_period_rows;
+                    $previous = (array) $wpdb->get_results($wpdb->prepare($previous_sql, ...$previous_args));
                 }
-            } else {
-                $previous_sql .= " AND r.source_key=%s";
-                $previous_args[] = $key;
             }
-            $previous_sql .= " GROUP BY ind, cty, c.flag_url, i.sort_order, i.id, c.sort_order, c.id ORDER BY i.sort_order ASC, i.id ASC, c.sort_order ASC, c.id ASC LIMIT %d";
-            $previous_args[] = $max_period_rows;
-            $previous = $wpdb->get_results($wpdb->prepare($previous_sql, ...$previous_args));
 
             $country_set = [];
             $truncated = [
@@ -370,10 +395,8 @@ if (!class_exists('DashD_Api_Read_Service')) {
                 $data['truncated'] = $truncated;
             }
 
-            $data = self::attach_update_dates($data, $update_dates, $date_format, $lang, $month_case, $date_timezone);
-            self::cache_if_needed($cache_key, $data, 'modern_data');
-
-            return $data;
+            self::cache_if_needed($cache_key, ['data' => $data, 'update_dates' => $update_dates], 'modern_data');
+            return self::attach_update_dates($data, $update_dates, $date_format, $lang, $month_case, $date_timezone);
         }
 
         /**
@@ -393,15 +416,32 @@ if (!class_exists('DashD_Api_Read_Service')) {
             if ($key === '') {
                 $key = 'table1';
             }
-            if (!function_exists('dashd_api_is_allowed_source') || !dashd_api_is_allowed_source($key, $preview)) {
-                return self::error('source_not_public', 'This data source is not published.', 403);
+            $needs_key_source = empty($indicator_specs);
+            foreach ($indicator_specs as $spec) {
+                if ((string) ($spec['source'] ?? '') === '') {
+                    $needs_key_source = true;
+                    break;
+                }
             }
+            if ($needs_key_source) {
+                if (!function_exists('dashd_api_is_allowed_source') || !dashd_api_is_allowed_source($key, $preview)) {
+                    return self::error('source_not_public', 'This data source is not published.', 403);
+                }
+            } elseif (!function_exists('dashd_api_is_allowed_source') || !dashd_api_is_allowed_source($key, $preview)) {
+                $key = (string) $indicator_specs[0]['source'];
+            }
+
+            $canonical_specs = $indicator_specs;
+            usort($canonical_specs, static function ($a, $b) {
+                $cmp = strcmp((string) ($a['source'] ?? ''), (string) ($b['source'] ?? ''));
+                return $cmp !== 0 ? $cmp : ((int) ($a['id'] ?? 0) <=> (int) ($b['id'] ?? 0));
+            });
 
             $cache_key = function_exists('dashd_api_public_cache_key')
                 ? dashd_api_public_cache_key('periods_split', [
                     'key' => $key,
                     'visibility' => $preview ? 'private_preview' : 'public',
-                    'indicators' => $indicator_specs,
+                    'indicators' => $canonical_specs,
                     'period_start' => $period_range['start_key'],
                     'period_end' => $period_range['end_key'],
                     'period_model' => 'annual_q4_or_quarters_v1',
@@ -421,30 +461,9 @@ if (!class_exists('DashD_Api_Read_Service')) {
             $max_years = function_exists('dashd_api_limit_int')
                 ? dashd_api_limit_int(apply_filters('dashd_api_periods_max_years', 80, $key), 80, 4, 500)
                 : 80;
-            $years_sql = "SELECT DISTINCT r.data_year
-                 FROM " . dashd_table('data_records') . " r
-                 WHERE 1=1";
-            $years_args = [];
-            if (!empty($indicator_specs)) {
-                [$indicator_sql, $indicator_args] = self::build_indicator_filter_sql($indicator_specs, 'r', $key);
-                if ($indicator_sql !== '') {
-                    $years_sql .= " AND ({$indicator_sql})";
-                    $years_args = array_merge($years_args, $indicator_args);
-                }
-            } else {
-                $years_sql .= " AND r.source_key = %s";
-                $years_args[] = $key;
-            }
-            [$range_sql, $range_args] = self::build_period_range_sql('r', $period_range);
-            if ($range_sql !== '') {
-                $years_sql .= " AND {$range_sql}";
-                $years_args = array_merge($years_args, $range_args);
-            }
-            $years_sql .= " ORDER BY r.data_year DESC LIMIT %d";
-            $years_args[] = $max_years;
-            $years = $wpdb->get_col($wpdb->prepare($years_sql, ...$years_args));
             $quarters = ['Q4', 'Q3', 'Q2', 'Q1'];
 
+            // Single DISTINCT query provides both distinct years and year/quarter controls.
             $periods_sql = "SELECT DISTINCT r.data_year, r.data_quarter
                  FROM " . dashd_table('data_records') . " r
                  WHERE 1=1";
@@ -465,9 +484,21 @@ if (!class_exists('DashD_Api_Read_Service')) {
                 $periods_args = array_merge($periods_args, $range_args);
             }
             $periods_sql .= " ORDER BY r.data_year DESC, r.data_quarter DESC";
-            $period_rows = $wpdb->get_results($wpdb->prepare($periods_sql, ...$periods_args));
+            $period_rows = (array) $wpdb->get_results($wpdb->prepare($periods_sql, ...$periods_args));
 
-            $controls = DashD_Period_Model::controls((array) $period_rows);
+            $years_seen = [];
+            foreach ($period_rows as $prow) {
+                $y = (string) ($prow->data_year ?? '');
+                if ($y !== '' && !isset($years_seen[$y])) {
+                    $years_seen[$y] = true;
+                    if (count($years_seen) >= $max_years) {
+                        break;
+                    }
+                }
+            }
+            $years = array_keys($years_seen);
+
+            $controls = DashD_Period_Model::controls($period_rows);
 
             $data = [
                 'years' => $years,
@@ -613,31 +644,48 @@ if (!class_exists('DashD_Api_Read_Service')) {
                 ? dashd_normalize_source_key((string) $fallback_source)
                 : sanitize_key((string) $fallback_source);
 
-            $clauses = [];
-            $args = [];
+            // Group indicator IDs by source_key so SQL uses compact IN (...) clauses instead of long OR chains.
+            $by_source = [];
+            $unscoped_ids = [];
             foreach ($specs as $spec) {
                 $id = (int) ($spec['id'] ?? 0);
-                if ($id <= 0) {
-                    continue;
-                }
-
+                if ($id <= 0) continue;
                 $source = (string) ($spec['source'] ?? '');
+                if ($source === '') {
+                    $source = $fallback_source;
+                }
                 if ($source !== '') {
+                    $by_source[$source][$id] = $id;
+                } else {
+                    $unscoped_ids[$id] = $id;
+                }
+            }
+
+            $clauses = [];
+            $args = [];
+            foreach ($by_source as $source => $ids_map) {
+                $ids = array_values($ids_map);
+                if (count($ids) === 1) {
                     $clauses[] = "({$alias}.source_key=%s AND {$alias}.indicator_id=%d)";
                     $args[] = $source;
-                    $args[] = $id;
-                    continue;
+                    $args[] = $ids[0];
+                } else {
+                    $placeholders = implode(',', array_fill(0, count($ids), '%d'));
+                    $clauses[] = "({$alias}.source_key=%s AND {$alias}.indicator_id IN ({$placeholders}))";
+                    $args[] = $source;
+                    $args = array_merge($args, $ids);
                 }
-
-                if ($fallback_source !== '') {
-                    $clauses[] = "({$alias}.source_key=%s AND {$alias}.indicator_id=%d)";
-                    $args[] = $fallback_source;
-                    $args[] = $id;
-                    continue;
+            }
+            if (!empty($unscoped_ids)) {
+                $ids = array_values($unscoped_ids);
+                if (count($ids) === 1) {
+                    $clauses[] = "({$alias}.indicator_id=%d)";
+                    $args[] = $ids[0];
+                } else {
+                    $placeholders = implode(',', array_fill(0, count($ids), '%d'));
+                    $clauses[] = "({$alias}.indicator_id IN ({$placeholders}))";
+                    $args = array_merge($args, $ids);
                 }
-
-                $clauses[] = "({$alias}.indicator_id=%d)";
-                $args[] = $id;
             }
 
             if (empty($clauses)) {
@@ -648,6 +696,8 @@ if (!class_exists('DashD_Api_Read_Service')) {
         }
 
         /**
+         * Build index-friendly (sargable) SQL filter for optional start/end period bounds.
+         *
          * @param array<string,mixed> $range
          * @return array{0:string,1:array<int,mixed>}
          */
@@ -657,19 +707,22 @@ if (!class_exists('DashD_Api_Read_Service')) {
                 $alias = 'r';
             }
 
-            $period_expr = "(({$alias}.data_year * 10) + CASE {$alias}.data_quarter WHEN 'Q1' THEN 1 WHEN 'Q2' THEN 2 WHEN 'Q3' THEN 3 WHEN 'Q4' THEN 4 ELSE 0 END)";
             $clauses = [];
             $args = [];
             $start = is_array($range['start'] ?? null) ? $range['start'] : null;
             $end = is_array($range['end'] ?? null) ? $range['end'] : null;
 
-            if ($start !== null && !empty($start['rank'])) {
-                $clauses[] = "{$period_expr} >= %d";
-                $args[] = (int) $start['rank'];
+            if ($start !== null && !empty($start['year']) && !empty($start['quarter'])) {
+                $clauses[] = "({$alias}.data_year > %d OR ({$alias}.data_year = %d AND {$alias}.data_quarter IN ('Q1','Q2','Q3','Q4') AND {$alias}.data_quarter >= %s))";
+                $args[] = (int) $start['year'];
+                $args[] = (int) $start['year'];
+                $args[] = (string) $start['quarter'];
             }
-            if ($end !== null && !empty($end['rank'])) {
-                $clauses[] = "{$period_expr} <= %d";
-                $args[] = (int) $end['rank'];
+            if ($end !== null && !empty($end['year']) && !empty($end['quarter'])) {
+                $clauses[] = "({$alias}.data_year < %d OR ({$alias}.data_year = %d AND ({$alias}.data_quarter NOT IN ('Q1','Q2','Q3','Q4') OR {$alias}.data_quarter <= %s)))";
+                $args[] = (int) $end['year'];
+                $args[] = (int) $end['year'];
+                $args[] = (string) $end['quarter'];
             }
 
             if (empty($clauses)) {

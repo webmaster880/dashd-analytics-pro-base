@@ -6,6 +6,19 @@
 
 if (!defined('ABSPATH')) exit;
 
+function dashd_visibility_redirect_status() {
+    $registered = array_map('strval', array_keys(dashd_api_get_allowed_source_map()));
+    $public = dashd_public_source_keys();
+    $private = array_values(array_diff($registered, $public));
+    if (!empty($registered) && empty($public)) {
+        return 'visibility_all_private';
+    }
+    if (!empty($private)) {
+        return 'visibility_partial_private';
+    }
+    return 'visibility_all_public';
+}
+
 add_action('admin_post_dashd_publish_source', function () {
     dashd_enforce_http_method('POST');
     dashd_require_shared_data_access();
@@ -15,7 +28,29 @@ add_action('admin_post_dashd_publish_source', function () {
     check_admin_referer('dashd_publish_source_' . $source, 'publication_nonce');
     $result = dashd_set_source_publication($source, isset($_POST['public']) && $_POST['public'] === '1');
     if (is_wp_error($result)) wp_die(esc_html($result->get_error_message()));
-    wp_safe_redirect(admin_url('admin.php?page=dashd-settings&tab=sources'));
+    wp_safe_redirect(add_query_arg([
+        'page' => 'dashd-settings',
+        'tab' => 'sources',
+        'status' => dashd_visibility_redirect_status(),
+    ], admin_url('admin.php')));
+    exit;
+});
+
+add_action('admin_post_dashd_save_sources_visibility', function () {
+    dashd_enforce_http_method('POST');
+    dashd_require_shared_data_access();
+    if (!current_user_can('manage_options')) dashd_forbidden_response();
+    check_admin_referer('dashd_save_sources_visibility', 'visibility_nonce');
+    $selected = isset($_POST['public_sources']) && is_array($_POST['public_sources'])
+        ? array_map('strval', wp_unslash($_POST['public_sources']))
+        : [];
+    $result = dashd_set_sources_publication($selected);
+    if (is_wp_error($result)) wp_die(esc_html($result->get_error_message()));
+    wp_safe_redirect(add_query_arg([
+        'page' => 'dashd-settings',
+        'tab' => 'sources',
+        'status' => dashd_visibility_redirect_status(),
+    ], admin_url('admin.php')));
     exit;
 });
 
@@ -27,14 +62,20 @@ function dashd_admin_settings_page() {
     if (!$can_manage_data && !in_array($active_tab, $local_tabs, true)) $active_tab = 'display';
     $sources = $can_manage_data ? $wpdb->get_results("SELECT * FROM " . dashd_table('settings')) : [];
     $status = isset($_GET['status']) ? sanitize_key($_GET['status']) : '';
-    $updates_ttl_hours = (int) get_option('dashd_github_updater_cache_ttl_hours', 12);
+    $updates_ttl_hours = function_exists('dashd_github_updater_get_ttl_hours')
+        ? dashd_github_updater_get_ttl_hours()
+        : (int) get_option('dashd_github_updater_cache_ttl_hours', 12);
     if ($updates_ttl_hours < 12 || $updates_ttl_hours > 24) {
         $updates_ttl_hours = 12;
     }
+    $can_manage_updates = function_exists('dashd_can_manage_plugin_updates')
+        ? dashd_can_manage_plugin_updates()
+        : current_user_can('update_plugins');
     ?>
     <div class="wrap">
         <div class="dashd-admin-header">
             <h1><?php esc_html_e('Analytics Pro Settings', 'dashd-analytics-pro'); ?> <span class="dashd-badge">v<?php echo esc_html((string) DASHD_VERSION); ?></span></h1>
+            <?php if ($can_manage_updates): ?>
             <div class="dashd-header-actions">
                 <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" class="dashd-header-form">
                     <input type="hidden" name="action" value="dashd_check_updates">
@@ -60,6 +101,7 @@ function dashd_admin_settings_page() {
                     <button type="submit" class="button button-secondary dashd-header-btn dashd-admin-action-button"><?php esc_html_e('Save TTL', 'dashd-analytics-pro'); ?></button>
                 </form>
             </div>
+            <?php endif; ?>
         </div>
         
         <?php if (isset($_GET['imported'])): ?>
@@ -82,6 +124,17 @@ function dashd_admin_settings_page() {
         <?php endif; ?>
         <?php if ($status === 'source_not_found'): ?>
             <div class="notice notice-error is-dismissible"><p><?php esc_html_e('Source update failed: source not found.', 'dashd-analytics-pro'); ?></p></div>
+        <?php endif; ?>
+        <?php if ($status === 'visibility_all_private'): ?>
+            <div class="notice notice-warning is-dismissible"><p><strong><?php esc_html_e('Visibility saved: all data sources are now private.', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('Public frontend widgets will not load data until at least one source is published.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'visibility_partial_private'): ?>
+            <?php
+            $vis_all_keys = array_map('strval', array_keys(dashd_api_get_allowed_source_map()));
+            $vis_private_keys = array_values(array_diff($vis_all_keys, dashd_public_source_keys()));
+            ?>
+            <div class="notice notice-warning is-dismissible"><p><strong><?php esc_html_e('Visibility saved.', 'dashd-analytics-pro'); ?></strong> <?php printf(esc_html__('Private sources hidden from public frontend widgets: %s.', 'dashd-analytics-pro'), '<code>' . esc_html(implode(', ', $vis_private_keys)) . '</code>'); ?></p></div>
+        <?php elseif ($status === 'visibility_all_public'): ?>
+            <div class="notice notice-success is-dismissible"><p><strong><?php esc_html_e('Visibility saved.', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('All data sources are public and available to frontend widgets.', 'dashd-analytics-pro'); ?></p></div>
         <?php endif; ?>
         <?php if ($status === 'synced'): ?>
             <div class="notice notice-success is-dismissible"><p>✅ <strong><?php esc_html_e('Synchronization complete.', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('All data is up to date.', 'dashd-analytics-pro'); ?></p></div>
@@ -444,10 +497,18 @@ function dashd_render_leads_tab() {
         $slack_webhook = function_exists('dashd_sanitize_webhook_url') ? dashd_sanitize_webhook_url($slack_webhook_raw) : esc_url_raw($slack_webhook_raw);
 
         if (!$telegram_token_const) {
-            if (function_exists('dashd_update_sensitive_setting')) {
-                dashd_update_sensitive_setting('dashd_telegram_bot_token', sanitize_text_field($telegram_token));
-            } else {
-                update_option('dashd_telegram_bot_token', sanitize_text_field($telegram_token));
+            $clear_telegram_token = !empty($_POST['dashd_clear_telegram_bot_token']);
+            $telegram_token_clean = sanitize_text_field($telegram_token);
+            if ($clear_telegram_token) {
+                $telegram_token_clean = '';
+            }
+            // Only overwrite saved token when a new value is provided or clear checkbox is checked.
+            if ($clear_telegram_token || $telegram_token_clean !== '') {
+                if (function_exists('dashd_update_sensitive_setting')) {
+                    dashd_update_sensitive_setting('dashd_telegram_bot_token', $telegram_token_clean);
+                } else {
+                    update_option('dashd_telegram_bot_token', $telegram_token_clean);
+                }
             }
         }
         if (!$telegram_chat_const) {
@@ -486,11 +547,24 @@ function dashd_render_leads_tab() {
     $crm_webhook_const = defined('DASHD_CRM_WEBHOOK');
     $slack_webhook_const = defined('DASHD_SLACK_WEBHOOK');
 
-    $telegram_token = $telegram_token_const ? '' : (string) get_option('dashd_telegram_bot_token', '');
+    $telegram_token_saved = !$telegram_token_const && trim((string) get_option('dashd_telegram_bot_token', '')) !== '';
     $telegram_chat_id = $telegram_chat_const ? '' : (string) get_option('dashd_telegram_chat_id', '');
     $crm_hook = $crm_webhook_const ? '' : (string) get_option('dashd_crm_webhook', '');
     $slack_hook = $slack_webhook_const ? '' : (string) get_option('dashd_slack_webhook', '');
-    $leads = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}dashd_leads ORDER BY created_at DESC");
+
+    $leads_per_page = 50;
+    $leads_paged = max(1, (int) ($_GET['leads_paged'] ?? 1));
+    $leads_total = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}dashd_leads");
+    $leads_total_pages = max(1, (int) ceil($leads_total / $leads_per_page));
+    if ($leads_paged > $leads_total_pages) {
+        $leads_paged = $leads_total_pages;
+    }
+    $leads_offset = ($leads_paged - 1) * $leads_per_page;
+    $leads = $wpdb->get_results($wpdb->prepare(
+        "SELECT * FROM {$wpdb->prefix}dashd_leads ORDER BY created_at DESC LIMIT %d OFFSET %d",
+        $leads_per_page,
+        $leads_offset
+    ));
     ?>
 
     <div class="dashd-card" style="margin-top:20px; margin-bottom:30px; max-width: 800px;">
@@ -501,7 +575,13 @@ function dashd_render_leads_tab() {
             <?php wp_nonce_field('dashd_save_webhooks', 'dashd_save_webhooks_nonce'); ?>
             <div class="uk-margin" style="margin-bottom: 15px;">
                 <label style="font-weight:600; display:block; margin-bottom:5px;">Telegram Bot Token (Sync Notifications):</label>
-                <input type="password" name="dashd_telegram_bot_token" value="<?php echo esc_attr($telegram_token); ?>" class="regular-text" style="width:100%;" placeholder="123456789:AA..." <?php echo $telegram_token_const ? 'disabled' : ''; ?>>
+                <input type="password" name="dashd_telegram_bot_token" value="" autocomplete="new-password" class="regular-text" style="width:100%;" placeholder="<?php echo esc_attr($telegram_token_saved ? __('Saved (enter a new token to replace)', 'dashd-analytics-pro') : '123456789:AA...'); ?>" <?php echo $telegram_token_const ? 'disabled' : ''; ?>>
+                <?php if ($telegram_token_saved): ?>
+                    <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#646970; margin-top:6px;">
+                        <input type="checkbox" name="dashd_clear_telegram_bot_token" value="1">
+                        <?php esc_html_e('Clear saved Telegram Bot Token', 'dashd-analytics-pro'); ?>
+                    </label>
+                <?php endif; ?>
                 <p style="font-size: 11px; color: #666; margin-top: 5px;">Can be overridden via <code>DASHD_TELEGRAM_BOT_TOKEN</code> and <code>DASHD_TELEGRAM_CHAT_ID</code> in <code>wp-config.php</code>.</p>
                 <?php if ($telegram_token_const): ?>
                     <p style="font-size: 11px; color: #2271b1; margin-top: 5px;"><?php esc_html_e('Value is currently managed by wp-config.php constant.', 'dashd-analytics-pro'); ?></p>
@@ -572,7 +652,7 @@ function dashd_render_leads_tab() {
                     <td><span class="dashd-badge"><?php echo esc_html($l->download_type); ?></span></td>
                     <td><code><?php echo esc_html($l->widget_source); ?></code></td>
                     <td>
-                        <form method="post" onsubmit="return confirm('<?php esc_attr_e('Delete this lead?', 'dashd-analytics-pro'); ?>');" style="margin:0;">
+                        <form method="post" onsubmit="<?php echo esc_attr('return confirm(' . wp_json_encode(__('Delete this lead?', 'dashd-analytics-pro')) . ');'); ?>" style="margin:0;">
                             <input type="hidden" name="delete_lead" value="1">
                             <input type="hidden" name="lead_id" value="<?php echo (int) $l->id; ?>">
                             <?php wp_nonce_field('dashd_delete_lead_' . (int) $l->id, 'dashd_delete_lead_nonce'); ?>
@@ -586,6 +666,25 @@ function dashd_render_leads_tab() {
             </tbody>
         </table>
     </div>
+    <?php if ($leads_total_pages > 1): ?>
+    <div class="tablenav bottom" style="margin-top:12px;">
+        <div class="tablenav-pages">
+            <span class="displaying-num"><?php echo esc_html(sprintf(__('%d items', 'dashd-analytics-pro'), $leads_total)); ?></span>
+            <span class="pagination-links">
+                <?php
+                echo paginate_links([
+                    'base'      => add_query_arg('leads_paged', '%#%'),
+                    'format'    => '',
+                    'prev_text' => '&laquo;',
+                    'next_text' => '&raquo;',
+                    'total'     => $leads_total_pages,
+                    'current'   => $leads_paged,
+                ]);
+                ?>
+            </span>
+        </div>
+    </div>
+    <?php endif; ?>
     <?php
 }
 
@@ -714,6 +813,11 @@ function dashd_render_sources_tab($sources) {
     <div class="dashd-card" style="margin-top:20px;">
         <h3 style="margin-top:0;"><?php esc_html_e('Connected Sources', 'dashd-analytics-pro'); ?></h3>
         <p class="description"><?php esc_html_e('New sources are private. Publish a source only when all its records are approved for public access across the network. Administrators can preview private sources on the data management site.', 'dashd-analytics-pro'); ?></p>
+        <?php if (!empty($sources) && empty($public_sources) && (!isset($_GET['status']) || sanitize_key((string) $_GET['status']) !== 'visibility_all_private')): ?>
+            <div class="notice notice-warning inline" style="margin:12px 0;">
+                <p><strong><?php esc_html_e('All data sources are currently private.', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('Public frontend widgets will show an error until you check at least one source and click Save visibility.', 'dashd-analytics-pro'); ?></p>
+            </div>
+        <?php endif; ?>
         <div class="dashd-table-container">
             <table class="dashd-table" style="width:100%; table-layout: fixed;">
                 <thead>
@@ -721,35 +825,39 @@ function dashd_render_sources_tab($sources) {
                         <th style="width: 10%;"><?php esc_html_e('Key', 'dashd-analytics-pro'); ?></th>
                         <th style="width: 5%;"><?php esc_html_e('Type', 'dashd-analytics-pro'); ?></th>
                         <th style="width: 5%;">API</th>
-                        <th style="text-align:left; width: 20%;"><?php esc_html_e('Label', 'dashd-analytics-pro'); ?></th>
-                        <th style="text-align:left; width: 50%;"><?php esc_html_e('URL & Headers', 'dashd-analytics-pro'); ?></th>
-                        <th style="width: 8%;"><?php esc_html_e('Action', 'dashd-analytics-pro'); ?></th>
+                        <th style="text-align:left; width: 22%;"><?php esc_html_e('Label & Visibility', 'dashd-analytics-pro'); ?></th>
+                        <th style="text-align:left; width: 48%;"><?php esc_html_e('URL & Headers', 'dashd-analytics-pro'); ?></th>
+                        <th style="width: 10%;"><?php esc_html_e('Action', 'dashd-analytics-pro'); ?></th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach($sources as $s): ?>
+                    <?php foreach($sources as $s):
+                        $is_public_source = in_array($s->source_key, $public_sources, true);
+                    ?>
                     <tr>
                         <td style="overflow: hidden; text-overflow: ellipsis;"><code><?php echo esc_html($s->source_key); ?></code></td>
                         <td><span class="dashd-badge"><?php echo esc_html(strtoupper($s->source_type ?? 'CSV')); ?></span></td>
                         <td><strong><?php echo esc_html($s->api_method ?? 'GET'); ?></strong></td>
                         <td style="text-align:left; white-space: normal; word-wrap: break-word;">
-                            <?php echo esc_html($s->source_label); ?>
-                            <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" style="margin:8px 0 0;">
-                                <input type="hidden" name="action" value="dashd_publish_source">
-                                <input type="hidden" name="source" value="<?php echo esc_attr($s->source_key); ?>">
-                                <?php wp_nonce_field('dashd_publish_source_' . $s->source_key, 'publication_nonce'); ?>
-                                <label style="display:block; margin-bottom:6px;">
-                                    <input type="checkbox" name="public" value="1" <?php checked(in_array($s->source_key, $public_sources, true)); ?>>
-                                    <?php esc_html_e('Public source', 'dashd-analytics-pro'); ?>
-                                </label>
-                                <button type="submit" class="button button-secondary dashd-admin-action-button"><?php esc_html_e('Save visibility', 'dashd-analytics-pro'); ?></button>
-                            </form>
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                <strong><?php echo esc_html($s->source_label); ?></strong>
+                                <span class="dashd-visibility-badge <?php echo $is_public_source ? 'is-public' : 'is-private'; ?>">
+                                    <?php echo esc_html($is_public_source ? __('Public', 'dashd-analytics-pro') : __('Private', 'dashd-analytics-pro')); ?>
+                                </span>
+                            </div>
+                            <label style="display:inline-flex; align-items:center; gap:6px; margin-top:8px; cursor:pointer;">
+                                <input type="checkbox" form="dashd-sources-visibility-form" name="public_sources[]" value="<?php echo esc_attr($s->source_key); ?>" <?php checked($is_public_source); ?>>
+                                <?php esc_html_e('Public source', 'dashd-analytics-pro'); ?>
+                            </label>
                         </td>
                         
                         <td style="text-align:left; font-size:11px; color:#646970; white-space: normal; word-break: break-all;">
                             <div style="color:#2271b1; font-weight:600; margin-bottom:3px;"><?php echo esc_html($s->source_url); ?></div>
-                            <?php if(!empty($s->api_headers)): ?>
-                                <code style="background:#f0f6fb; color:#646970; padding:2px 4px; border-radius:3px;">Headers: <?php echo esc_html($s->api_headers); ?></code>
+                            <?php if(!empty($s->api_headers)):
+                                $decoded_headers = json_decode((string) $s->api_headers, true);
+                                $header_count = is_array($decoded_headers) ? count($decoded_headers) : 1;
+                            ?>
+                                <code style="background:#f0f6fb; color:#646970; padding:2px 4px; border-radius:3px;"><?php echo esc_html(sprintf(__('Headers configured (%d)', 'dashd-analytics-pro'), $header_count)); ?></code>
                             <?php endif; ?>
                         </td>
                         
@@ -758,7 +866,7 @@ function dashd_render_sources_tab($sources) {
                                 <a href="<?php echo esc_url($build_edit_url((int) $s->id)); ?>" class="button button-small" title="<?php esc_attr_e('Edit source', 'dashd-analytics-pro'); ?>" style="padding: 0 6px; min-height: 28px;">
                                     <span class="dashicons dashicons-edit" style="line-height: 26px;"></span>
                                 </a>
-                                <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" onsubmit="return confirm('<?php esc_attr_e('Delete this source?', 'dashd-analytics-pro'); ?>');" style="margin:0;">
+                                <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" onsubmit="<?php echo esc_attr('return confirm(' . wp_json_encode(__('Delete this source?', 'dashd-analytics-pro')) . ');'); ?>" style="margin:0;">
                                     <input type="hidden" name="action" value="dashd_delete_source">
                                     <input type="hidden" name="id" value="<?php echo (int) $s->id; ?>">
                                     <?php wp_nonce_field('dashd_delete_source_' . (int) $s->id, 'dashd_delete_source_nonce'); ?>
@@ -773,6 +881,20 @@ function dashd_render_sources_tab($sources) {
                 </tbody>
             </table>
         </div>
+        <?php if (!empty($sources)): ?>
+        <form id="dashd-sources-visibility-form" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" style="margin-top:12px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <input type="hidden" name="action" value="dashd_save_sources_visibility">
+            <?php wp_nonce_field('dashd_save_sources_visibility', 'visibility_nonce'); ?>
+            <button type="submit" class="button button-secondary dashd-admin-action-button"><?php esc_html_e('Save visibility', 'dashd-analytics-pro'); ?></button>
+            <span class="description">
+                <?php printf(
+                    esc_html__('Public: %1$d | Private: %2$d', 'dashd-analytics-pro'),
+                    count($public_sources),
+                    max(0, count($sources) - count($public_sources))
+                ); ?>
+            </span>
+        </form>
+        <?php endif; ?>
 
         <?php if ($edit_source): ?>
         <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" style="margin-top: 15px; display: grid; gap: 10px; padding: 15px; border: 1px solid #dcdcde; border-radius: 6px; background: #f6f7f7;">
@@ -801,9 +923,16 @@ function dashd_render_sources_tab($sources) {
                 <input type="text" name="s_label" value="<?php echo esc_attr((string) ($edit_source->source_label ?? '')); ?>" required style="width: 220px;" placeholder="<?php esc_attr_e('Label', 'dashd-analytics-pro'); ?>">
             </div>
 
-            <div style="display:flex; flex-wrap: wrap; gap: 10px;">
+            <?php $has_edit_headers = !empty($edit_source->api_headers); ?>
+            <div style="display:flex; flex-wrap: wrap; gap: 10px; align-items:center;">
                 <input type="url" name="s_url" value="<?php echo esc_attr((string) ($edit_source->source_url ?? '')); ?>" required style="flex: 1; min-width: 260px;" placeholder="<?php esc_attr_e('Data URL (API Endpoint)', 'dashd-analytics-pro'); ?>">
-                <input type="text" name="s_headers" value="<?php echo esc_attr((string) ($edit_source->api_headers ?? '')); ?>" style="width: 260px;" placeholder='{"Auth": "Bearer..."}' title="Optional JSON format for Headers">
+                <input type="text" name="s_headers" value="" autocomplete="off" style="width: 260px;" placeholder="<?php echo esc_attr($has_edit_headers ? __('Headers saved (enter JSON to replace)', 'dashd-analytics-pro') : '{"Auth": "Bearer..."}'); ?>" title="Optional JSON format for Headers">
+                <?php if ($has_edit_headers): ?>
+                <label style="font-size:12px; color:#646970;">
+                    <input type="checkbox" name="s_headers_clear" value="1">
+                    <?php esc_html_e('Clear headers', 'dashd-analytics-pro'); ?>
+                </label>
+                <?php endif; ?>
             </div>
 
             <div style="display:flex; gap: 8px; align-items:center;">
@@ -879,7 +1008,7 @@ function dashd_render_sources_tab($sources) {
                         <option value="20" <?php selected($per_page, 20); ?>>20</option>
                         <option value="50" <?php selected($per_page, 50); ?>>50</option>
                         <option value="100" <?php selected($per_page, 100); ?>>100</option>
-                        <option value="500" <?php selected($per_page, 500); ?>>500</option>
+                        <option value="200" <?php selected($per_page, 200); ?>>200</option>
                     </select>
                 </div>
 
@@ -1246,7 +1375,7 @@ function dashd_render_sources_tab($sources) {
                     '<div class="dashd-view-mode" style="display:flex; align-items:center; gap:8px;">' +
                         '<strong class="dashd-current-val">' + escapeHtml(rowData.val_formatted) + '</strong>' +
                         '<span class="dashd-warning-badge dashd-negative-badge" style="' + (isNegative ? '' : 'display:none;') + '">' + escapeHtml(i18n_settings.needsReview) + '</span>' +
-                        '<span class="dashicons dashicons-edit dashd-edit-trigger" title="<?php echo esc_attr__('Edit Value', 'dashd-analytics-pro'); ?>"></span>' +
+                        '<span class="dashicons dashicons-edit dashd-edit-trigger" title="<?php echo esc_js(__('Edit Value', 'dashd-analytics-pro')); ?>"></span>' +
                     '</div>' +
                     '<div class="dashd-edit-mode" style="display:none; align-items:center; gap:5px;">' +
                         '<input type="number" step="any" class="dashd-val-input" value="' + escapeHtml(rowData.val_raw) + '" style="width:110px; padding:0 5px; min-height:28px;">' +
@@ -1270,7 +1399,7 @@ function dashd_render_sources_tab($sources) {
                 row.setAttribute('data-raw-record-id', String(rowId));
                 row.innerHTML = '' +
                     '<td style="text-align:center;">' +
-                        '<input type="checkbox" class="dashd-raw-select" value="' + escapeHtml(rowId) + '" title="<?php echo esc_attr__('Select row', 'dashd-analytics-pro'); ?>">' +
+                        '<input type="checkbox" class="dashd-raw-select" value="' + escapeHtml(rowId) + '" title="<?php echo esc_js(__('Select row', 'dashd-analytics-pro')); ?>">' +
                     '</td>' +
                     '<td class="dashd-col-period"></td>' +
                     '<td class="dashd-col-indicator"></td>' +
@@ -1441,12 +1570,28 @@ function dashd_render_lang_table($table_suffix, $title) {
 
     if (isset($_POST['delete_item'])) {
         check_admin_referer('dashd_lang_table_action', 'dashd_lang_table_nonce');
-        $del_id = (int)$_POST['delete_item'];
-        $wpdb->delete($table, ['id' => $del_id]);
-        if ($is_indicator) $wpdb->delete(dashd_table('data_records'), ['indicator_id' => $del_id]);
-        else $wpdb->delete(dashd_table('data_records'), ['country_id' => $del_id]);
-        if (function_exists('dashd_clear_all_caches')) dashd_clear_all_caches();
-        echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Item and ALL its data were permanently deleted.', 'dashd-analytics-pro') . '</p></div>';
+        if (function_exists('dashd_network_sync_lock') && !dashd_network_sync_lock()) {
+            echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__('Another data operation is currently running. Please try again.', 'dashd-analytics-pro') . '</p></div>';
+        } else {
+            try {
+                $del_id = (int) $_POST['delete_item'];
+                $wpdb->delete($table, ['id' => $del_id]);
+                if ($is_indicator) {
+                    $wpdb->delete(dashd_table('data_records'), ['indicator_id' => $del_id]);
+                } else {
+                    $wpdb->delete(dashd_table('data_records'), ['country_id' => $del_id]);
+                }
+                if (function_exists('dashd_process_calculated_indicators')) {
+                    dashd_process_calculated_indicators(current_time('mysql'));
+                }
+                if (function_exists('dashd_clear_all_caches')) dashd_clear_all_caches();
+                echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Item and ALL its data were permanently deleted.', 'dashd-analytics-pro') . '</p></div>';
+            } finally {
+                if (function_exists('dashd_network_sync_unlock')) {
+                    dashd_network_sync_unlock();
+                }
+            }
+        }
     }
 
     if ($is_indicator && isset($_POST['add_calc_ind'])) {
@@ -1468,74 +1613,100 @@ function dashd_render_lang_table($table_suffix, $title) {
 
         if ($new_ind_name === '' || $new_ind_formula === '') {
             echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__('Calculated indicator was not added: invalid name or formula format.', 'dashd-analytics-pro') . '</p></div>';
+        } elseif (function_exists('dashd_network_sync_lock') && !dashd_network_sync_lock()) {
+            echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__('Another data operation is currently running. Please try again.', 'dashd-analytics-pro') . '</p></div>';
         } else {
-            $wpdb->insert($table, [
-                'name_en' => $new_ind_name,
-                'is_calculated' => 1,
-                'formula' => $new_ind_formula,
-                'target_source' => $new_ind_source,
-                'sort_order' => 0
-            ]);
-            if (function_exists('dashd_process_calculated_indicators')) dashd_process_calculated_indicators(current_time('Y-m-d'));
-            if (function_exists('dashd_clear_all_caches')) dashd_clear_all_caches();
-            echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Calculated indicator added.', 'dashd-analytics-pro') . '</p></div>';
+            try {
+                $inserted = $wpdb->insert($table, [
+                    'name_en' => $new_ind_name,
+                    'is_calculated' => 1,
+                    'formula' => $new_ind_formula,
+                    'target_source' => $new_ind_source,
+                    'sort_order' => 0
+                ]);
+                if ($inserted === false) {
+                    echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__('Calculated indicator could not be added (name may already exist).', 'dashd-analytics-pro') . '</p></div>';
+                } else {
+                    if (function_exists('dashd_process_calculated_indicators')) dashd_process_calculated_indicators(current_time('mysql'));
+                    if (function_exists('dashd_clear_all_caches')) dashd_clear_all_caches();
+                    echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Calculated indicator added.', 'dashd-analytics-pro') . '</p></div>';
+                }
+            } finally {
+                if (function_exists('dashd_network_sync_unlock')) {
+                    dashd_network_sync_unlock();
+                }
+            }
         }
     }
 
     if (isset($_POST['save_langs'])) {
         check_admin_referer('dashd_lang_table_action', 'dashd_lang_table_nonce');
-        $invalid_formula_ids = [];
-        foreach (($_POST['langs'] ?? []) as $id => $tr) {
-            $update_data = [
-                'name_uk' => sanitize_text_field($tr['uk']),
-                'name_hy' => sanitize_text_field($tr['hy']),
-                'name_ro' => sanitize_text_field($tr['ro']),
-                'name_ka' => sanitize_text_field($tr['ka']),
-                'sort_order' => isset($tr['sort_order']) ? (int)$tr['sort_order'] : 0 // Сохраняем сортировку
-            ];
-            if ($is_country) {
-                $update_data['flag_url'] = esc_url_raw((string) ($tr['flag_url'] ?? ''));
-            }
-            
-            if ($is_indicator) {
-                $was_calc = (int)$wpdb->get_var($wpdb->prepare("SELECT is_calculated FROM $table WHERE id=%d", $id));
-                $old_source = $wpdb->get_var($wpdb->prepare("SELECT target_source FROM $table WHERE id=%d", $id));
-                
-                $is_calc_now = isset($tr['is_calculated']) ? 1 : 0;
-                $formula_raw = isset($tr['formula']) ? wp_unslash((string) $tr['formula']) : '';
-                $formula_now = function_exists('dashd_normalize_calc_formula')
-                    ? dashd_normalize_calc_formula($formula_raw)
-                    : sanitize_text_field($formula_raw);
-                $source_now = sanitize_key((string) ($tr['target_source'] ?? 'all'));
-                if (!isset($allowed_target_sources[$source_now])) {
-                    $source_now = 'all';
-                }
-
-                if ($is_calc_now === 1 && $formula_now === '') {
-                    $is_calc_now = 0;
-                    $invalid_formula_ids[] = (int) $id;
-                }
-                
-                $update_data['is_calculated'] = $is_calc_now;
-                $update_data['formula'] = $formula_now;
-                $update_data['target_source'] = $source_now;
-
-                if ($was_calc == 1) {
-                    if ($is_calc_now == 0 || empty($formula_now)) {
-                        $wpdb->delete(dashd_table('data_records'), ['indicator_id' => (int)$id]);
-                    } elseif ($source_now !== 'all' && $source_now !== $old_source) {
-                        $wpdb->query($wpdb->prepare("DELETE FROM " . dashd_table('data_records') . " WHERE indicator_id = %d AND source_key != %s", $id, $source_now));
+        $raw_langs = isset($_POST['langs']) && is_array($_POST['langs']) ? wp_unslash($_POST['langs']) : [];
+        if (function_exists('dashd_network_sync_lock') && !dashd_network_sync_lock()) {
+            echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__('Another data operation is currently running. Please try again.', 'dashd-analytics-pro') . '</p></div>';
+        } else {
+            try {
+                $invalid_formula_ids = [];
+                foreach ($raw_langs as $id => $tr) {
+                    if (!is_array($tr)) {
+                        continue;
                     }
+                    $update_data = [
+                        'name_uk' => sanitize_text_field((string) ($tr['uk'] ?? '')),
+                        'name_hy' => sanitize_text_field((string) ($tr['hy'] ?? '')),
+                        'name_ro' => sanitize_text_field((string) ($tr['ro'] ?? '')),
+                        'name_ka' => sanitize_text_field((string) ($tr['ka'] ?? '')),
+                        'sort_order' => isset($tr['sort_order']) ? (int) $tr['sort_order'] : 0,
+                    ];
+                    if ($is_country) {
+                        $update_data['flag_url'] = esc_url_raw((string) ($tr['flag_url'] ?? ''));
+                    }
+                    
+                    if ($is_indicator) {
+                        $was_calc = (int) $wpdb->get_var($wpdb->prepare("SELECT is_calculated FROM $table WHERE id=%d", (int) $id));
+                        $old_source = $wpdb->get_var($wpdb->prepare("SELECT target_source FROM $table WHERE id=%d", (int) $id));
+                        
+                        $is_calc_now = isset($tr['is_calculated']) ? 1 : 0;
+                        $formula_raw = isset($tr['formula']) ? (string) $tr['formula'] : '';
+                        $formula_now = function_exists('dashd_normalize_calc_formula')
+                            ? dashd_normalize_calc_formula($formula_raw)
+                            : sanitize_text_field($formula_raw);
+                        $source_now = sanitize_key((string) ($tr['target_source'] ?? 'all'));
+                        if (!isset($allowed_target_sources[$source_now])) {
+                            $source_now = 'all';
+                        }
+
+                        if ($is_calc_now === 1 && $formula_now === '') {
+                            $is_calc_now = 0;
+                            $invalid_formula_ids[] = (int) $id;
+                        }
+                        
+                        $update_data['is_calculated'] = $is_calc_now;
+                        $update_data['formula'] = $formula_now;
+                        $update_data['target_source'] = $source_now;
+
+                        if ($was_calc == 1) {
+                            if ($is_calc_now == 0 || empty($formula_now)) {
+                                $wpdb->delete(dashd_table('data_records'), ['indicator_id' => (int) $id]);
+                            } elseif ($source_now !== 'all' && $source_now !== $old_source) {
+                                $wpdb->query($wpdb->prepare("DELETE FROM " . dashd_table('data_records') . " WHERE indicator_id = %d AND source_key != %s", (int) $id, $source_now));
+                            }
+                        }
+                    }
+                    $wpdb->update($table, $update_data, ['id' => (int) $id]);
+                }
+                
+                if ($is_indicator && function_exists('dashd_process_calculated_indicators')) dashd_process_calculated_indicators(current_time('mysql'));
+                if (function_exists('dashd_clear_all_caches')) dashd_clear_all_caches(); 
+                echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Changes saved.', 'dashd-analytics-pro') . '</p></div>';
+                if ($is_indicator && !empty($invalid_formula_ids)) {
+                    echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__('Some calculated indicators were disabled because their formula format is invalid.', 'dashd-analytics-pro') . '</p></div>';
+                }
+            } finally {
+                if (function_exists('dashd_network_sync_unlock')) {
+                    dashd_network_sync_unlock();
                 }
             }
-            $wpdb->update($table, $update_data, ['id' => (int)$id]);
-        }
-        
-        if ($is_indicator && function_exists('dashd_process_calculated_indicators')) dashd_process_calculated_indicators(current_time('Y-m-d'));
-        if (function_exists('dashd_clear_all_caches')) dashd_clear_all_caches(); 
-        echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Changes saved.', 'dashd-analytics-pro') . '</p></div>';
-        if ($is_indicator && !empty($invalid_formula_ids)) {
-            echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__('Some calculated indicators were disabled because their formula format is invalid.', 'dashd-analytics-pro') . '</p></div>';
         }
     }
 
@@ -1618,7 +1789,7 @@ function dashd_render_lang_table($table_suffix, $title) {
                         <td><input type="text" name="langs[<?php echo $i->id; ?>][ka]" class="regular-text" value="<?php echo esc_attr($i->name_ka); ?>" style="width:100%; box-sizing: border-box;"></td>
                         
                         <td style="text-align:center;">
-                            <button type="submit" name="delete_item" value="<?php echo (int) $i->id; ?>" style="background:none; border:none; color:#d63638; cursor:pointer; padding:5px;" onclick="return confirm('<?php esc_attr_e('Are you sure? This will delete the item AND ALL its data records from the database!', 'dashd-analytics-pro'); ?>');" title="<?php esc_attr_e('Permanently Delete', 'dashd-analytics-pro'); ?>">
+                            <button type="submit" name="delete_item" value="<?php echo (int) $i->id; ?>" style="background:none; border:none; color:#d63638; cursor:pointer; padding:5px;" onclick="<?php echo esc_attr('return confirm(' . wp_json_encode(__('Are you sure? This will delete the item AND ALL its data records from the database!', 'dashd-analytics-pro')) . ');'); ?>" title="<?php esc_attr_e('Permanently Delete', 'dashd-analytics-pro'); ?>">
                                 <span class="dashicons dashicons-trash"></span>
                             </button>
                         </td>
@@ -1651,1162 +1822,5 @@ function dashd_render_lang_table($table_suffix, $title) {
 }
 
 // ---------------------------------------------------------
-// ОБРАБОТЧИКИ IMPORT / EXPORT И AJAX
-// ---------------------------------------------------------
 
-if (!function_exists('dashd_csv_safe_value')) {
-    /**
-     * Prevent CSV/Excel formula injection for exported user/content data.
-     */
-    function dashd_csv_safe_value($value) {
-        if (is_null($value)) {
-            return '';
-        }
-
-        if (is_bool($value)) {
-            return $value ? '1' : '0';
-        }
-
-        if (is_scalar($value)) {
-            $string = (string) $value;
-        } else {
-            $string = wp_json_encode($value);
-            if (!is_string($string)) {
-                $string = '';
-            }
-        }
-
-        $string = str_replace("\0", '', $string);
-        $left_trimmed = ltrim($string);
-
-        if ($left_trimmed === '') {
-            return $string;
-        }
-
-        // Keep plain numbers as-is to avoid changing numeric semantics in CSV.
-        if (is_numeric(str_replace(',', '.', $left_trimmed))) {
-            return $string;
-        }
-
-        // If a cell can be interpreted as formula in spreadsheet apps, prefix apostrophe.
-        if (preg_match('/^[=\+@]|^[\t\r\n]/', $left_trimmed) === 1 || preg_match('/^-/', $left_trimmed) === 1) {
-            return "'" . $string;
-        }
-
-        return $string;
-    }
-}
-
-if (!function_exists('dashd_csv_safe_row')) {
-    function dashd_csv_safe_row(array $row) {
-        return array_map('dashd_csv_safe_value', $row);
-    }
-}
-
-if (!function_exists('dashd_admin_csv_upload_error_message')) {
-    function dashd_admin_csv_upload_error_message($error_code) {
-        $error_code = (int) $error_code;
-        switch ($error_code) {
-            case UPLOAD_ERR_INI_SIZE:
-            case UPLOAD_ERR_FORM_SIZE:
-                return __('Uploaded file is too large.', 'dashd-analytics-pro');
-            case UPLOAD_ERR_PARTIAL:
-                return __('File upload was interrupted. Please try again.', 'dashd-analytics-pro');
-            case UPLOAD_ERR_NO_FILE:
-                return __('No file uploaded.', 'dashd-analytics-pro');
-            case UPLOAD_ERR_NO_TMP_DIR:
-            case UPLOAD_ERR_CANT_WRITE:
-            case UPLOAD_ERR_EXTENSION:
-                return __('Server could not process uploaded file.', 'dashd-analytics-pro');
-            case UPLOAD_ERR_OK:
-            default:
-                return __('Unable to upload file.', 'dashd-analytics-pro');
-        }
-    }
-}
-
-if (!function_exists('dashd_admin_validate_uploaded_csv')) {
-    /**
-     * Validate uploaded CSV file and return tmp path.
-     */
-    function dashd_admin_validate_uploaded_csv($field_name, $max_bytes = 0) {
-        $field_name = (string) $field_name;
-        if ($field_name === '' || empty($_FILES[$field_name]) || !is_array($_FILES[$field_name])) {
-            wp_die(__('No file uploaded.', 'dashd-analytics-pro'));
-        }
-
-        $upload = $_FILES[$field_name];
-        $error_code = isset($upload['error']) ? (int) $upload['error'] : UPLOAD_ERR_NO_FILE;
-        if ($error_code !== UPLOAD_ERR_OK) {
-            wp_die(dashd_admin_csv_upload_error_message($error_code));
-        }
-
-        $tmp_path = isset($upload['tmp_name']) ? (string) $upload['tmp_name'] : '';
-        if ($tmp_path === '' || !is_uploaded_file($tmp_path) || !is_readable($tmp_path)) {
-            wp_die(__('Uploaded file is not readable.', 'dashd-analytics-pro'));
-        }
-
-        $file_name = isset($upload['name']) ? (string) $upload['name'] : '';
-        $extension = strtolower((string) pathinfo($file_name, PATHINFO_EXTENSION));
-        if ($extension !== 'csv') {
-            wp_die(__('Only CSV files are allowed.', 'dashd-analytics-pro'));
-        }
-
-        $size = isset($upload['size']) ? (int) $upload['size'] : 0;
-        if ($size <= 0) {
-            wp_die(__('Uploaded CSV is empty.', 'dashd-analytics-pro'));
-        }
-
-        $max_bytes = (int) $max_bytes;
-        if ($max_bytes > 0 && $size > $max_bytes) {
-            wp_die(__('CSV file is too large.', 'dashd-analytics-pro'));
-        }
-
-        // Lightweight MIME checks (allow common CSV MIME variants).
-        $allowed_mimes = [
-            'text/csv',
-            'text/plain',
-            'text/x-csv',
-            'application/csv',
-            'application/vnd.ms-excel',
-            'application/octet-stream',
-        ];
-
-        $client_mime = isset($upload['type']) ? strtolower(trim((string) $upload['type'])) : '';
-        if ($client_mime !== '' && !in_array($client_mime, $allowed_mimes, true) && strpos($client_mime, 'text/') !== 0) {
-            wp_die(__('Invalid file type. Please upload a valid CSV.', 'dashd-analytics-pro'));
-        }
-
-        if (function_exists('finfo_open') && defined('FILEINFO_MIME_TYPE')) {
-            $finfo = @finfo_open(FILEINFO_MIME_TYPE);
-            if ($finfo) {
-                $detected_mime = @finfo_file($finfo, $tmp_path);
-                @finfo_close($finfo);
-
-                if (is_string($detected_mime) && $detected_mime !== '') {
-                    $detected_mime = strtolower(trim($detected_mime));
-                    if (!in_array($detected_mime, $allowed_mimes, true) && strpos($detected_mime, 'text/') !== 0) {
-                        wp_die(__('Invalid file type. Please upload a valid CSV.', 'dashd-analytics-pro'));
-                    }
-                }
-            }
-        }
-
-        return $tmp_path;
-    }
-}
-
-if (!function_exists('dashd_admin_limit_text')) {
-    /**
-     * Trim and limit text length for DB varchar safety.
-     */
-    function dashd_admin_limit_text($value, $max_len = 255) {
-        $value = sanitize_text_field((string) $value);
-        $max_len = max(1, (int) $max_len);
-
-        if (function_exists('mb_substr')) {
-            return mb_substr($value, 0, $max_len);
-        }
-
-        return substr($value, 0, $max_len);
-    }
-}
-
-add_action('admin_post_dashd_export_leads', 'dashd_handle_export_leads');
-function dashd_handle_export_leads() {
-    if (function_exists('dashd_enforce_http_method')) {
-        dashd_enforce_http_method('POST');
-    }
-
-    if (!current_user_can('manage_options')) {
-        if (function_exists('dashd_forbidden_response')) {
-            dashd_forbidden_response(false);
-        }
-        wp_die(__('Access denied', 'dashd-analytics-pro'));
-    }
-    check_admin_referer('dashd_export_leads', 'dashd_export_leads_nonce');
-    global $wpdb;
-
-    $results = $wpdb->get_results("SELECT email, download_type, widget_source, created_at FROM {$wpdb->prefix}dashd_leads ORDER BY created_at DESC", ARRAY_A);
-    if (empty($results)) wp_die(__('No leads found.', 'dashd-analytics-pro'));
-
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="dashd_leads_' . current_time('Y-m-d') . '.csv"');
-
-    $output = fopen('php://output', 'w');
-    fputs($output, $bom =( chr(0xEF) . chr(0xBB) . chr(0xBF) ));
-    fputcsv($output, dashd_csv_safe_row(array_keys($results[0]))); 
-    foreach ($results as $row) {
-        fputcsv($output, dashd_csv_safe_row($row));
-    }
-    fclose($output);
-    exit;
-}
-
-add_action('admin_post_dashd_add_source', function() {
-    if (function_exists('dashd_enforce_http_method')) {
-        dashd_enforce_http_method('POST');
-    }
-
-    if (!current_user_can('manage_options')) {
-        if (function_exists('dashd_forbidden_response')) {
-            dashd_forbidden_response(false);
-        }
-        wp_die();
-    }
-    check_admin_referer('dashd_add_source', 'dashd_add_source_nonce');
-    global $wpdb;
-    
-    // Подготавливаем Headers (убираем экранирование слешей от WP)
-    $source_key_raw = isset($_POST['s_key']) ? wp_unslash((string) $_POST['s_key']) : '';
-    $source_type_raw = isset($_POST['s_type']) ? wp_unslash((string) $_POST['s_type']) : 'csv';
-    $source_label_raw = isset($_POST['s_label']) ? wp_unslash((string) $_POST['s_label']) : '';
-    $source_url_raw = isset($_POST['s_url']) ? wp_unslash((string) $_POST['s_url']) : '';
-    $api_method_raw = isset($_POST['s_method']) ? wp_unslash((string) $_POST['s_method']) : 'GET';
-    $headers_raw = isset($_POST['s_headers']) ? wp_unslash((string) $_POST['s_headers']) : '';
-
-    $source_key = function_exists('dashd_normalize_source_key')
-        ? dashd_normalize_source_key($source_key_raw)
-        : sanitize_key($source_key_raw);
-    $source_type = function_exists('dashd_normalize_source_type') ? dashd_normalize_source_type($source_type_raw) : sanitize_key($source_type_raw);
-    $source_label = function_exists('dashd_admin_limit_text')
-        ? dashd_admin_limit_text($source_label_raw, 255)
-        : sanitize_text_field($source_label_raw);
-    $source_url = function_exists('dashd_sanitize_source_url') ? dashd_sanitize_source_url($source_url_raw) : esc_url_raw($source_url_raw);
-    $api_method = function_exists('dashd_normalize_http_method') ? dashd_normalize_http_method($api_method_raw) : sanitize_text_field($api_method_raw);
-    $headers = function_exists('dashd_sanitize_source_headers') ? dashd_sanitize_source_headers($headers_raw) : '';
-
-    if ($source_key === '' || $source_label === '' || $source_url === '') {
-        wp_redirect(admin_url("admin.php?page=dashd-settings&tab=sources&status=source_invalid"));
-        exit;
-    }
-
-    $inserted = $wpdb->insert(dashd_table('settings'), [
-        'source_key'   => $source_key,
-        'source_type'  => $source_type,
-        'source_label' => $source_label,
-        'source_url'   => $source_url,
-        'api_method'   => $api_method,
-        'api_headers'  => $headers
-    ]);
-    if ($inserted === false) {
-        wp_redirect(admin_url("admin.php?page=dashd-settings&tab=sources&status=source_exists"));
-        exit;
-    }
-    if (function_exists('dashd_clear_all_caches')) dashd_clear_all_caches();
-    wp_redirect(admin_url("admin.php?page=dashd-settings&tab=sources"));
-    exit;
-});
-
-add_action('admin_post_dashd_delete_source', function() {
-    if (function_exists('dashd_enforce_http_method')) {
-        dashd_enforce_http_method('POST');
-    }
-
-    if (!current_user_can('manage_options')) {
-        if (function_exists('dashd_forbidden_response')) {
-            dashd_forbidden_response(false);
-        }
-        wp_die();
-    }
-    $source_id = intval($_POST['id'] ?? 0);
-    check_admin_referer('dashd_delete_source_' . $source_id, 'dashd_delete_source_nonce');
-    global $wpdb;
-    $wpdb->delete(dashd_table('settings'), ['id' => intval($_POST['id'])]);
-    if (function_exists('dashd_clear_all_caches')) dashd_clear_all_caches();
-    wp_redirect(admin_url("admin.php?page=dashd-settings&tab=sources"));
-    exit;
-});
-
-add_action('admin_post_dashd_update_source', function() {
-    if (function_exists('dashd_enforce_http_method')) {
-        dashd_enforce_http_method('POST');
-    }
-
-    if (!current_user_can('manage_options')) {
-        if (function_exists('dashd_forbidden_response')) {
-            dashd_forbidden_response(false);
-        }
-        wp_die(__('Access denied', 'dashd-analytics-pro'));
-    }
-
-    global $wpdb;
-    $source_id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
-    if ($source_id <= 0) {
-        wp_redirect(admin_url('admin.php?page=dashd-settings&tab=sources&status=source_not_found'));
-        exit;
-    }
-
-    check_admin_referer('dashd_update_source_' . $source_id, 'dashd_update_source_nonce');
-
-    $return_source_filter = isset($_POST['return_source_filter'])
-        ? (function_exists('dashd_normalize_source_key')
-            ? dashd_normalize_source_key((string) $_POST['return_source_filter'])
-            : sanitize_key((string) $_POST['return_source_filter']))
-        : '';
-    $return_per_page = isset($_POST['return_per_page']) ? max(1, (int) $_POST['return_per_page']) : 50;
-    $return_orderby = isset($_POST['return_orderby']) ? sanitize_key((string) $_POST['return_orderby']) : 'data_year';
-    if (!in_array($return_orderby, ['data_year', 'ind', 'cty'], true)) {
-        $return_orderby = 'data_year';
-    }
-    $return_order = (isset($_POST['return_order']) && strtoupper((string) $_POST['return_order']) === 'ASC') ? 'ASC' : 'DESC';
-    $return_paged = isset($_POST['return_paged']) ? max(1, (int) $_POST['return_paged']) : 1;
-
-    $build_return_url = static function($status) use ($return_source_filter, $return_per_page, $return_orderby, $return_order, $return_paged, $source_id) {
-        $args = [
-            'page' => 'dashd-settings',
-            'tab' => 'sources',
-            'status' => sanitize_key((string) $status),
-            'source_filter' => $return_source_filter,
-            'per_page' => $return_per_page,
-            'orderby' => $return_orderby,
-            'order' => $return_order,
-            'paged' => $return_paged,
-            'edit_source' => $source_id,
-        ];
-        return add_query_arg($args, admin_url('admin.php'));
-    };
-
-    $existing = $wpdb->get_row($wpdb->prepare("SELECT id, source_key FROM " . dashd_table('settings') . " WHERE id = %d", $source_id));
-    if (!$existing || empty($existing->id)) {
-        wp_redirect($build_return_url('source_not_found'));
-        exit;
-    }
-
-    $source_type_raw = isset($_POST['s_type']) ? wp_unslash((string) $_POST['s_type']) : 'csv';
-    $source_label_raw = isset($_POST['s_label']) ? wp_unslash((string) $_POST['s_label']) : '';
-    $source_url_raw = isset($_POST['s_url']) ? wp_unslash((string) $_POST['s_url']) : '';
-    $api_method_raw = isset($_POST['s_method']) ? wp_unslash((string) $_POST['s_method']) : 'GET';
-    $headers_raw = isset($_POST['s_headers']) ? wp_unslash((string) $_POST['s_headers']) : '';
-
-    $source_type = function_exists('dashd_normalize_source_type') ? dashd_normalize_source_type($source_type_raw) : sanitize_key($source_type_raw);
-    $source_label = function_exists('dashd_admin_limit_text') ? dashd_admin_limit_text($source_label_raw, 255) : sanitize_text_field($source_label_raw);
-    $source_url = function_exists('dashd_sanitize_source_url') ? dashd_sanitize_source_url($source_url_raw) : esc_url_raw($source_url_raw);
-    $api_method = function_exists('dashd_normalize_http_method') ? dashd_normalize_http_method($api_method_raw) : sanitize_text_field($api_method_raw);
-    $headers = function_exists('dashd_sanitize_source_headers') ? dashd_sanitize_source_headers($headers_raw) : '';
-
-    if ($source_label === '' || $source_url === '') {
-        wp_redirect($build_return_url('source_update_invalid'));
-        exit;
-    }
-
-    $updated = $wpdb->update(
-        dashd_table('settings'),
-        [
-            'source_type' => $source_type,
-            'source_label' => $source_label,
-            'source_url' => $source_url,
-            'api_method' => $api_method,
-            'api_headers' => $headers,
-        ],
-        ['id' => $source_id]
-    );
-
-    if ($updated === false) {
-        wp_redirect($build_return_url('source_update_invalid'));
-        exit;
-    }
-
-    if (function_exists('dashd_clear_all_caches')) {
-        dashd_clear_all_caches();
-    }
-
-    $success_url = add_query_arg(
-        [
-            'page' => 'dashd-settings',
-            'tab' => 'sources',
-            'status' => 'source_updated',
-            'source_filter' => $return_source_filter,
-            'per_page' => $return_per_page,
-            'orderby' => $return_orderby,
-            'order' => $return_order,
-            'paged' => $return_paged,
-        ],
-        admin_url('admin.php')
-    );
-    wp_redirect($success_url);
-    exit;
-});
-
-add_action('wp_ajax_dashd_update_raw_value', 'dashd_handle_update_raw_value');
-function dashd_handle_update_raw_value() {
-    if (function_exists('dashd_enforce_http_method')) {
-        dashd_enforce_http_method('POST', true);
-    }
-
-    if (!current_user_can('manage_options')) {
-        if (function_exists('dashd_forbidden_response')) {
-            dashd_forbidden_response(true);
-        }
-        wp_die(__('Access denied', 'dashd-analytics-pro'));
-    }
-    check_ajax_referer('dashd_update_raw_value', 'nonce');
-    global $wpdb;
-    
-    $id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
-    if ($id <= 0) {
-        wp_send_json_error(['msg' => __('Invalid record ID.', 'dashd-analytics-pro')]);
-    }
-
-    $raw_val = isset($_POST['val']) ? (string) wp_unslash($_POST['val']) : '0';
-    $normalized_val = str_replace([' ', ','], ['', '.'], $raw_val);
-    $normalized_val = trim((string) $normalized_val);
-    if ($normalized_val === '' || preg_match('/^-?(?:\d+|\d*\.\d+)$/', $normalized_val) !== 1) {
-        wp_send_json_error(['msg' => __('Invalid numeric value.', 'dashd-analytics-pro')]);
-    }
-
-    $val = (float) $normalized_val;
-    if (!is_finite($val)) {
-        wp_send_json_error(['msg' => __('Numeric value is out of allowed range.', 'dashd-analytics-pro')]);
-    }
-
-    $max_abs_value = (float) apply_filters('dashd_max_raw_value_abs', 1000000000000.0);
-    if (!is_finite($max_abs_value) || $max_abs_value <= 0) {
-        $max_abs_value = 1000000000000.0;
-    }
-    if (abs($val) > $max_abs_value) {
-        wp_send_json_error(['msg' => __('Numeric value is out of allowed range.', 'dashd-analytics-pro')]);
-    }
-    
-    $current_val = $wpdb->get_var($wpdb->prepare(
-        "SELECT val FROM " . dashd_table('data_records') . " WHERE id=%d",
-        $id
-    ));
-    if ($current_val === null) {
-        wp_send_json_error(['msg' => __('Raw data record not found.', 'dashd-analytics-pro')]);
-    }
-    $updated = (float) $current_val === $val ? 0 : $wpdb->update(
-        dashd_table('data_records'),
-        ['val' => $val, 'record_date' => current_time('mysql')],
-        ['id' => $id]
-    );
-    
-    if ($updated !== false) {
-        if (function_exists('dashd_clear_all_caches')) dashd_clear_all_caches();
-        wp_send_json_success([
-            'formatted' => number_format($val, 2, '.', ' '),
-            'is_negative' => $val < 0,
-        ]);
-    } else {
-        wp_send_json_error();
-    }
-}
-
-add_action('wp_ajax_dashd_delete_raw_records', 'dashd_handle_delete_raw_records');
-function dashd_handle_delete_raw_records() {
-    if (function_exists('dashd_enforce_http_method')) {
-        dashd_enforce_http_method('POST', true);
-    }
-
-    if (!current_user_can('manage_options')) {
-        if (function_exists('dashd_forbidden_response')) {
-            dashd_forbidden_response(true);
-        }
-        wp_die(__('Access denied', 'dashd-analytics-pro'));
-    }
-    check_ajax_referer('dashd_delete_raw_records', 'nonce');
-    global $wpdb;
-
-    $ids_raw = isset($_POST['ids']) ? (string) wp_unslash($_POST['ids']) : '';
-    $ids = [];
-    foreach (preg_split('/[,\s]+/', $ids_raw, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $part) {
-        $id = (int) $part;
-        if ($id > 0) {
-            $ids[$id] = $id;
-        }
-        if (count($ids) >= 1000) {
-            break;
-        }
-    }
-    $ids = array_values($ids);
-
-    if (empty($ids)) {
-        wp_send_json_error(['msg' => __('No valid record IDs provided.', 'dashd-analytics-pro')]);
-    }
-
-    $placeholders = implode(',', array_fill(0, count($ids), '%d'));
-    $sql = "DELETE FROM " . dashd_table('data_records') . " WHERE id IN ($placeholders)";
-    $deleted = $wpdb->query($wpdb->prepare($sql, ...$ids));
-
-    if ($deleted === false) {
-        wp_send_json_error(['msg' => __('Failed to delete records.', 'dashd-analytics-pro')]);
-    }
-
-    if (function_exists('dashd_clear_all_caches')) {
-        dashd_clear_all_caches();
-    }
-
-    wp_send_json_success([
-        'deleted' => (int) $deleted,
-        'ids' => $ids,
-    ]);
-}
-
-add_action('wp_ajax_dashd_add_raw_record', 'dashd_handle_add_raw_record');
-function dashd_handle_add_raw_record() {
-    if (function_exists('dashd_enforce_http_method')) {
-        dashd_enforce_http_method('POST', true);
-    }
-
-    if (!current_user_can('manage_options')) {
-        if (function_exists('dashd_forbidden_response')) {
-            dashd_forbidden_response(true);
-        }
-        wp_die(__('Access denied', 'dashd-analytics-pro'));
-    }
-    check_ajax_referer('dashd_add_raw_record', 'nonce');
-    global $wpdb;
-
-    $source_key = isset($_POST['source_key'])
-        ? (function_exists('dashd_normalize_source_key') ? dashd_normalize_source_key((string) wp_unslash($_POST['source_key'])) : sanitize_key((string) wp_unslash($_POST['source_key'])))
-        : '';
-    if ($source_key === '') {
-        wp_send_json_error(['msg' => __('Invalid source key.', 'dashd-analytics-pro')]);
-    }
-
-    $source_exists = (int) $wpdb->get_var($wpdb->prepare(
-        "SELECT COUNT(*) FROM " . dashd_table('settings') . " WHERE source_key = %s",
-        $source_key
-    ));
-    if ($source_exists < 1) {
-        wp_send_json_error(['msg' => __('Source does not exist.', 'dashd-analytics-pro')]);
-    }
-
-    $indicator_id = isset($_POST['indicator_id']) ? (int) $_POST['indicator_id'] : 0;
-    $country_id = isset($_POST['country_id']) ? (int) $_POST['country_id'] : 0;
-    $data_year = isset($_POST['data_year']) ? (int) $_POST['data_year'] : 0;
-    $data_quarter = isset($_POST['data_quarter']) ? strtoupper(trim((string) wp_unslash($_POST['data_quarter']))) : '';
-    $raw_val = isset($_POST['val']) ? (string) wp_unslash($_POST['val']) : '';
-
-    if ($indicator_id <= 0 || $country_id <= 0) {
-        wp_send_json_error(['msg' => __('Invalid indicator or country.', 'dashd-analytics-pro')]);
-    }
-    if ($data_year < 1900 || $data_year > 2100) {
-        wp_send_json_error(['msg' => __('Invalid year.', 'dashd-analytics-pro')]);
-    }
-    if (!in_array($data_quarter, ['Q1', 'Q2', 'Q3', 'Q4'], true)) {
-        wp_send_json_error(['msg' => __('Invalid quarter.', 'dashd-analytics-pro')]);
-    }
-
-    $normalized_val = trim((string) str_replace([' ', ','], ['', '.'], $raw_val));
-    if ($normalized_val === '' || preg_match('/^-?(?:\d+|\d*\.\d+)$/', $normalized_val) !== 1) {
-        wp_send_json_error(['msg' => __('Invalid numeric value.', 'dashd-analytics-pro')]);
-    }
-    $val = (float) $normalized_val;
-    if (!is_finite($val)) {
-        wp_send_json_error(['msg' => __('Numeric value is out of allowed range.', 'dashd-analytics-pro')]);
-    }
-
-    $max_abs_value = (float) apply_filters('dashd_max_raw_value_abs', 1000000000000.0);
-    if (!is_finite($max_abs_value) || $max_abs_value <= 0) {
-        $max_abs_value = 1000000000000.0;
-    }
-    if (abs($val) > $max_abs_value) {
-        wp_send_json_error(['msg' => __('Numeric value is out of allowed range.', 'dashd-analytics-pro')]);
-    }
-
-    $indicator_exists = (int) $wpdb->get_var($wpdb->prepare(
-        "SELECT COUNT(*) FROM " . dashd_table('indicators') . " WHERE id = %d",
-        $indicator_id
-    ));
-    $country_exists = (int) $wpdb->get_var($wpdb->prepare(
-        "SELECT COUNT(*) FROM " . dashd_table('countries') . " WHERE id = %d",
-        $country_id
-    ));
-    if ($indicator_exists < 1 || $country_exists < 1) {
-        wp_send_json_error(['msg' => __('Selected indicator or country does not exist.', 'dashd-analytics-pro')]);
-    }
-
-    $existing_record = $wpdb->get_row($wpdb->prepare(
-        "SELECT id, val FROM " . dashd_table('data_records') . "
-         WHERE source_key=%s AND indicator_id=%d AND country_id=%d AND data_year=%d AND data_quarter=%s
-         LIMIT 1",
-        $source_key,
-        $indicator_id,
-        $country_id,
-        $data_year,
-        $data_quarter
-    ));
-    $existing_id = $existing_record ? (int) $existing_record->id : 0;
-
-    $result = false;
-    $mode = 'inserted';
-    if ($existing_id > 0) {
-        if ((float) $existing_record->val === $val) {
-            $result = 0;
-            $mode = 'unchanged';
-        } else {
-            $result = $wpdb->update(
-                dashd_table('data_records'),
-                ['val' => $val, 'record_date' => current_time('mysql')],
-                ['id' => $existing_id]
-            );
-            $mode = 'updated';
-        }
-    } else {
-        $result = $wpdb->insert(
-            dashd_table('data_records'),
-            [
-                'source_key' => $source_key,
-                'indicator_id' => $indicator_id,
-                'country_id' => $country_id,
-                'data_year' => $data_year,
-                'data_quarter' => $data_quarter,
-                'val' => $val,
-                'record_date' => current_time('mysql'),
-            ],
-            ['%s', '%d', '%d', '%d', '%s', '%f', '%s']
-        );
-    }
-
-    if ($result === false) {
-        wp_send_json_error(['msg' => __('Failed to save raw data point.', 'dashd-analytics-pro')]);
-    }
-
-    if (function_exists('dashd_clear_all_caches')) {
-        dashd_clear_all_caches();
-    }
-
-    $saved_id = $existing_id > 0 ? $existing_id : (int) $wpdb->insert_id;
-    $row = $wpdb->get_row($wpdb->prepare(
-        "SELECT r.id, r.data_year, r.data_quarter, r.val, i.name_en AS ind, c.name_en AS cty
-         FROM " . dashd_table('data_records') . " r
-         JOIN " . dashd_table('indicators') . " i ON r.indicator_id = i.id
-         JOIN " . dashd_table('countries') . " c ON r.country_id = c.id
-         WHERE r.id = %d
-         LIMIT 1",
-        $saved_id
-    ));
-
-    $row_payload = null;
-    if ($row) {
-        $row_payload = [
-            'id' => (int) $row->id,
-            'period' => (string) $row->data_quarter . ' ' . (string) $row->data_year,
-            'indicator' => (string) $row->ind,
-            'country' => (string) $row->cty,
-            'val_raw' => (string) $row->val,
-            'val_formatted' => number_format((float) $row->val, 2, '.', ' '),
-            'is_negative' => ((float) $row->val) < 0,
-        ];
-    }
-
-    wp_send_json_success([
-        'mode' => $mode,
-        'id' => $saved_id,
-        'row' => $row_payload,
-    ]);
-}
-
-add_action('admin_post_dashd_export_csv', 'dashd_handle_export_csv');
-function dashd_handle_export_csv() {
-    if (function_exists('dashd_enforce_http_method')) {
-        dashd_enforce_http_method('POST');
-    }
-
-    if (!current_user_can('manage_options')) {
-        if (function_exists('dashd_forbidden_response')) {
-            dashd_forbidden_response(false);
-        }
-        wp_die(__('Access denied', 'dashd-analytics-pro'));
-    }
-    check_admin_referer('dashd_export_csv', 'dashd_export_csv_nonce');
-    global $wpdb;
-    
-    $tab = sanitize_key($_POST['tab'] ?? 'sources');
-    if ($tab === 'countries') $table = dashd_table('countries');
-    elseif ($tab === 'indicators') $table = dashd_table('indicators');
-    else $table = dashd_table('settings');
-
-    $results = $wpdb->get_results("SELECT * FROM $table", ARRAY_A);
-    if (empty($results)) wp_die(__('No data to export in this tab.', 'dashd-analytics-pro'));
-
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="dashd_' . $tab . '_export_' . current_time('Y-m-d') . '.csv"');
-
-    $output = fopen('php://output', 'w');
-    fputs($output, $bom =( chr(0xEF) . chr(0xBB) . chr(0xBF) )); 
-    fputcsv($output, dashd_csv_safe_row(array_keys($results[0]))); 
-    foreach ($results as $row) {
-        fputcsv($output, dashd_csv_safe_row($row));
-    }
-    fclose($output);
-    exit;
-}
-
-add_action('admin_post_dashd_import_csv', 'dashd_handle_import_csv');
-function dashd_handle_import_csv() {
-    if (function_exists('dashd_enforce_http_method')) {
-        dashd_enforce_http_method('POST');
-    }
-
-    if (!current_user_can('manage_options')) {
-        if (function_exists('dashd_forbidden_response')) {
-            dashd_forbidden_response(false);
-        }
-        wp_die(__('Access denied', 'dashd-analytics-pro'));
-    }
-    check_admin_referer('dashd_import_csv', 'dashd_import_csv_nonce');
-    global $wpdb;
-
-    $tab = sanitize_key($_POST['tab'] ?? 'sources');
-    if ($tab === 'countries') {
-        $table = dashd_table('countries');
-        $unique_key = 'name_en';
-    } elseif ($tab === 'indicators') {
-        $table = dashd_table('indicators');
-        $unique_key = 'name_en';
-    } else {
-        $table = dashd_table('settings');
-        $unique_key = 'source_key';
-    }
-
-    $known_sources = ['all' => true];
-    $source_rows = $wpdb->get_col("SELECT source_key FROM " . dashd_table('settings'));
-    if (is_array($source_rows)) {
-        foreach ($source_rows as $src_key) {
-            $normalized_key = function_exists('dashd_normalize_source_key')
-                ? dashd_normalize_source_key((string) $src_key)
-                : sanitize_key((string) $src_key);
-            if ($normalized_key !== '') {
-                $known_sources[$normalized_key] = true;
-            }
-        }
-    }
-
-    $default_csv_max_bytes = (defined('MB_IN_BYTES') ? MB_IN_BYTES : 1048576) * 2;
-    $csv_max_bytes = (int) apply_filters('dashd_import_csv_max_bytes', $default_csv_max_bytes, $tab);
-    $csv_max_rows = (int) apply_filters('dashd_import_csv_max_rows', 50000, $tab);
-    $csv_max_columns = (int) apply_filters('dashd_import_csv_max_columns', 80, $tab);
-    if ($csv_max_rows < 1) {
-        $csv_max_rows = 1;
-    }
-    if ($csv_max_columns < 2) {
-        $csv_max_columns = 2;
-    }
-
-    $tmp_path = dashd_admin_validate_uploaded_csv('csv_file', $csv_max_bytes);
-    $file = fopen($tmp_path, 'rb');
-    if (!is_resource($file)) {
-        wp_die(__('Unable to read uploaded CSV file.', 'dashd-analytics-pro'));
-    }
-    $bom = fread($file, 3);
-    if ($bom !== b"\xEF\xBB\xBF") rewind($file);
-
-    $headers = fgetcsv($file);
-    if (!$headers) wp_die(__('Invalid or empty CSV file.', 'dashd-analytics-pro'));
-    $headers = array_map('trim', $headers); 
-    if (count($headers) > $csv_max_columns) {
-        fclose($file);
-        wp_die(__('CSV has too many columns.', 'dashd-analytics-pro'));
-    }
-    
-    $imported_count = 0;
-    $row_count = 0;
-    while (($data = fgetcsv($file)) !== false) {
-        $row_count++;
-        if ($row_count > $csv_max_rows) {
-            break;
-        }
-        if (count($headers) !== count($data)) continue;
-        $row = array_combine($headers, $data);
-        if (!is_array($row)) continue;
-        if (empty($row[$unique_key])) continue; 
-
-        $key_value = sanitize_text_field((string) $row[$unique_key]);
-        $update_data = [];
-
-        // Harden imported source settings.
-        if ($table === dashd_table('settings')) {
-            $source_key = function_exists('dashd_normalize_source_key')
-                ? dashd_normalize_source_key((string) ($row['source_key'] ?? $key_value))
-                : sanitize_key((string) ($row['source_key'] ?? $key_value));
-            $source_type = function_exists('dashd_normalize_source_type') ? dashd_normalize_source_type((string) ($row['source_type'] ?? 'csv')) : 'csv';
-            $source_label = dashd_admin_limit_text((string) ($row['source_label'] ?? $source_key), 255);
-            $source_url = function_exists('dashd_sanitize_source_url') ? dashd_sanitize_source_url((string) ($row['source_url'] ?? '')) : esc_url_raw((string) ($row['source_url'] ?? ''));
-            $api_method = function_exists('dashd_normalize_http_method') ? dashd_normalize_http_method((string) ($row['api_method'] ?? 'GET')) : 'GET';
-            $api_headers = function_exists('dashd_sanitize_source_headers') ? dashd_sanitize_source_headers((string) ($row['api_headers'] ?? '')) : '';
-
-            if ($source_key === '' || $source_label === '' || $source_url === '') {
-                continue;
-            }
-
-            $key_value = $source_key;
-            $update_data = [
-                'source_key'   => $source_key,
-                'source_type'  => $source_type,
-                'source_label' => $source_label,
-                'source_url'   => $source_url,
-                'api_method'   => $api_method,
-                'api_headers'  => $api_headers
-            ];
-        } elseif ($table === dashd_table('indicators')) {
-            $name_en = dashd_admin_limit_text((string) ($row['name_en'] ?? $key_value), 255);
-            if ($name_en === '') {
-                continue;
-            }
-
-            $target_source = sanitize_key((string) ($row['target_source'] ?? 'all'));
-            if ($target_source === '' || !isset($known_sources[$target_source])) {
-                $target_source = 'all';
-            }
-
-            $is_calculated = !empty($row['is_calculated']) ? 1 : 0;
-            $formula_raw = (string) ($row['formula'] ?? '');
-            $formula = $is_calculated
-                ? (function_exists('dashd_normalize_calc_formula')
-                    ? dashd_normalize_calc_formula($formula_raw)
-                    : dashd_admin_limit_text($formula_raw, 255))
-                : '';
-            if ($is_calculated === 1 && $formula === '') {
-                $is_calculated = 0;
-            }
-            $sort_order = isset($row['sort_order']) ? (int) $row['sort_order'] : 0;
-
-            $key_value = $name_en;
-            $update_data = [
-                'name_en'       => $name_en,
-                'name_uk'       => dashd_admin_limit_text((string) ($row['name_uk'] ?? ''), 255),
-                'name_hy'       => dashd_admin_limit_text((string) ($row['name_hy'] ?? ''), 255),
-                'name_ro'       => dashd_admin_limit_text((string) ($row['name_ro'] ?? ''), 255),
-                'name_ka'       => dashd_admin_limit_text((string) ($row['name_ka'] ?? ''), 255),
-                'is_calculated' => $is_calculated,
-                'formula'       => $formula,
-                'target_source' => $target_source,
-                'sort_order'    => $sort_order,
-            ];
-        } else {
-            // Countries dictionary: import only known fields (ignore unknown CSV columns).
-            $name_en = dashd_admin_limit_text((string) ($row['name_en'] ?? $key_value), 255);
-            if ($name_en === '') {
-                continue;
-            }
-
-            $sort_order = isset($row['sort_order']) ? (int) $row['sort_order'] : 0;
-            $key_value = $name_en;
-            $update_data = [
-                'name_en'    => $name_en,
-                'name_uk'    => dashd_admin_limit_text((string) ($row['name_uk'] ?? ''), 255),
-                'name_hy'    => dashd_admin_limit_text((string) ($row['name_hy'] ?? ''), 255),
-                'name_ro'    => dashd_admin_limit_text((string) ($row['name_ro'] ?? ''), 255),
-                'name_ka'    => dashd_admin_limit_text((string) ($row['name_ka'] ?? ''), 255),
-                'flag_url'   => esc_url_raw((string) ($row['flag_url'] ?? '')),
-                'sort_order' => $sort_order,
-            ];
-        }
-
-        if (empty($update_data)) {
-            continue;
-        }
-
-        $existing_id = (int) $wpdb->get_var($wpdb->prepare("SELECT id FROM $table WHERE $unique_key = %s", $key_value));
-        if ($existing_id > 0) {
-            $updated = $wpdb->update($table, $update_data, ['id' => $existing_id]);
-            if ($updated !== false) {
-                $imported_count++;
-            }
-        } else {
-            $inserted = $wpdb->insert($table, $update_data);
-            if ($inserted !== false) {
-                $imported_count++;
-            }
-        }
-    }
-    fclose($file);
-    if (function_exists('dashd_clear_all_caches')) dashd_clear_all_caches();
-    wp_redirect(admin_url("admin.php?page=dashd-settings&tab={$tab}&imported={$imported_count}"));
-    exit;
-}
-
-add_action('admin_post_dashd_export_raw_data', 'dashd_handle_export_raw_data');
-function dashd_handle_export_raw_data() {
-    if (function_exists('dashd_enforce_http_method')) {
-        dashd_enforce_http_method('POST');
-    }
-
-    if (!current_user_can('manage_options')) {
-        if (function_exists('dashd_forbidden_response')) {
-            dashd_forbidden_response(false);
-        }
-        wp_die(__('Access denied', 'dashd-analytics-pro'));
-    }
-    check_admin_referer('dashd_export_raw_data', 'dashd_export_raw_data_nonce');
-    global $wpdb;
-
-    $results = $wpdb->get_results("
-        SELECT r.source_key, i.name_en as indicator, c.name_en as country, r.val, r.data_year, r.data_quarter, r.record_date
-        FROM " . dashd_table('data_records') . " r
-        JOIN " . dashd_table('indicators') . " i ON r.indicator_id = i.id
-        JOIN " . dashd_table('countries') . " c ON r.country_id = c.id
-        ORDER BY r.data_year DESC, r.data_quarter DESC, i.name_en ASC
-    ", ARRAY_A);
-
-    if (empty($results)) wp_die(__('No raw data found.', 'dashd-analytics-pro'));
-
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="dashd_raw_data_' . current_time('Y-m-d') . '.csv"');
-
-    $output = fopen('php://output', 'w');
-    fputs($output, $bom =( chr(0xEF) . chr(0xBB) . chr(0xBF) ));
-    fputcsv($output, dashd_csv_safe_row(array_keys($results[0]))); 
-    foreach ($results as $row) {
-        fputcsv($output, dashd_csv_safe_row($row));
-    }
-    fclose($output);
-    exit;
-}
-
-add_action('admin_post_dashd_import_raw_data', 'dashd_handle_import_raw_data');
-function dashd_handle_import_raw_data() {
-    if (function_exists('dashd_enforce_http_method')) {
-        dashd_enforce_http_method('POST');
-    }
-
-    if (!current_user_can('manage_options')) {
-        if (function_exists('dashd_forbidden_response')) {
-            dashd_forbidden_response(false);
-        }
-        wp_die(__('Access denied', 'dashd-analytics-pro'));
-    }
-    check_admin_referer('dashd_import_raw_data', 'dashd_import_raw_data_nonce');
-    global $wpdb;
-
-    $default_raw_max_bytes = (defined('MB_IN_BYTES') ? MB_IN_BYTES : 1048576) * 8;
-    $raw_max_bytes = (int) apply_filters('dashd_import_raw_max_bytes', $default_raw_max_bytes);
-    $raw_max_rows = (int) apply_filters('dashd_import_raw_max_rows', 200000);
-    $raw_max_columns = (int) apply_filters('dashd_import_raw_max_columns', 40);
-    if ($raw_max_rows < 1) {
-        $raw_max_rows = 1;
-    }
-    if ($raw_max_columns < 2) {
-        $raw_max_columns = 2;
-    }
-
-    $tmp_path = dashd_admin_validate_uploaded_csv('csv_file', $raw_max_bytes);
-    $file = fopen($tmp_path, 'rb');
-    if (!is_resource($file)) {
-        wp_die(__('Unable to read uploaded CSV file.', 'dashd-analytics-pro'));
-    }
-    $bom = fread($file, 3);
-    if ($bom !== b"\xEF\xBB\xBF") rewind($file);
-
-    $headers = fgetcsv($file);
-    if (!$headers) wp_die(__('Invalid CSV', 'dashd-analytics-pro'));
-    $headers = array_map('trim', $headers);
-    if (count($headers) > $raw_max_columns) {
-        fclose($file);
-        wp_die(__('CSV has too many columns.', 'dashd-analytics-pro'));
-    }
-
-    $imported_count = 0;
-    $sync_date = current_time('mysql');
-    $row_count = 0;
-    $dictionary_service = class_exists('DashD_Sync_Dictionary_Service')
-        ? new DashD_Sync_Dictionary_Service()
-        : null;
-    $record_store_map = [];
-
-    while (($data = fgetcsv($file)) !== false) {
-        $row_count++;
-        if ($row_count > $raw_max_rows) {
-            break;
-        }
-        if (count($headers) !== count($data)) continue;
-        $row = array_combine($headers, $data);
-        if (!is_array($row)) continue;
-
-        $source_key = function_exists('dashd_normalize_source_key')
-            ? dashd_normalize_source_key((string) ($row['source_key'] ?? ''))
-            : sanitize_key((string) ($row['source_key'] ?? ''));
-        $ind_name   = sanitize_text_field($row['indicator'] ?? '');
-        $cty_name   = sanitize_text_field($row['country'] ?? '');
-        $val_raw = trim((string) ($row['val'] ?? ''));
-        if ($val_raw === '') {
-            continue;
-        }
-        $val_normalized = str_replace([' ', ','], ['', '.'], $val_raw);
-        if (!preg_match('/^[+-]?(?:\d+|\d*\.\d+)(?:[eE][+-]?\d+)?$/', $val_normalized)) {
-            continue;
-        }
-        $val = (float) $val_normalized;
-        if (!is_finite($val)) {
-            continue;
-        }
-        $max_abs = (float) apply_filters('dashd_max_raw_value_abs', 1e12);
-        if ($max_abs <= 0 || !is_finite($max_abs)) {
-            $max_abs = 1e12;
-        }
-        if (abs($val) > $max_abs) {
-            continue;
-        }
-        $year       = (int)($row['data_year'] ?? 0);
-        $quarter_raw = strtoupper((string) sanitize_text_field($row['data_quarter'] ?? ''));
-        $quarter = in_array($quarter_raw, ['Q1', 'Q2', 'Q3', 'Q4'], true) ? $quarter_raw : '';
-
-        if (!$source_key || !$ind_name || !$cty_name || !$year || !$quarter) continue;
-        if ($year < 1900 || $year > 2200) continue;
-
-        if ($dictionary_service instanceof DashD_Sync_Dictionary_Service) {
-            $iid = (int) $dictionary_service->get_indicator_id($ind_name);
-            $cid = (int) $dictionary_service->get_country_id($cty_name);
-        } else {
-            $wpdb->query($wpdb->prepare("INSERT IGNORE INTO " . dashd_table('indicators') . " (name_en) VALUES (%s)", $ind_name));
-            $iid = (int) $wpdb->get_var($wpdb->prepare("SELECT id FROM " . dashd_table('indicators') . " WHERE name_en = %s", $ind_name));
-
-            $wpdb->query($wpdb->prepare("INSERT IGNORE INTO " . dashd_table('countries') . " (name_en) VALUES (%s)", $cty_name));
-            $cid = (int) $wpdb->get_var($wpdb->prepare("SELECT id FROM " . dashd_table('countries') . " WHERE name_en = %s", $cty_name));
-        }
-
-        if ($iid <= 0 || $cid <= 0) {
-            continue;
-        }
-
-        if (!isset($record_store_map[$source_key]) && class_exists('DashD_Sync_Source_Record_Store')) {
-            $record_store_map[$source_key] = new DashD_Sync_Source_Record_Store($source_key, $sync_date);
-        }
-
-        if (isset($record_store_map[$source_key]) && $record_store_map[$source_key] instanceof DashD_Sync_Source_Record_Store) {
-            $op = $record_store_map[$source_key]->upsert_record($iid, $cid, $year, $quarter, $val);
-            if ($op === 'inserted' || $op === 'updated') {
-                $imported_count++;
-            }
-            continue;
-        }
-
-        $existing_record = $wpdb->get_row($wpdb->prepare(
-            "SELECT id, val FROM " . dashd_table('data_records') . " WHERE source_key=%s AND indicator_id=%d AND country_id=%d AND data_year=%d AND data_quarter=%s",
-            $source_key, $iid, $cid, $year, $quarter
-        ));
-
-        if ($existing_record) {
-            if ((float) $existing_record->val === $val) {
-                continue;
-            }
-            $updated = $wpdb->update(
-                dashd_table('data_records'),
-                ['val' => $val, 'record_date' => $sync_date],
-                ['id' => (int) $existing_record->id]
-            );
-            if ($updated > 0) {
-                $imported_count++;
-            }
-        } else {
-            $inserted = $wpdb->insert(dashd_table('data_records'), [
-                'source_key' => $source_key, 'indicator_id' => $iid, 'country_id' => $cid,
-                'val' => $val, 'data_year' => $year, 'data_quarter' => $quarter, 'record_date' => $sync_date
-            ]);
-            if ($inserted !== false) {
-                $imported_count++;
-            }
-        }
-    }
-    
-    fclose($file);
-    if (function_exists('dashd_clear_all_caches')) dashd_clear_all_caches();
-    wp_redirect(admin_url("admin.php?page=dashd-settings&tab=sources&imported_raw={$imported_count}"));
-    exit;
-}
-
-add_action('admin_post_dashd_check_updates', 'dashd_handle_check_updates');
-function dashd_handle_check_updates() {
-    if (function_exists('dashd_enforce_http_method')) {
-        dashd_enforce_http_method('POST');
-    }
-
-    if (!current_user_can('manage_options')) {
-        if (function_exists('dashd_forbidden_response')) {
-            dashd_forbidden_response(false);
-        }
-        wp_die(__('Access denied', 'dashd-analytics-pro'));
-    }
-
-    check_admin_referer('dashd_check_updates', 'dashd_check_updates_nonce');
-
-    $allowed_tabs = ['sources', 'countries', 'indicators', 'branding', 'leads', 'display', 'logs'];
-    $tab = isset($_POST['tab']) ? sanitize_key((string) $_POST['tab']) : 'sources';
-    if (!in_array($tab, $allowed_tabs, true)) {
-        $tab = 'sources';
-    }
-
-    $status = 'updates_checked';
-    $check_result = [];
-    if (function_exists('dashd_github_updater_check_now')) {
-        $result = dashd_github_updater_check_now();
-        if (is_wp_error($result)) {
-            $status = 'updates_check_failed';
-            $check_result = ['error' => $result->get_error_message()];
-        } elseif (is_array($result)) {
-            $check_result = $result;
-        }
-    } else {
-        $status = 'updates_check_failed';
-        $check_result = ['error' => __('Update checker is unavailable.', 'dashd-analytics-pro')];
-    }
-
-    set_transient('dashd_update_check_' . get_current_user_id(), $check_result, 10 * MINUTE_IN_SECONDS);
-
-    wp_redirect(admin_url('admin.php?page=dashd-settings&tab=' . rawurlencode($tab) . '&status=' . rawurlencode($status)));
-    exit;
-}
-
-add_action('admin_post_dashd_save_update_cache_ttl', 'dashd_handle_save_update_cache_ttl');
-function dashd_handle_save_update_cache_ttl() {
-    if (function_exists('dashd_enforce_http_method')) {
-        dashd_enforce_http_method('POST');
-    }
-
-    if (!current_user_can('manage_options')) {
-        if (function_exists('dashd_forbidden_response')) {
-            dashd_forbidden_response(false);
-        }
-        wp_die(__('Access denied', 'dashd-analytics-pro'));
-    }
-
-    check_admin_referer('dashd_save_update_cache_ttl', 'dashd_save_update_cache_ttl_nonce');
-
-    $allowed_tabs = ['sources', 'countries', 'indicators', 'branding', 'leads', 'display', 'logs'];
-    $tab = isset($_POST['tab']) ? sanitize_key((string) $_POST['tab']) : 'sources';
-    if (!in_array($tab, $allowed_tabs, true)) {
-        $tab = 'sources';
-    }
-
-    $ttl_raw = isset($_POST['updates_ttl_hours']) ? wp_unslash((string) $_POST['updates_ttl_hours']) : '';
-    if ($ttl_raw === '' || !is_numeric($ttl_raw)) {
-        wp_redirect(admin_url('admin.php?page=dashd-settings&tab=' . rawurlencode($tab) . '&status=updates_ttl_invalid'));
-        exit;
-    }
-
-    $ttl_hours = (int) $ttl_raw;
-    if ($ttl_hours < 12 || $ttl_hours > 24) {
-        wp_redirect(admin_url('admin.php?page=dashd-settings&tab=' . rawurlencode($tab) . '&status=updates_ttl_invalid'));
-        exit;
-    }
-
-    $saved = update_option('dashd_github_updater_cache_ttl_hours', $ttl_hours, false);
-    if ($saved === false) {
-        $existing = (int) get_option('dashd_github_updater_cache_ttl_hours', 12);
-        if ($existing !== $ttl_hours) {
-            wp_redirect(admin_url('admin.php?page=dashd-settings&tab=' . rawurlencode($tab) . '&status=updates_ttl_failed'));
-            exit;
-        }
-    }
-
-    $repo = defined('DASHD_GITHUB_REPO') ? (string) DASHD_GITHUB_REPO : '';
-    $repo = trim((string) apply_filters('dashd_github_repo', $repo));
-    $branch = defined('DASHD_GITHUB_BRANCH') ? (string) DASHD_GITHUB_BRANCH : 'main';
-    $branch = trim((string) apply_filters('dashd_github_branch', $branch));
-    if ($branch === '') {
-        $branch = 'main';
-    }
-
-    if ($repo !== '' && preg_match('/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/i', $repo) === 1 && function_exists('dashd_github_updater_cache_key')) {
-        delete_transient(dashd_github_updater_cache_key($repo, $branch));
-    }
-    delete_site_transient('update_plugins');
-    if (function_exists('wp_clean_plugins_cache')) {
-        wp_clean_plugins_cache(true);
-    }
-
-    wp_redirect(admin_url('admin.php?page=dashd-settings&tab=' . rawurlencode($tab) . '&status=updates_ttl_saved'));
-    exit;
-}
+require_once __DIR__ . '/admin-settings-handlers.php';

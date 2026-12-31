@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## [11.10.10] - 2027-01-01
+
+- **Full 4-Stage Code Refactoring & Stage QA (`11.10.10-beta.1` – `11.10.10-beta.5`):**
+  - **Security, Concurrency & Data Integrity:** hardened GitHub updater URL/host checks and Multisite transients, hardened XLSX reader against row-index DoS and zip bombs while allowing benign worksheet hyperlinks and skipping `<rPh>` phonetic runs, unified `dashd_network_sync_lock()` on single-site and Multisite, hardened numeric/CSV parsing and calculated indicator topological sort, moved Excel rollback conflict checks inside SQL transactions (`FOR UPDATE` on MySQL), fixed CSV formula injection and secret masking in admin UI, and fixed Elementor/YOOtheme preview when `table1` is unpublished.
+  - **Frontend Runtime & Asset Performance:** extracted inline widget scripts into a single cached `assets/widget-runtime.js` driven by `data-dashd-config`, removed unused `html2canvas.min.js` (194 KB), lazy-loaded `jspdf.umd.min.js` + `widget-pdf-report.js` on PDF click, split `assets/style.css` into conditionally loaded `assets/widget.css` (`dashd-style`) and admin-only `assets/admin.css`, unified Dark Mode observer, and improved semantic HTML/ARIA controls.
+  - **SQL, Cache, Sync & Streaming:** reduced transient cache bloat (formatting update dates on read), sargable period range SQL and compact `IN (...)` filters, eliminated N+1 anomaly queries during sync, streamed Excel storage and chunked CSV exports, added orphaned staged-file GC, paginated Leads admin view, and removed dead `includes/legacy-api.php`.
+  - **Architecture & Admin UX:** slimmed `dashd-analytics-pro.php` by extracting `includes/helpers.php` and `includes/admin-settings-handlers.php`, unified capabilities to `manage_options`, unified Source Visibility into a single `Save visibility` control with `Public`/`Private` badges and private-source warnings, fixed Excel Import `Reset History` and `Rollback` vertical button alignment, and restored plugin version display in the widget footer note.
+  - **Chart Modes (`Line`, `Donut`, `Bar + Log`):** switched single-indicator `All Countries` `Line` and `Donut` charts (and Line detailed table) from cumulative sums to per-country series/slices with interactive country flag pill legends (using solid country colors), percentage tooltips, visible-only negative-value checks, and clean logarithmic axis bounds.
+- Published runtime ZIP to GitHub Releases (`v11.10.10`) and deployed to Stage and Production.
+
 ## [11.10.9] - 2026-12-31
 
 - **Direct Client Excel (`.xlsx`) Import Pipeline (`XLS-01` – `XLS-05`, `XLS-07a`):**

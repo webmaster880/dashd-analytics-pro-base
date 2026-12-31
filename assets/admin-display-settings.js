@@ -6,6 +6,7 @@
     const input = document.getElementById('dashd-date-format');
     const preview = document.getElementById('dashd-date-preview');
     const monthCase = document.getElementById('dashd-date-month-case');
+    if (!preset || !input || !preview || !monthCase) return;
     let timer;
     let revision = 0;
     let controller;
