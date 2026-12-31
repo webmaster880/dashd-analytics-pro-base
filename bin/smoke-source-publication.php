@@ -102,7 +102,7 @@ try {
     try {
         dashd_render_sources_tab($wpdb->get_results('SELECT * FROM '.dashd_table('settings')));
         $html=ob_get_contents();
-        $expect(substr_count($html,'Save visibility') === 1, 'Single bulk Save visibility button renders in sources tab');
+        $expect(substr_count($html, '>Save visibility</button>') === 1, 'Single bulk Save visibility button renders in sources tab');
         $expect(strpos($html,'dashd-sources-visibility-form') !== false, 'Bulk visibility form renders in sources tab');
         $expect(strpos($html,'All data sources are currently private.') !== false, 'Private warning renders when all sources are private');
     } finally { ob_end_clean(); }
