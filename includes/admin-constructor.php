@@ -256,7 +256,7 @@ function dashd_admin_constructor_page() {
             const barStacked = document.getElementById('c_bar_stacked').value;
             const periodStart = document.getElementById('c_period_start').value;
             const periodEnd = document.getElementById('c_period_end').value;
-            const countryOrder = String(document.getElementById('c_country_order').value || '').trim().replace(/"/g, "'");
+            const countryOrder = String(document.getElementById('c_country_order').value || '').trim().replace(/"/g, "'").replace(/[\[\]]/g, '');
             const dateFormat = document.getElementById('c_last_update_format').value.trim().replace(/[&"'\\\[\]]/g, (char) => ({
                 '&': '&amp;', '"': '&quot;', "'": '&#039;', '\\': '&#92;', '[': '&#91;', ']': '&#93;'
             }[char]));

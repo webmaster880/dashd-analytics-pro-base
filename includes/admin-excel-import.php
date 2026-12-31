@@ -78,36 +78,53 @@ if (!function_exists('dashd_excel_get_validator_config')) {
     function dashd_excel_get_validator_config($sheet_name = '') {
         global $wpdb;
 
+        $default_countries = DashD_Excel_Validator::default_countries();
+        $ignored_countries = DashD_Excel_Validator::default_ignored_countries();
+        $ignored_norm = [];
+        foreach ($ignored_countries as $ic) {
+            $ignored_norm[DashD_Excel_Validator::normalize_label($ic)] = true;
+        }
+        $default_norm = [];
+        foreach ($default_countries as $dc) {
+            $default_norm[DashD_Excel_Validator::normalize_label($dc)] = $dc;
+        }
+
         $countries = [];
         if (isset($wpdb) && function_exists('dashd_table')) {
             $rows = $wpdb->get_col("SELECT name_en FROM " . dashd_table('countries') . " ORDER BY sort_order ASC, id ASC");
             if (is_array($rows)) {
                 foreach ($rows as $name) {
                     $name = trim((string) $name);
-                    if ($name !== '') {
-                        $countries[] = $name;
+                    if ($name === '') {
+                        continue;
                     }
+                    $norm = DashD_Excel_Validator::normalize_label($name);
+                    if (isset($ignored_norm[$norm]) || !isset($default_norm[$norm])) {
+                        continue;
+                    }
+                    $countries[] = $name;
                 }
             }
         }
         if (empty($countries)) {
-            $countries = DashD_Excel_Validator::default_countries();
+            $countries = $default_countries;
         }
+        $countries = (array) apply_filters('dashd_excel_required_countries', $countries);
 
         $max_file_bytes = (int) apply_filters('dashd_excel_max_file_bytes', DashD_Xlsx_Reader::DEFAULT_MAX_FILE_BYTES);
         $max_rows = (int) apply_filters('dashd_excel_max_rows', DashD_Xlsx_Reader::DEFAULT_MAX_ROWS);
         $max_cols = (int) apply_filters('dashd_excel_max_cols', DashD_Xlsx_Reader::DEFAULT_MAX_COLS);
 
         return [
-            'countries' => $countries,
-            'ignored_countries' => DashD_Excel_Validator::default_ignored_countries(),
+            'countries' => array_values($countries),
+            'ignored_countries' => $ignored_countries,
             'indicator_mappings' => dashd_excel_get_indicator_mappings(),
             'ignored_indicators' => DashD_Excel_Validator::default_ignored_indicators(),
-            'sheet_name' => trim((string) $sheet_name),
             'reader_options' => [
                 'max_file_bytes' => max(1024, $max_file_bytes),
                 'max_rows' => max(10, $max_rows),
                 'max_cols' => max(5, $max_cols),
+                'first_sheet_only' => true,
             ],
         ];
     }

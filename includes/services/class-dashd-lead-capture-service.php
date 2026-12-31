@@ -110,7 +110,7 @@ if (!class_exists('DashD_Lead_Capture_Service')) {
             $download_type = strtoupper((string) $input['type']);
             $time_now = current_time('mysql');
 
-            $since = wp_date('Y-m-d H:i:s', current_time('timestamp') - DAY_IN_SECONDS);
+            $since = wp_date('Y-m-d H:i:s', time() - DAY_IN_SECONDS);
             $existing_recent = class_exists('DashD_Lead_Repository')
                 ? DashD_Lead_Repository::find_recent_id($email, $download_type, $source, $since)
                 : 0;

@@ -369,6 +369,90 @@ if (!function_exists('dashd_sanitize_source_url')) {
     }
 }
 
+if (!function_exists('dashd_parse_numeric_value')) {
+    /**
+     * Strictly parse a numeric value from CSV/JSON/form input.
+     * Returns float on success, or null when input is empty, non-numeric, non-finite, or out of bounds.
+     *
+     * Supports:
+     * - Plain integers/floats and scientific notation
+     * - Anglo thousands separators with decimal point (e.g. "1,234,567.89")
+     * - European thousands dots with decimal comma (e.g. "1.234.567,89")
+     * - Whitespace / NBSP thousands separators (e.g. "1 234,56")
+     * - Multi-group comma thousands (e.g. "1,234,567")
+     * - Single decimal comma (e.g. "123,45")
+     *
+     * @param mixed      $raw
+     * @param float|null $max_abs
+     * @return float|null
+     */
+    function dashd_parse_numeric_value($raw, $max_abs = null) {
+        if ($max_abs === null) {
+            $max_abs = function_exists('apply_filters')
+                ? (float) apply_filters('dashd_max_raw_value_abs', 1e12)
+                : 1e12;
+        }
+        if (!is_finite($max_abs) || $max_abs <= 0) {
+            $max_abs = 1e12;
+        }
+
+        if (is_int($raw) || is_float($raw)) {
+            $val = (float) $raw;
+            return (is_finite($val) && abs($val) <= $max_abs) ? $val : null;
+        }
+
+        if (!is_scalar($raw)) {
+            return null;
+        }
+
+        $str = trim((string) $raw);
+        if ($str === '') {
+            return null;
+        }
+
+        // Remove ASCII spaces, NBSP (U+00A0), and narrow NBSP (U+202F).
+        $str = preg_replace('/[\s\x{00A0}\x{202F}]+/u', '', $str);
+        if (!is_string($str) || $str === '') {
+            return null;
+        }
+
+        $has_comma = strpos($str, ',') !== false;
+        $has_dot = strpos($str, '.') !== false;
+
+        if ($has_comma && $has_dot) {
+            // Whichever separator appears last is the decimal separator.
+            if (strrpos($str, ',') > strrpos($str, '.')) {
+                $str = str_replace('.', '', $str);
+                $str = str_replace(',', '.', $str);
+            } else {
+                $str = str_replace(',', '', $str);
+            }
+        } elseif ($has_comma) {
+            if (preg_match('/^[+-]?\d{1,3}(?:,\d{3}){2,}$/', $str) === 1) {
+                // Multiple comma-separated 3-digit groups => thousands separators.
+                $str = str_replace(',', '', $str);
+            } else {
+                // Single comma => treat as decimal separator (legacy EU compatibility).
+                $str = str_replace(',', '.', $str);
+            }
+        } elseif ($has_dot && preg_match('/^[+-]?\d{1,3}(?:\.\d{3}){2,}$/', $str) === 1) {
+            // Multiple dot-separated 3-digit groups => thousands separators.
+            $str = str_replace('.', '', $str);
+        }
+
+        if (preg_match('/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/', $str) !== 1) {
+            return null;
+        }
+
+        $val = (float) $str;
+        if (!is_finite($val) || abs($val) > $max_abs) {
+            return null;
+        }
+
+        return $val;
+    }
+}
+
 if (!function_exists('dashd_normalize_calc_formula')) {
     /**
      * Validate and normalize calculated indicator formula.
@@ -631,114 +715,9 @@ add_action('wp_ajax_dashd_render_preview', function() {
         $parsed_atts = [];
     }
 
-    $table = function_exists('dashd_normalize_source_key')
-        ? dashd_normalize_source_key((string) ($parsed_atts['table'] ?? ''))
-        : sanitize_key((string) ($parsed_atts['table'] ?? ''));
-    $indicator_specs = [];
-    $indicators_raw = is_scalar($parsed_atts['indicators'] ?? '') ? (string) $parsed_atts['indicators'] : '';
-    foreach (preg_split('/\s*,\s*/', $indicators_raw, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $token) {
-        $token = trim((string) $token);
-        if ($token === '') {
-            continue;
-        }
-        if (preg_match('/^[a-z0-9_\-]+:\d+$/i', $token) !== 1 && preg_match('/^\d+$/', $token) !== 1) {
-            continue;
-        }
-        $indicator_specs[$token] = $token;
-        if (count($indicator_specs) >= 40) {
-            break;
-        }
-    }
-    $safe_indicators = implode(',', array_values($indicator_specs));
-
-    if ($table === '' && !empty($indicator_specs)) {
-        $first = (string) reset($indicator_specs);
-        if (preg_match('/^([a-z0-9_\-]+):\d+$/i', $first, $m) === 1) {
-            $source_from_indicator = function_exists('dashd_normalize_source_key')
-                ? dashd_normalize_source_key((string) $m[1])
-                : sanitize_key((string) $m[1]);
-            if ($source_from_indicator !== '') {
-                $table = $source_from_indicator;
-            }
-        }
-    }
-    if ($table === '') {
-        $table = 'table1';
-    }
-
-    $mode = strtolower(trim((string) ($parsed_atts['mode'] ?? 'bar')));
-    if (!in_array($mode, ['bar', 'line', 'donut'], true)) {
-        $mode = 'bar';
-    }
-
-    $scale = strtolower(trim((string) ($parsed_atts['scale'] ?? 'linear')));
-    if (!in_array($scale, ['linear', 'logarithmic'], true)) {
-        $scale = 'linear';
-    }
-
-    $gated = ((string) ($parsed_atts['gated'] ?? 'false') === 'true') ? 'true' : 'false';
-    $bool_like = static function($value, $default = true) {
-        if (is_bool($value)) {
-            return $value;
-        }
-        $raw = strtolower(trim((string) $value));
-        if ($raw === '') {
-            return (bool) $default;
-        }
-        if (in_array($raw, ['1', 'true', 'yes', 'on'], true)) {
-            return true;
-        }
-        if (in_array($raw, ['0', 'false', 'no', 'off'], true)) {
-            return false;
-        }
-        return (bool) $default;
-    };
-    $show_view_toggle = $bool_like($parsed_atts['show_view_toggle'] ?? 'true', true) ? 'true' : 'false';
-    $show_scale_toggle = $bool_like($parsed_atts['show_scale_toggle'] ?? 'true', true) ? 'true' : 'false';
-    $show_periods = $bool_like($parsed_atts['show_periods'] ?? 'true', true) ? 'true' : 'false';
-    $bar_orientation = strtolower(trim((string) ($parsed_atts['bar_orientation'] ?? 'horizontal')));
-    if (!in_array($bar_orientation, ['horizontal', 'vertical'], true)) {
-        $bar_orientation = 'horizontal';
-    }
-    $bar_stacked = $bool_like($parsed_atts['bar_stacked'] ?? 'true', true) ? 'true' : 'false';
-    $country_order = [];
-    foreach (preg_split('/[,\n;]+/', (string) ($parsed_atts['country_order'] ?? '')) ?: [] as $country_name) {
-        $country_name = trim(wp_strip_all_tags((string) $country_name));
-        if ($country_name === '') {
-            continue;
-        }
-        $country_order[$country_name] = $country_name;
-        if (count($country_order) >= 100) {
-            break;
-        }
-    }
-    $country_order = implode(', ', array_values($country_order));
-
-    $safe_colors = [];
-    $colors_raw = is_scalar($parsed_atts['colors'] ?? '') ? (string) $parsed_atts['colors'] : '';
-    foreach (array_map('trim', explode(',', $colors_raw)) as $color) {
-        if (preg_match('/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $color)) {
-            $safe_colors[] = strtoupper($color);
-        }
-    }
-    if (empty($safe_colors)) {
-        $safe_colors = ['#336DFF', '#AF9BE2', '#3B82F6', '#BEE00F', '#7FD3F7'];
-    }
-
-    $preview_atts = [
-        'table'  => $table,
-        'indicators' => $safe_indicators,
-        'mode'   => $mode,
-        'scale'  => $scale,
-        'gated'  => $gated,
-        'show_view_toggle' => $show_view_toggle,
-        'show_scale_toggle' => $show_scale_toggle,
-        'show_periods' => $show_periods,
-        'bar_orientation' => $bar_orientation,
-        'bar_stacked' => $bar_stacked,
-        'country_order' => $country_order,
-        'colors' => implode(', ', $safe_colors),
-    ];
+    $preview_atts = class_exists('DashD_Chart_Configuration')
+        ? DashD_Chart_Configuration::normalize(shortcode_atts(DashD_Chart_Configuration::defaults(), $parsed_atts))
+        : $parsed_atts;
 
     if (function_exists('dashd_render_front_widget')) {
         echo dashd_render_front_widget($preview_atts);

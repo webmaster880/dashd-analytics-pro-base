@@ -29,16 +29,19 @@ if (!function_exists('dashd_sync_normalize_quarter')) {
 }
 
 function dashd_sync_repository($manual = false) {
-    if (!dashd_network_owner_id()) {
-        dashd_sync_repository_run($manual);
-        return true;
+    if (dashd_network_owner_id() && !dashd_is_data_owner_site()) {
+        return false;
     }
-    if (!dashd_is_data_owner_site() || !dashd_network_sync_lock()) return false;
+    if (function_exists('dashd_network_sync_lock') && !dashd_network_sync_lock()) {
+        return false;
+    }
     try {
         dashd_sync_repository_run($manual);
         return true;
     } finally {
-        dashd_network_sync_unlock();
+        if (function_exists('dashd_network_sync_unlock')) {
+            dashd_network_sync_unlock();
+        }
     }
 }
 
@@ -229,7 +232,11 @@ function dashd_sync_repository_run($manual) {
         $api_method = function_exists('dashd_normalize_http_method')
             ? dashd_normalize_http_method((string) ($src->api_method ?? 'GET'))
             : 'GET';
-        $api_headers = ['Accept' => 'application/json'];
+        $api_headers = [
+            'Accept' => ($source_type === 'json')
+                ? 'application/json'
+                : 'text/csv, text/plain;q=0.9, */*;q=0.1',
+        ];
         
         if (!empty($src->api_headers)) {
             $safe_headers_json = function_exists('dashd_sanitize_source_headers')
@@ -270,7 +277,7 @@ function dashd_sync_repository_run($manual) {
         }
 
         $response_code = (int) wp_remote_retrieve_response_code($res);
-        if ($response_code < 200 || $response_code >= 400) {
+        if ($response_code < 200 || $response_code >= 300) {
             $log .= "❌ {$source_key}: HTTP {$response_code}\n";
             continue;
         }
@@ -315,14 +322,20 @@ function dashd_sync_repository_run($manual) {
                 continue;
             }
 
+            $max_raw_abs = (float) apply_filters('dashd_max_raw_value_abs', 1e12);
             foreach ($data as $row) {
+                if (!is_array($row)) {
+                    continue;
+                }
                 $ind_name = sanitize_text_field($row['indicator'] ?? '');
                 $cty_name = sanitize_text_field($row['country'] ?? '');
-                $val      = (float)str_replace([' ', ','], ['', '.'], $row['value'] ?? 0);
-                $year     = (int)preg_replace('/[^0-9]/', '', $row['year'] ?? 0);
+                $val      = function_exists('dashd_parse_numeric_value')
+                    ? dashd_parse_numeric_value($row['value'] ?? null, $max_raw_abs)
+                    : (is_numeric($row['value'] ?? null) ? (float) $row['value'] : null);
+                $year     = (int)preg_replace('/[^0-9]/', '', (string) ($row['year'] ?? 0));
                 $quarter  = dashd_sync_normalize_quarter($row['quarter'] ?? 'Q1', 'Q1');
 
-                if (empty($ind_name) || empty($cty_name) || !$year) continue;
+                if (empty($ind_name) || empty($cty_name) || !$year || $val === null) continue;
                 if ($year < 1900 || $year > 2200) continue;
 
                 $iid = $dictionary_service->get_indicator_id($ind_name);
@@ -343,26 +356,25 @@ function dashd_sync_repository_run($manual) {
 
         } 
         // =========================================================
-        // ВЕТКА 2: ОБРАБОТКА CSV (Google Sheets)
+        // ВЕТКА 2: ОБРАБОТКА CSV (Google Sheets, RFC 4180)
         // =========================================================
         else {
-            $lines = explode("\n", str_replace("\r", "", $body));
-            if (count($lines) < 4) {
-                $log .= "❌ {$source_key}: CSV has insufficient rows\n";
+            $max_raw_abs = (float) apply_filters('dashd_max_raw_value_abs', 1e12);
+            $csv_stream = fopen('php://temp', 'r+');
+            if ($csv_stream === false) {
+                $log .= "❌ {$source_key}: Unable to initialize CSV parser\n";
                 continue;
             }
+            fwrite($csv_stream, $body);
+            rewind($csv_stream);
 
-            $row_cty = str_getcsv(array_shift($lines));
-            $row_yr  = str_getcsv(array_shift($lines));
-            $row_qr  = str_getcsv(array_shift($lines));
+            $row_cty = fgetcsv($csv_stream, 0, ',', '"', '');
+            $row_yr  = fgetcsv($csv_stream, 0, ',', '"', '');
+            $row_qr  = fgetcsv($csv_stream, 0, ',', '"', '');
             if (!is_array($row_cty) || !is_array($row_yr) || !is_array($row_qr)) {
-                $log .= "❌ {$source_key}: CSV header rows are invalid\n";
+                fclose($csv_stream);
+                $log .= "❌ {$source_key}: CSV has insufficient or invalid header rows\n";
                 continue;
-            }
-
-            if (count($lines) > $max_csv_rows) {
-                $log .= "⚠️ {$source_key}: CSV truncated to {$max_csv_rows} rows for safety\n";
-                $lines = array_slice($lines, 0, $max_csv_rows);
             }
 
             if (count($row_cty) > ($max_csv_columns + 1)) {
@@ -379,7 +391,7 @@ function dashd_sync_repository_run($manual) {
                 if (empty($c_name)) continue;
 
                 $cid = $dictionary_service->get_country_id($c_name);
-                $y = (int)preg_replace('/[^0-9]/', '', $row_yr[$i]);
+                $y = (int)preg_replace('/[^0-9]/', '', (string) ($row_yr[$i] ?? ''));
                 if ($y < 1900 || $y > 2200) continue;
                 $q = dashd_sync_normalize_quarter((string)($row_qr[$i] ?? 'Q1'), 'Q1');
                 $cid = (int) $cid;
@@ -387,14 +399,17 @@ function dashd_sync_repository_run($manual) {
                 $column_map[$i] = ['cid' => $cid, 'cty' => $c_name, 'y' => $y, 'q' => $q];
             }
 
-            foreach ($lines as $line) {
-                if (trim((string) $line) === '') {
-                    continue;
-                }
-                $vals = str_getcsv($line);
+            $parsed_csv_rows = 0;
+            while (($vals = fgetcsv($csv_stream, 0, ',', '"', '')) !== false) {
                 if (!is_array($vals)) {
                     continue;
                 }
+                if ($parsed_csv_rows >= $max_csv_rows) {
+                    $log .= "⚠️ {$source_key}: CSV truncated to {$max_csv_rows} rows for safety\n";
+                    break;
+                }
+                $parsed_csv_rows++;
+
                 $ind_name = sanitize_text_field($vals[0] ?? '');
                 $ind_name = trim(wp_strip_all_tags($ind_name));
                 if (empty($ind_name)) continue;
@@ -406,7 +421,12 @@ function dashd_sync_repository_run($manual) {
                     if (!isset($vals[$idx])) {
                         continue;
                     }
-                    $val = (float)str_replace([' ', ','], ['', '.'], $vals[$idx] ?? 0);
+                    $val = function_exists('dashd_parse_numeric_value')
+                        ? dashd_parse_numeric_value($vals[$idx], $max_raw_abs)
+                        : (is_numeric($vals[$idx]) ? (float) $vals[$idx] : null);
+                    if ($val === null) {
+                        continue;
+                    }
                     $detect_nearest_period_anomaly($source_key, $iid, $meta['cid'], $meta['y'], $meta['q'], $val, $ind_name, (string) ($meta['cty'] ?? ('Country ID ' . (int) $meta['cid'])));
                     
                     $op = $record_store->upsert_record($iid, $meta['cid'], $meta['y'], $meta['q'], $val);
@@ -418,6 +438,7 @@ function dashd_sync_repository_run($manual) {
                     $set_period_value($source_key, $iid, $meta['cid'], $meta['y'], $meta['q'], $val);
                 }
             }
+            fclose($csv_stream);
             $log .= "✅ {$source_key}: CSV OK\n";
         }
     }
@@ -514,17 +535,76 @@ function dashd_process_calculated_indicators($sync_time) {
     ));
     if (empty($calc_inds)) return $changes;
 
-    // Берем абсолютно все комбинации Год+Квартал+Страна, которые есть в БД
+    // Берем комбинации Год+Квартал+Страна только по исходным (не расчётным) записям,
+    // чтобы откатываемые/удаляемые периоды не удерживались старыми расчётными строками.
     $periods = $wpdb->get_results($wpdb->prepare(
-        "SELECT DISTINCT data_year, data_quarter, country_id
-         FROM " . dashd_table('data_records') . "
-         ORDER BY data_year DESC, data_quarter DESC, country_id ASC
+        "SELECT DISTINCT r.data_year, r.data_quarter, r.country_id
+         FROM " . dashd_table('data_records') . " r
+         INNER JOIN " . dashd_table('indicators') . " i ON i.id = r.indicator_id
+         WHERE i.is_calculated = 0
+         ORDER BY r.data_year DESC, r.data_quarter DESC, r.country_id ASC
          LIMIT %d",
         $max_calc_periods
     ));
     if (empty($periods)) {
+        // Если исходных записей нет, удаляем устаревшие расчётные строки.
+        $calc_ids = array_values(array_filter(array_map(static function ($ci) {
+            return (int) ($ci->id ?? 0);
+        }, $calc_inds)));
+        if (!empty($calc_ids)) {
+            $id_placeholders = implode(',', array_fill(0, count($calc_ids), '%d'));
+            $wpdb->query($wpdb->prepare(
+                "DELETE FROM " . dashd_table('data_records') . " WHERE indicator_id IN ({$id_placeholders})",
+                ...$calc_ids
+            ));
+        }
         return $changes;
     }
+
+    // Топологическая сортировка расчётных индикаторов по зависимостям формул.
+    $calc_by_id = [];
+    $deps_by_id = [];
+    foreach ($calc_inds as $ci) {
+        $cid_int = (int) ($ci->id ?? 0);
+        if ($cid_int <= 0) {
+            continue;
+        }
+        $calc_by_id[$cid_int] = $ci;
+        $deps_by_id[$cid_int] = [];
+        $f = function_exists('dashd_normalize_calc_formula')
+            ? dashd_normalize_calc_formula($ci->formula)
+            : trim((string) $ci->formula);
+        if ($f !== '' && preg_match_all('/(?:^|[+\-*\/])([1-9][0-9]{0,5})/', $f, $dm)) {
+            foreach ($dm[1] as $dep_id) {
+                $dep_id = (int) $dep_id;
+                if ($dep_id > 0 && $dep_id !== $cid_int) {
+                    $deps_by_id[$cid_int][$dep_id] = true;
+                }
+            }
+        }
+    }
+    $ordered_calc_inds = [];
+    $visited = [];
+    $visiting = [];
+    $visit_calc = null;
+    $visit_calc = static function ($id) use (&$visit_calc, &$visited, &$visiting, &$ordered_calc_inds, $calc_by_id, $deps_by_id) {
+        if (isset($visited[$id]) || isset($visiting[$id]) || !isset($calc_by_id[$id])) {
+            return;
+        }
+        $visiting[$id] = true;
+        foreach (array_keys($deps_by_id[$id] ?? []) as $dep_id) {
+            if (isset($calc_by_id[$dep_id])) {
+                $visit_calc($dep_id);
+            }
+        }
+        unset($visiting[$id]);
+        $visited[$id] = true;
+        $ordered_calc_inds[] = $calc_by_id[$id];
+    };
+    foreach (array_keys($calc_by_id) as $cid_int) {
+        $visit_calc($cid_int);
+    }
+    $calc_inds = $ordered_calc_inds;
 
     $period_country_map = [];
     foreach ($periods as $p) {
@@ -546,7 +626,7 @@ function dashd_process_calculated_indicators($sync_time) {
             continue;
         }
         
-        // Определяем, куда сохранять
+        // Определяем, куда сохранять (если указанный источник удалён — пропускаем, не пишем во все таблицы).
         $target_source_raw = function_exists('dashd_normalize_source_key')
             ? dashd_normalize_source_key((string) ($ci->target_source ?? 'all'))
             : sanitize_key((string) ($ci->target_source ?? 'all'));
@@ -555,7 +635,7 @@ function dashd_process_calculated_indicators($sync_time) {
         } elseif (isset($active_source_map[$target_source_raw])) {
             $target_sources = [$target_source_raw];
         } else {
-            $target_sources = $active_sources;
+            continue;
         }
 
         // 1. ЗАЩИТА СМЕЩЕНИЙ ВРЕМЕНИ
@@ -661,34 +741,48 @@ function dashd_process_calculated_indicators($sync_time) {
         $cty_placeholders = implode(',', array_fill(0, count($required_countries), '%d'));
         $value_args = array_merge($required_indicators, $required_countries);
 
-        $values_sql = "SELECT indicator_id, country_id, data_year, data_quarter, SUM(val) AS val
+        $values_sql = "SELECT source_key, indicator_id, country_id, data_year, data_quarter, SUM(val) AS val
                        FROM " . dashd_table('data_records') . "
                        WHERE indicator_id IN ({$ind_placeholders})
                          AND country_id IN ({$cty_placeholders})
-                       GROUP BY indicator_id, country_id, data_year, data_quarter";
+                       GROUP BY source_key, indicator_id, country_id, data_year, data_quarter
+                       ORDER BY source_key ASC";
         $value_rows = $wpdb->get_results($wpdb->prepare($values_sql, $value_args));
 
-        $value_map = [];
+        $value_by_source = [];
+        $value_fallback = [];
         if (is_array($value_rows)) {
             foreach ($value_rows as $row) {
-                $map_key = implode('|', [
+                $src_key = (string) ($row->source_key ?? '');
+                $base_key = implode('|', [
                     (int) ($row->indicator_id ?? 0),
                     (int) ($row->country_id ?? 0),
                     (int) ($row->data_year ?? 0),
                     dashd_sync_normalize_quarter((string) ($row->data_quarter ?? 'Q1'), 'Q1'),
                 ]);
-                $value_map[$map_key] = (float) ($row->val ?? 0);
+                $val_float = (float) ($row->val ?? 0);
+                $value_by_source[$src_key . '|' . $base_key] = $val_float;
+                if (!array_key_exists($base_key, $value_fallback)) {
+                    $value_fallback[$base_key] = $val_float;
+                }
             }
         }
 
-        $get_formula_value = static function ($indicator_id, $country_id, $year, $quarter) use (&$value_map) {
-            $map_key = implode('|', [
+        $get_formula_value = static function ($source_key, $indicator_id, $country_id, $year, $quarter) use (&$value_by_source, &$value_fallback) {
+            $base_key = implode('|', [
                 (int) $indicator_id,
                 (int) $country_id,
                 (int) $year,
                 dashd_sync_normalize_quarter((string) $quarter, 'Q1'),
             ]);
-            return array_key_exists($map_key, $value_map) ? (float) $value_map[$map_key] : 0.0;
+            $scoped_key = (string) $source_key . '|' . $base_key;
+            if (array_key_exists($scoped_key, $value_by_source)) {
+                return (float) $value_by_source[$scoped_key];
+            }
+            if (array_key_exists($base_key, $value_fallback)) {
+                return (float) $value_fallback[$base_key];
+            }
+            return null;
         };
 
         $existing_map = [];
@@ -717,41 +811,54 @@ function dashd_process_calculated_indicators($sync_time) {
             }
         }
 
-        // Запускаем перебор по КАЖДОМУ кварталу и году
+        $valid_row_keys = [];
+
+        // Запускаем перебор по КАЖДОМУ кварталу, году и целевому источнику
         foreach ($periods as $p) {
             $opA = $parse_operand($parts[0], $p->country_id, $p->data_year, $p->data_quarter);
             if (!is_array($opA)) {
                 continue;
             }
-            
-            // Получаем данные строго за вычисленный период из in-memory карты.
-            $val_A = $get_formula_value($opA['ind'], $opA['cty'], $opA['y'], $opA['q']);
-
-            $result_val = $val_A;
-
+            $opB = null;
             if ($operator !== 'none' && count($parts) == 2) {
                 $opB = $parse_operand($parts[1], $p->country_id, $p->data_year, $p->data_quarter);
                 if (!is_array($opB)) {
                     continue;
                 }
-                $val_B = $get_formula_value($opB['ind'], $opB['cty'], $opB['y'], $opB['q']);
-
-                switch ($operator) {
-                    case '+': $result_val = $val_A + $val_B; break;
-                    case '-': $result_val = $val_A - $val_B; break;
-                    case '*': $result_val = $val_A * $val_B; break;
-                    case '/': $result_val = ($val_B != 0) ? ($val_A / $val_B) : 0; break;
-                }
             }
 
-            // Записываем результат В ТОТ ЖЕ квартал и год (куда указывает текущий цикл $p)
             foreach ($target_sources as $t_source) {
+                $val_A = $get_formula_value($t_source, $opA['ind'], $opA['cty'], $opA['y'], $opA['q']);
+                if ($val_A === null) {
+                    continue;
+                }
+
+                $result_val = $val_A;
+                if ($opB !== null) {
+                    $val_B = $get_formula_value($t_source, $opB['ind'], $opB['cty'], $opB['y'], $opB['q']);
+                    if ($val_B === null) {
+                        continue;
+                    }
+
+                    switch ($operator) {
+                        case '+': $result_val = $val_A + $val_B; break;
+                        case '-': $result_val = $val_A - $val_B; break;
+                        case '*': $result_val = $val_A * $val_B; break;
+                        case '/': $result_val = ($val_B != 0) ? ($val_A / $val_B) : 0.0; break;
+                    }
+                }
+
+                if (!is_finite((float) $result_val)) {
+                    continue;
+                }
+
                 $row_key = implode('|', [
                     (string) $t_source,
                     (int) $p->country_id,
                     (int) $p->data_year,
                     dashd_sync_normalize_quarter((string) $p->data_quarter, 'Q1'),
                 ]);
+                $valid_row_keys[$row_key] = true;
 
                 if (isset($existing_map[$row_key]) && (int) $existing_map[$row_key]['id'] > 0) {
                     $existing_id = (int) $existing_map[$row_key]['id'];
@@ -775,6 +882,13 @@ function dashd_process_calculated_indicators($sync_time) {
                         $changes['added']++;
                     }
                 }
+            }
+        }
+
+        // Удаляем устаревшие расчётные строки (например, после отката периода или удаления исходных данных).
+        foreach ($existing_map as $row_key => $existing_meta) {
+            if (!isset($valid_row_keys[$row_key]) && (int) ($existing_meta['id'] ?? 0) > 0) {
+                $wpdb->delete(dashd_table('data_records'), ['id' => (int) $existing_meta['id']], ['%d']);
             }
         }
     }

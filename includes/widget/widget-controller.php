@@ -1,6 +1,6 @@
 <?php if (!defined('ABSPATH')) exit; ?>(function() {
         const rootId = '<?php echo esc_js($uid); ?>';
-        const config = <?php echo wp_json_encode($js_config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
+        const config = <?php echo wp_json_encode($js_config, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
         const startWidget = () => {
             const root = document.getElementById(rootId);
             if (!root) {
@@ -910,12 +910,30 @@
                 cList = rawData.countries;
             }
             if (cBox && cList.length > 0) {
+                if (curCty !== i18n.allCountries && !cList.includes(curCty)) {
+                    curCty = i18n.allCountries;
+                }
                 cBox.style.display = 'flex';
-                cBox.innerHTML = `<button class="dashd-ui-btn dashd-country-btn ${curCty===i18n.allCountries?'active-btn':''}">${escapeHtml(i18n.allCountries)}</button>`;
-                cList.forEach(c => { cBox.innerHTML += `<button class="dashd-ui-btn dashd-country-btn ${curCty===c?'active-btn':''}">${escapeHtml(c)}</button>`; });
-                cBox.querySelectorAll('button').forEach(b => {
-                    b.onclick = () => { curCty = b.innerText; cBox.querySelectorAll('button').forEach(x => x.classList.remove('active-btn')); b.classList.add('active-btn'); syncUpdateDate(); renderChart(); renderTable(); };
+                const frag = document.createDocumentFragment();
+                const allCountriesList = [i18n.allCountries].concat(cList);
+                allCountriesList.forEach((countryLabel) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'dashd-ui-btn dashd-country-btn' + (curCty === countryLabel ? ' active-btn' : '');
+                    btn.dataset.country = countryLabel;
+                    btn.textContent = countryLabel;
+                    btn.onclick = () => {
+                        curCty = btn.dataset.country || i18n.allCountries;
+                        cBox.querySelectorAll('button').forEach(x => x.classList.remove('active-btn'));
+                        btn.classList.add('active-btn');
+                        syncUpdateDate();
+                        renderChart();
+                        renderTable();
+                    };
+                    frag.appendChild(btn);
                 });
+                cBox.innerHTML = '';
+                cBox.appendChild(frag);
             } else if (cBox) { cBox.style.display = 'none'; }
             renderChart(); renderTable();
         };
@@ -1097,11 +1115,23 @@
                     csv.push(row.join(','));
                 }
                 const blob = new Blob(["\uFEFF" + csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
-                const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `analytics_export_${new Date().toISOString().slice(0,10)}.csv`; link.click();
+                const objectUrl = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = objectUrl;
+                link.download = `analytics_export_${new Date().toISOString().slice(0,10)}.csv`;
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+            };
+
+            const safeStorageGet = (storageKey) => {
+                try { return window.localStorage ? window.localStorage.getItem(storageKey) : null; } catch (e) { return null; }
+            };
+            const safeStorageSet = (storageKey, storageVal) => {
+                try { if (window.localStorage) window.localStorage.setItem(storageKey, storageVal); } catch (e) {}
             };
 
 <?php require __DIR__ . '/widget-pdf.php'; ?>            const handleExport = (action, btn) => {
-                if (!isGated || localStorage.getItem('dashd_unlocked')) {
+                if (!isGated || safeStorageGet('dashd_unlocked')) {
                     action === 'csv' ? execCsv() : execPdf(btn);
                 } else {
                     pendingAction = action; modal.classList.add('active'); errorDiv.style.display = 'none';
@@ -1122,11 +1152,11 @@
 
                     try {
                         const res = await fetch(config.ajax, { method: 'POST', body: fd }); const data = await res.json();
-                        if (data.success) {
-                            localStorage.setItem('dashd_unlocked', '1'); modal.classList.remove('active');
+                        if (data && data.success) {
+                            safeStorageSet('dashd_unlocked', '1'); modal.classList.remove('active');
                             pendingAction === 'csv' ? execCsv() : execPdf(root.querySelector('.dashd-export-pdf'));
                         } else {
-                            errorDiv.innerText = data.data.msg || i18n.errorGeneral; errorDiv.style.display = 'block';
+                            errorDiv.innerText = (data && data.data && data.data.msg) ? data.data.msg : i18n.errorGeneral; errorDiv.style.display = 'block';
                         }
                     } catch(e) {
                         errorDiv.innerText = i18n.errorServer; errorDiv.style.display = 'block';

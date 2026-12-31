@@ -152,9 +152,27 @@ if (!class_exists('DashD_Xlsx_Reader')) {
                     return self::fail('no_sheets', 'Workbook does not contain any readable worksheets.');
                 }
 
+                $first_sheet_only = !empty($options['first_sheet_only']);
                 $sheets = [];
-                foreach ($sheet_defs as $sheet_def) {
-                    $sheet_xml = self::read_zip_entry($zip, $sheet_def['path'], $max_uncompressed);
+                foreach ($sheet_defs as $sheet_index => $sheet_def) {
+                    if ($first_sheet_only && $sheet_index > 0) {
+                        $sheets[] = [
+                            'name' => $sheet_def['name'],
+                            'rows' => [],
+                            'max_row' => 0,
+                            'max_col' => 0,
+                            'skipped' => true,
+                        ];
+                        continue;
+                    }
+                    $exceeded = false;
+                    $sheet_xml = self::read_zip_entry($zip, $sheet_def['path'], $max_uncompressed, $exceeded);
+                    if ($exceeded) {
+                        return self::fail(
+                            'zip_uncompressed_limit',
+                            sprintf('XLSX uncompressed content exceeds the safety limit (%d bytes).', $max_uncompressed)
+                        );
+                    }
                     if ($sheet_xml === null) {
                         return self::fail(
                             'missing_sheet_xml',
@@ -315,7 +333,12 @@ if (!class_exists('DashD_Xlsx_Reader')) {
                         );
                     }
                     if ($target_mode === 'external') {
-                        if (preg_match('/^(file:|smb:|javascript:|data:|vbscript:|mhtml:|\\\\\\\\)/i', $target) || $target !== '') {
+                        $is_hyperlink_rel = substr($rel_type, -10) === '/hyperlink';
+                        $is_benign_hyperlink = $is_hyperlink_rel
+                            && $target !== ''
+                            && preg_match('/[\x00-\x1F\x7F]/', $target) !== 1
+                            && preg_match('/^(https?:\/\/|mailto:)/i', $target) === 1;
+                        if (!$is_benign_hyperlink) {
                             return self::fail(
                                 'security_external_links',
                                 sprintf('Security block: Excel file contains an external relationship target (%s in %s).', $target, $name)
@@ -386,7 +409,8 @@ if (!class_exists('DashD_Xlsx_Reader')) {
             return false;
         }
 
-        private static function read_zip_entry(ZipArchive $zip, $entry_name, $max_bytes) {
+        private static function read_zip_entry(ZipArchive $zip, $entry_name, $max_bytes, &$exceeded = false) {
+            $exceeded = false;
             $entry_name = ltrim(str_replace('\\', '/', (string) $entry_name), '/');
             $index = $zip->locateName($entry_name, ZipArchive::FL_NOCASE);
             if ($index === false) {
@@ -394,10 +418,43 @@ if (!class_exists('DashD_Xlsx_Reader')) {
             }
             $stat = $zip->statIndex($index);
             if (is_array($stat) && isset($stat['size']) && (int) $stat['size'] > $max_bytes) {
+                $exceeded = true;
                 return null;
             }
+
+            $actual_name = is_array($stat) && isset($stat['name']) ? (string) $stat['name'] : $entry_name;
+            $stream = $zip->getStream($actual_name);
+            if (is_resource($stream)) {
+                $buffer = '';
+                $total = 0;
+                try {
+                    while (!feof($stream)) {
+                        $chunk = fread($stream, 65536);
+                        if ($chunk === false) {
+                            return null;
+                        }
+                        $total += strlen($chunk);
+                        if ($total > $max_bytes) {
+                            $exceeded = true;
+                            return null;
+                        }
+                        $buffer .= $chunk;
+                    }
+                } finally {
+                    fclose($stream);
+                }
+                return $buffer;
+            }
+
             $contents = $zip->getFromIndex($index);
-            return is_string($contents) ? $contents : null;
+            if (!is_string($contents)) {
+                return null;
+            }
+            if (strlen($contents) > $max_bytes) {
+                $exceeded = true;
+                return null;
+            }
+            return $contents;
         }
 
         private static function load_safe_xml($xml) {
@@ -471,9 +528,20 @@ if (!class_exists('DashD_Xlsx_Reader')) {
                     continue;
                 }
                 $text = '';
-                $t_nodes = $si->getElementsByTagName('t');
-                foreach ($t_nodes as $t_node) {
-                    $text .= (string) $t_node->textContent;
+                // Read direct <t> and rich-text <r><t> children only; skip <rPh> phonetic runs.
+                foreach ($si->childNodes as $child) {
+                    if (!$child instanceof DOMElement) {
+                        continue;
+                    }
+                    if ($child->localName === 't') {
+                        $text .= (string) $child->textContent;
+                    } elseif ($child->localName === 'r') {
+                        foreach ($child->childNodes as $r_child) {
+                            if ($r_child instanceof DOMElement && $r_child->localName === 't') {
+                                $text .= (string) $r_child->textContent;
+                            }
+                        }
+                    }
                 }
                 $strings[] = $text;
             }
@@ -550,6 +618,12 @@ if (!class_exists('DashD_Xlsx_Reader')) {
                         $col_index = self::col_letters_to_index($m[1]);
                         $cell_row = (int) $m[2];
                         if ($cell_row > 0) {
+                            if ($cell_row > $max_rows) {
+                                return self::fail(
+                                    'sheet_row_index_limit',
+                                    sprintf('Worksheet "%s" row %d exceeds maximum allowed row index (%d).', $sheet_name, $cell_row, $max_rows)
+                                );
+                            }
                             $row_num = $cell_row;
                         }
                         $auto_col = $col_index;

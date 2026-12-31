@@ -75,7 +75,8 @@ function dashd_shared_data_timezone() {
 
 function dashd_network_sync_lock_name() {
     global $wpdb;
-    return 'dashd:' . md5(DB_NAME . ':' . $wpdb->base_prefix . ':' . get_current_network_id());
+    $network_id = function_exists('get_current_network_id') ? (int) get_current_network_id() : 1;
+    return 'dashd:' . md5(DB_NAME . ':' . $wpdb->base_prefix . ':' . $network_id);
 }
 
 function dashd_network_sync_lock() {

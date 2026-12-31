@@ -164,6 +164,9 @@ if (!class_exists('DashD_Excel_Validator')) {
             $read_options = isset($config['reader_options']) && is_array($config['reader_options'])
                 ? $config['reader_options']
                 : [];
+            if (!array_key_exists('first_sheet_only', $read_options)) {
+                $read_options['first_sheet_only'] = true;
+            }
             $read = DashD_Xlsx_Reader::read_file($file_path, $read_options);
             if (empty($read['ok'])) {
                 return self::build_error_report(
@@ -198,19 +201,11 @@ if (!class_exists('DashD_Excel_Validator')) {
             $ignored_indicators = isset($config['ignored_indicators']) && is_array($config['ignored_indicators'])
                 ? array_values($config['ignored_indicators'])
                 : self::default_ignored_indicators();
-            $preferred_sheet = isset($config['sheet_name']) ? trim((string) $config['sheet_name']) : '';
 
             $errors = [];
             $warnings = [];
 
-            // Build lookup tables.
-            $country_lookup = [];
-            foreach ($countries as $country_name) {
-                $norm = self::normalize_label($country_name);
-                if ($norm !== '') {
-                    $country_lookup[$norm] = (string) $country_name;
-                }
-            }
+            // Build lookup tables. Ignored countries always take precedence over required countries.
             $ignored_country_lookup = [];
             foreach ($ignored_countries as $country_name) {
                 $norm = self::normalize_label($country_name);
@@ -218,6 +213,19 @@ if (!class_exists('DashD_Excel_Validator')) {
                     $ignored_country_lookup[$norm] = (string) $country_name;
                 }
             }
+            $country_lookup = [];
+            $effective_countries = [];
+            foreach ($countries as $country_name) {
+                $norm = self::normalize_label($country_name);
+                if ($norm === '' || isset($ignored_country_lookup[$norm])) {
+                    continue;
+                }
+                if (!isset($country_lookup[$norm])) {
+                    $country_lookup[$norm] = (string) $country_name;
+                    $effective_countries[] = (string) $country_name;
+                }
+            }
+            $countries = $effective_countries;
 
             $indicator_lookup = [];
             $required_indicators = [];

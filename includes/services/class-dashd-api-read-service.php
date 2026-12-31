@@ -23,16 +23,31 @@ if (!class_exists('DashD_Api_Read_Service')) {
             if ($key === '') {
                 $key = 'table1';
             }
-            if (!function_exists('dashd_api_is_allowed_source') || !dashd_api_is_allowed_source($key, $preview)) {
-                return self::error('source_not_public', 'This data source is not published.', 403);
+
+            $indicator_specs = self::parse_indicator_specs($query['indicators'] ?? '', $preview);
+            if (is_wp_error($indicator_specs)) return $indicator_specs;
+
+            // Require $key authorization whenever no explicit source-scoped indicators are given
+            // or when at least one numeric-only indicator falls back to $key.
+            $needs_key_source = empty($indicator_specs);
+            foreach ($indicator_specs as $spec) {
+                if ((string) ($spec['source'] ?? '') === '') {
+                    $needs_key_source = true;
+                    break;
+                }
+            }
+            if ($needs_key_source) {
+                if (!function_exists('dashd_api_is_allowed_source') || !dashd_api_is_allowed_source($key, $preview)) {
+                    return self::error('source_not_public', 'This data source is not published.', 403);
+                }
+            } elseif (!function_exists('dashd_api_is_allowed_source') || !dashd_api_is_allowed_source($key, $preview)) {
+                $key = (string) $indicator_specs[0]['source'];
             }
 
             $lang_raw = sanitize_key((string) ($query['lang'] ?? 'en'));
             $lang = in_array($lang_raw, ['en', 'uk', 'hy', 'ro', 'ka'], true) ? $lang_raw : 'en';
             $is_all = isset($query['all']) && $query['all'] === 'true';
             $fy = isset($query['year']) ? (int) $query['year'] : 0;
-            $indicator_specs = self::parse_indicator_specs($query['indicators'] ?? '', $preview);
-            if (is_wp_error($indicator_specs)) return $indicator_specs;
 
             $fq_raw = strtoupper((string) ($query['q'] ?? ''));
             $fq = in_array($fq_raw, ['Q1', 'Q2', 'Q3', 'Q4'], true) ? $fq_raw : '';
@@ -393,8 +408,19 @@ if (!class_exists('DashD_Api_Read_Service')) {
             if ($key === '') {
                 $key = 'table1';
             }
-            if (!function_exists('dashd_api_is_allowed_source') || !dashd_api_is_allowed_source($key, $preview)) {
-                return self::error('source_not_public', 'This data source is not published.', 403);
+            $needs_key_source = empty($indicator_specs);
+            foreach ($indicator_specs as $spec) {
+                if ((string) ($spec['source'] ?? '') === '') {
+                    $needs_key_source = true;
+                    break;
+                }
+            }
+            if ($needs_key_source) {
+                if (!function_exists('dashd_api_is_allowed_source') || !dashd_api_is_allowed_source($key, $preview)) {
+                    return self::error('source_not_public', 'This data source is not published.', 403);
+                }
+            } elseif (!function_exists('dashd_api_is_allowed_source') || !dashd_api_is_allowed_source($key, $preview)) {
+                $key = (string) $indicator_specs[0]['source'];
             }
 
             $cache_key = function_exists('dashd_api_public_cache_key')

@@ -190,7 +190,11 @@ if (!class_exists('DashD_Github_Updater')) {
 
             $args['headers']['Authorization'] = 'Bearer ' . $this->token;
             if (!isset($args['headers']['Accept'])) {
-                $args['headers']['Accept'] = 'application/vnd.github+json';
+                $path = strtolower((string) wp_parse_url((string) $url, PHP_URL_PATH));
+                $is_asset_download = strpos($path, '/releases/assets/') !== false;
+                $args['headers']['Accept'] = $is_asset_download
+                    ? 'application/octet-stream'
+                    : 'application/vnd.github+json';
             }
 
             return $args;
@@ -214,7 +218,7 @@ if (!class_exists('DashD_Github_Updater')) {
                 return;
             }
 
-            delete_transient($this->release_cache_key());
+            dashd_github_delete_release_cache($this->release_cache_key());
         }
 
         /**
@@ -222,7 +226,7 @@ if (!class_exists('DashD_Github_Updater')) {
          */
         private function get_release_data() {
             $cache_key = $this->release_cache_key();
-            $cached = get_transient($cache_key);
+            $cached = dashd_github_get_release_cache($cache_key);
             if (is_array($cached) && !empty($cached['version'])) {
                 return $cached;
             }
@@ -274,13 +278,13 @@ if (!class_exists('DashD_Github_Updater')) {
                 'requires_php' => '',
             ];
 
-            set_transient($cache_key, $data, dashd_github_updater_cache_ttl_seconds());
+            dashd_github_set_release_cache($cache_key, $data, dashd_github_updater_cache_ttl_seconds());
             return $data;
         }
 
         /** Fetch a release without the 12-24 hour cache for an explicit check. */
         public function check_release_now() {
-            delete_transient($this->release_cache_key());
+            dashd_github_delete_release_cache($this->release_cache_key());
             return $this->get_release_data();
         }
 
@@ -297,11 +301,19 @@ if (!class_exists('DashD_Github_Updater')) {
                     continue;
                 }
                 $name = strtolower((string) ($asset['name'] ?? ''));
-                $url = (string) ($asset['browser_download_url'] ?? '');
-                if ($url === '' || $name === '' || substr($name, -4) !== '.zip') {
+                if ($name === '' || substr($name, -4) !== '.zip' || $name !== $runtime_name) {
                     continue;
                 }
-                if ($name === $runtime_name) return $url;
+                if ($this->token !== '') {
+                    $api_asset_url = (string) ($asset['url'] ?? '');
+                    if ($api_asset_url !== '' && $this->is_repo_related_url($api_asset_url)) {
+                        return $api_asset_url;
+                    }
+                }
+                $url = (string) ($asset['browser_download_url'] ?? '');
+                if ($url !== '') {
+                    return $url;
+                }
             }
             return '';
         }
@@ -310,7 +322,7 @@ if (!class_exists('DashD_Github_Updater')) {
          * @return string
          */
         private function release_cache_key() {
-            return 'dashd_gh_release_' . md5($this->repo . '|' . $this->branch . '|runtime-only-v1');
+            return dashd_github_updater_cache_key($this->repo, $this->branch);
         }
 
         /**
@@ -337,26 +349,52 @@ if (!class_exists('DashD_Github_Updater')) {
         }
 
         /**
+         * Strictly verify that an outbound URL targets this plugin's GitHub repository over HTTPS.
+         *
          * @param string $url
          * @return bool
          */
         private function is_repo_related_url($url) {
-            $url = (string) $url;
+            $url = trim((string) $url);
             if ($url === '') {
                 return false;
             }
 
-            $repo_path = strtolower('/' . trim($this->repo, '/'));
-            $lower = strtolower($url);
+            $scheme = strtolower((string) wp_parse_url($url, PHP_URL_SCHEME));
+            if ($scheme !== 'https') {
+                return false;
+            }
 
-            if (strpos($lower, 'api.github.com/repos' . $repo_path) !== false) {
-                return true;
+            $user = wp_parse_url($url, PHP_URL_USER);
+            $pass = wp_parse_url($url, PHP_URL_PASS);
+            if ($user !== null || $pass !== null) {
+                return false;
             }
-            if (strpos($lower, 'github.com' . $repo_path . '/releases') !== false) {
-                return true;
+
+            $host = strtolower((string) wp_parse_url($url, PHP_URL_HOST));
+            $path = strtolower((string) wp_parse_url($url, PHP_URL_PATH));
+            if ($host === '' || $path === '' || strpos($path, '..') !== false) {
+                return false;
             }
-            if (strpos($lower, 'codeload.github.com' . $repo_path . '/zip/') !== false) {
-                return true;
+
+            $repo_path = strtolower('/' . trim($this->repo, '/'));
+            if ($repo_path === '/') {
+                return false;
+            }
+
+            if ($host === 'api.github.com') {
+                $prefix = '/repos' . $repo_path;
+                return $path === $prefix || strpos($path, $prefix . '/') === 0;
+            }
+
+            if ($host === 'github.com') {
+                $prefix = $repo_path . '/releases';
+                return $path === $prefix || strpos($path, $prefix . '/') === 0;
+            }
+
+            if ($host === 'codeload.github.com') {
+                $prefix = $repo_path . '/zip/';
+                return strpos($path, $prefix) === 0;
             }
 
             return false;
@@ -409,6 +447,45 @@ if (!function_exists('dashd_register_github_updater')) {
     }
 }
 
+if (!function_exists('dashd_can_manage_plugin_updates')) {
+    function dashd_can_manage_plugin_updates() {
+        if (function_exists('is_multisite') && is_multisite()) {
+            return current_user_can('manage_network_options');
+        }
+        return current_user_can('update_plugins');
+    }
+}
+
+if (!function_exists('dashd_github_use_site_storage')) {
+    function dashd_github_use_site_storage() {
+        return function_exists('is_multisite') && is_multisite();
+    }
+}
+
+if (!function_exists('dashd_github_get_release_cache')) {
+    function dashd_github_get_release_cache($key) {
+        return dashd_github_use_site_storage() && function_exists('get_site_transient')
+            ? get_site_transient($key)
+            : get_transient($key);
+    }
+}
+
+if (!function_exists('dashd_github_set_release_cache')) {
+    function dashd_github_set_release_cache($key, $value, $ttl) {
+        return dashd_github_use_site_storage() && function_exists('set_site_transient')
+            ? set_site_transient($key, $value, $ttl)
+            : set_transient($key, $value, $ttl);
+    }
+}
+
+if (!function_exists('dashd_github_delete_release_cache')) {
+    function dashd_github_delete_release_cache($key) {
+        return dashd_github_use_site_storage() && function_exists('delete_site_transient')
+            ? delete_site_transient($key)
+            : delete_transient($key);
+    }
+}
+
 if (!function_exists('dashd_github_updater_cache_key')) {
     /**
      * Build cache key for GitHub release metadata.
@@ -423,7 +500,7 @@ if (!function_exists('dashd_github_updater_cache_key')) {
         if ($branch === '') {
             $branch = 'main';
         }
-        return 'dashd_gh_release_' . md5($repo . '|' . $branch);
+        return 'dashd_gh_release_' . md5($repo . '|' . $branch . '|runtime-only-v1');
     }
 }
 
@@ -518,6 +595,29 @@ if (!function_exists('dashd_github_updater_check_now')) {
     }
 }
 
+if (!function_exists('dashd_github_updater_get_ttl_hours')) {
+    function dashd_github_updater_get_ttl_hours() {
+        $hours = 12;
+
+        if (defined('DASHD_GITHUB_UPDATER_CACHE_TTL_HOURS') && is_numeric((string) DASHD_GITHUB_UPDATER_CACHE_TTL_HOURS)) {
+            $hours = (int) DASHD_GITHUB_UPDATER_CACHE_TTL_HOURS;
+        }
+
+        $saved_hours = dashd_github_use_site_storage() && function_exists('get_site_option')
+            ? get_site_option('dashd_github_updater_cache_ttl_hours', null)
+            : null;
+        if ($saved_hours === null) {
+            $saved_hours = get_option('dashd_github_updater_cache_ttl_hours', null);
+        }
+        if ($saved_hours !== null && is_numeric((string) $saved_hours)) {
+            $hours = (int) $saved_hours;
+        }
+
+        $hours = (int) apply_filters('dashd_github_updater_cache_ttl_hours', $hours);
+        return max(12, min(24, $hours));
+    }
+}
+
 if (!function_exists('dashd_github_updater_cache_ttl_seconds')) {
     /**
      * Resolve updater cache TTL in seconds (bounded to 12..24 hours).
@@ -525,19 +625,7 @@ if (!function_exists('dashd_github_updater_cache_ttl_seconds')) {
      * @return int
      */
     function dashd_github_updater_cache_ttl_seconds() {
-        $hours = 12;
-
-        if (defined('DASHD_GITHUB_UPDATER_CACHE_TTL_HOURS') && is_numeric((string) DASHD_GITHUB_UPDATER_CACHE_TTL_HOURS)) {
-            $hours = (int) DASHD_GITHUB_UPDATER_CACHE_TTL_HOURS;
-        }
-
-        $saved_hours = get_option('dashd_github_updater_cache_ttl_hours', null);
-        if ($saved_hours !== null && is_numeric((string) $saved_hours)) {
-            $hours = (int) $saved_hours;
-        }
-
-        $hours = (int) apply_filters('dashd_github_updater_cache_ttl_hours', $hours);
-        $hours = max(12, min(24, $hours));
+        $hours = dashd_github_updater_get_ttl_hours();
 
         $seconds = $hours * HOUR_IN_SECONDS;
         $seconds = (int) apply_filters('dashd_github_updater_cache_ttl', $seconds, $hours);

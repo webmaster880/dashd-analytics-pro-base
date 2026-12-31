@@ -486,9 +486,14 @@
                         if (!canvas.isConnected || !trendData) return;
                         const ind = canvas.dataset.ind; const color = canvas.dataset.color; const hData = getLineDataForCountry(ind);
                         const numericValues = hData.filter((value) => value !== null && Number.isFinite(Number(value))).map(Number);
-                        const sparklineScale = numericValues.length
-                            ? { display: false, min: Math.min(...numericValues) * 0.9, max: Math.max(...numericValues) * 1.1 }
-                            : { display: false };
+                        let sparklineScale = { display: false };
+                        if (numericValues.length) {
+                            const minVal = Math.min(...numericValues);
+                            const maxVal = Math.max(...numericValues);
+                            const span = maxVal - minVal;
+                            const pad = span > 0 ? span * 0.1 : Math.max(Math.abs(maxVal) * 0.1, 1);
+                            sparklineScale = { display: false, min: minVal - pad, max: maxVal + pad };
+                        }
                         const spChart = new Chart(canvas.getContext('2d'), {
                             type: 'line',
                             data: { labels: trendData.periods, datasets: [{ data: hData, borderColor: color, borderWidth: 2, tension: 0.3, pointRadius: 0, fill: true, backgroundColor: (color.length === 7) ? color + '33' : color }] },
@@ -506,10 +511,13 @@
                     return;
                 }
 
-                thead.innerHTML = `<th>${escapeHtml(i18n.indicator)}</th>` + annual.countries.map(c => `<th>${escapeHtml(c)}</th>`).join('') + `<th class="dashd-total-col">${escapeHtml(i18n.total)}</th>`;
+                const visibleCountries = (curCty !== i18n.allCountries && annual.countries.includes(curCty))
+                    ? [curCty]
+                    : annual.countries;
+                thead.innerHTML = `<th>${escapeHtml(i18n.indicator)}</th>` + visibleCountries.map(c => `<th>${escapeHtml(c)}</th>`).join('') + `<th class="dashd-total-col">${escapeHtml(i18n.total)}</th>`;
                 tbody.innerHTML = annual.yearsAsc.map((year, rowIdx) => {
                     let rowSum = 0;
-                    const cells = annual.countries.map((country) => {
+                    const cells = visibleCountries.map((country) => {
                         const raw = annual.valuesByCountry[country]?.[rowIdx];
                         const val = raw === null ? null : Number(raw || 0);
                         if (val !== null) rowSum += val;
@@ -519,10 +527,13 @@
                     return `<tr><td><strong>${escapeHtml(periodLabel)}</strong></td>${cells}<td class="dashd-total-col">${formatNum(rowSum)}</td></tr>`;
                 }).join('');
             } else if (rawData && rawData.indicators) {
-                thead.innerHTML = `<th>${escapeHtml(i18n.indicator)}</th>` + rawData.countries.map(c => `<th>${escapeHtml(c)}</th>`).join('') + `<th class="dashd-total-col">${escapeHtml(i18n.total)}</th>`;
+                const visibleCountries = (curCty !== i18n.allCountries && rawData.countries.includes(curCty))
+                    ? [curCty]
+                    : rawData.countries;
+                thead.innerHTML = `<th>${escapeHtml(i18n.indicator)}</th>` + visibleCountries.map(c => `<th>${escapeHtml(c)}</th>`).join('') + `<th class="dashd-total-col">${escapeHtml(i18n.total)}</th>`;
                 tbody.innerHTML = Object.keys(rawData.indicators).map(ind => {
                     let rowSum = 0;
-                    const cells = rawData.countries.map(c => {
+                    const cells = visibleCountries.map(c => {
                         const raw = rawData.indicators[ind][c];
                         const cur = raw === null ? null : (raw || 0);
                         if (cur !== null) rowSum += cur;

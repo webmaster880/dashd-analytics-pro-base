@@ -234,14 +234,23 @@ function dashd_render_front_widget($atts) {
     }, $indicator_specs)));
     $indicator_source_map = dashd_get_indicator_source_map($indicator_ids);
 
-    if ($table === '' && !empty($indicator_specs)) {
+    if (!empty($indicator_specs)) {
         $first_source = (string) ($indicator_specs[0]['source'] ?? '');
         if ($first_source === '') {
             $first_id = (int) ($indicator_specs[0]['id'] ?? 0);
             $first_source = (string) ($indicator_source_map[$first_id] ?? '');
         }
         if ($first_source !== '') {
-            $table = $first_source;
+            if ($table === '') {
+                $table = $first_source;
+            } elseif (
+                $table !== $first_source
+                && function_exists('dashd_api_is_allowed_source')
+                && !dashd_api_is_allowed_source($table, false)
+                && dashd_api_is_allowed_source($first_source, false)
+            ) {
+                $table = $first_source;
+            }
         }
     }
     if ($table === '') {
@@ -294,7 +303,8 @@ function dashd_render_front_widget($atts) {
     $height = $a['height'];
     $colors = array_map('trim', explode(',', $a['colors']));
     $use_default_country_colors = $palette_mode !== 'custom' && $colors === $default_colors;
-    $country_order = $a['country_order'] !== '' ? explode(', ', $a['country_order']) : [];
+    $decoded_country_order = html_entity_decode((string) $a['country_order'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $country_order = $decoded_country_order !== '' ? array_values(array_filter(array_map('trim', explode(',', $decoded_country_order)), static function ($v) { return $v !== ''; })) : [];
     $period_start = $a['period_start'];
     $period_end = $a['period_end'];
 
@@ -314,7 +324,9 @@ function dashd_render_front_widget($atts) {
     // Guaranteed runtime handle for inline widget bootstrap code.
     wp_enqueue_script('dashd-widget-runtime');
 
-    $uid = uniqid('dw_');
+    $uid = function_exists('wp_unique_id')
+        ? wp_unique_id('dw_')
+        : str_replace('.', '_', uniqid('dw_', true));
     $lang = defined('ICL_LANGUAGE_CODE') ? ICL_LANGUAGE_CODE : 'en';
     $lang = in_array($lang, ['en', 'uk', 'hy', 'ro', 'ka'], true) ? $lang : 'en';
     $ajax_url = admin_url('admin-ajax.php');

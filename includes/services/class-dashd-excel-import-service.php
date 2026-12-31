@@ -509,65 +509,6 @@ if (!class_exists('DashD_Excel_Import_Service')) {
                     return ['ok' => false, 'code' => 'corrupt_snapshot', 'error' => 'Rollback snapshot data is corrupt or incomplete.'];
                 }
 
-                // Per-row conflict check: verify no touched record was modified or deleted after this import!
-                $conflicts = [];
-                foreach ($after_snapshot as $idx => $after) {
-                    $rec_id = (int) ($after['id'] ?? 0);
-                    $curr_rows = $wpdb->get_results($wpdb->prepare(
-                        "SELECT id, val, record_date FROM {$records_table} WHERE id = %d AND source_key = %s AND indicator_id = %d AND country_id = %d AND data_year = %d AND data_quarter = %s LIMIT 1",
-                        $rec_id,
-                        (string) ($after['source_key'] ?? ''),
-                        (int) ($after['indicator_id'] ?? 0),
-                        (int) ($after['country_id'] ?? 0),
-                        (int) ($after['data_year'] ?? 0),
-                        (string) ($after['data_quarter'] ?? '')
-                    ), ARRAY_A);
-
-                    if (!is_array($curr_rows) || empty($curr_rows[0])) {
-                        $conflicts[] = [
-                            'id' => $rec_id,
-                            'indicator_name' => (string) ($after['indicator_name'] ?? ''),
-                            'country_name' => (string) ($after['country_name'] ?? ''),
-                            'reason' => 'deleted_after_import',
-                            'expected_val' => (float) ($after['val'] ?? 0.0),
-                            'current_val' => null,
-                        ];
-                        continue;
-                    }
-
-                    $curr = $curr_rows[0];
-                    $curr_val = (float) $curr['val'];
-                    $expected_val = (float) ($after['val'] ?? 0.0);
-                    $curr_date = (string) $curr['record_date'];
-                    $expected_date = (string) ($after['record_date'] ?? '');
-
-                    if (abs($curr_val - $expected_val) >= self::FLOAT_EPSILON || $curr_date !== $expected_date) {
-                        $conflicts[] = [
-                            'id' => $rec_id,
-                            'indicator_name' => (string) ($after['indicator_name'] ?? ''),
-                            'country_name' => (string) ($after['country_name'] ?? ''),
-                            'reason' => 'modified_after_import',
-                            'expected_val' => $expected_val,
-                            'current_val' => $curr_val,
-                            'expected_date' => $expected_date,
-                            'current_date' => $curr_date,
-                        ];
-                    }
-                }
-
-                if (!empty($conflicts)) {
-                    return [
-                        'ok' => false,
-                        'code' => 'rollback_conflict',
-                        'error' => sprintf(
-                            'Rollback blocked to protect newer edits: %d record(s) touched by import #%d were modified or removed afterwards.',
-                            count($conflicts),
-                            $import_id
-                        ),
-                        'conflicts' => $conflicts,
-                    ];
-                }
-
                 $rollback_time = !empty($context['rollback_time'])
                     ? (string) $context['rollback_time']
                     : self::now_mysql();
@@ -581,6 +522,68 @@ if (!class_exists('DashD_Excel_Import_Service')) {
                 $deleted_count = 0;
                 $restored_count = 0;
                 try {
+                    // Per-row conflict check inside the transaction with MySQL row-level locks (FOR UPDATE)
+                    // so concurrent writers cannot slip between validation and restoration.
+                    $lock_clause = (class_exists('wpdb', false) && $wpdb instanceof wpdb) ? ' FOR UPDATE' : '';
+                    $conflicts = [];
+                    foreach ($after_snapshot as $idx => $after) {
+                        $rec_id = (int) ($after['id'] ?? 0);
+                        $curr_rows = $wpdb->get_results($wpdb->prepare(
+                            "SELECT id, val, record_date FROM {$records_table} WHERE id = %d AND source_key = %s AND indicator_id = %d AND country_id = %d AND data_year = %d AND data_quarter = %s LIMIT 1{$lock_clause}",
+                            $rec_id,
+                            (string) ($after['source_key'] ?? ''),
+                            (int) ($after['indicator_id'] ?? 0),
+                            (int) ($after['country_id'] ?? 0),
+                            (int) ($after['data_year'] ?? 0),
+                            (string) ($after['data_quarter'] ?? '')
+                        ), ARRAY_A);
+
+                        if (!is_array($curr_rows) || empty($curr_rows[0])) {
+                            $conflicts[] = [
+                                'id' => $rec_id,
+                                'indicator_name' => (string) ($after['indicator_name'] ?? ''),
+                                'country_name' => (string) ($after['country_name'] ?? ''),
+                                'reason' => 'deleted_after_import',
+                                'expected_val' => (float) ($after['val'] ?? 0.0),
+                                'current_val' => null,
+                            ];
+                            continue;
+                        }
+
+                        $curr = $curr_rows[0];
+                        $curr_val = (float) $curr['val'];
+                        $expected_val = (float) ($after['val'] ?? 0.0);
+                        $curr_date = (string) $curr['record_date'];
+                        $expected_date = (string) ($after['record_date'] ?? '');
+
+                        if (abs($curr_val - $expected_val) >= self::FLOAT_EPSILON || $curr_date !== $expected_date) {
+                            $conflicts[] = [
+                                'id' => $rec_id,
+                                'indicator_name' => (string) ($after['indicator_name'] ?? ''),
+                                'country_name' => (string) ($after['country_name'] ?? ''),
+                                'reason' => 'modified_after_import',
+                                'expected_val' => $expected_val,
+                                'current_val' => $curr_val,
+                                'expected_date' => $expected_date,
+                                'current_date' => $curr_date,
+                            ];
+                        }
+                    }
+
+                    if (!empty($conflicts)) {
+                        $wpdb->query('ROLLBACK');
+                        return [
+                            'ok' => false,
+                            'code' => 'rollback_conflict',
+                            'error' => sprintf(
+                                'Rollback blocked to protect newer edits: %d record(s) touched by import #%d were modified or removed afterwards.',
+                                count($conflicts),
+                                $import_id
+                            ),
+                            'conflicts' => $conflicts,
+                        ];
+                    }
+
                     foreach ($before_snapshot as $before) {
                         $rec_id = (int) ($before['id'] ?? 0);
                         if (empty($before['existed'])) {
@@ -713,66 +716,95 @@ if (!class_exists('DashD_Excel_Import_Service')) {
                 ];
             }
 
-            $all = $wpdb->get_results("SELECT id, status, file_token FROM {$history_table} ORDER BY id DESC", ARRAY_A);
-            $all = is_array($all) ? $all : [];
-
-            $to_delete = [];
-            if ($mode === 'clear_all') {
-                $to_delete = $all;
-            } elseif ($mode === 'keep_10') {
-                $to_delete = array_slice($all, 10);
-            } elseif ($mode === 'keep_5') {
-                $to_delete = array_slice($all, 5);
-            } elseif ($mode === 'delete_rolled_back') {
-                foreach ($all as $row) {
-                    if (in_array((string) ($row['status'] ?? ''), ['rolled_back', 'failed'], true)) {
-                        $to_delete[] = $row;
-                    }
-                }
-            }
-
-            $deleted_rows = 0;
-            $deleted_files = 0;
-            $ids = [];
-            foreach ($to_delete as $row) {
-                $id = (int) ($row['id'] ?? 0);
-                if ($id > 0) {
-                    $ids[] = $id;
-                }
-                $token = trim((string) ($row['file_token'] ?? ''));
-                if ($token !== '' && class_exists('DashD_Excel_Storage')) {
-                    if (DashD_Excel_Storage::delete_token($token, $storage_dir)) {
-                        $deleted_files++;
-                    }
-                }
-            }
-
-            if (!empty($ids)) {
-                $placeholders = implode(',', array_fill(0, count($ids), '%d'));
-                $res = $wpdb->query($wpdb->prepare(
-                    "DELETE FROM {$history_table} WHERE id IN ({$placeholders})",
-                    ...$ids
-                ));
-                if ($res === false) {
+            $lock_acquired = false;
+            if (function_exists('dashd_network_sync_lock')) {
+                if (!dashd_network_sync_lock()) {
                     return [
                         'ok' => false,
                         'mode' => $mode,
                         'deleted_rows' => 0,
-                        'deleted_files' => $deleted_files,
-                        'remaining_rows' => count($all),
-                        'error' => 'Database error while cleaning Excel import history.',
+                        'deleted_files' => 0,
+                        'remaining_rows' => 0,
+                        'error' => 'Another synchronization or Excel import is currently running. Please try again.',
                     ];
                 }
-                $deleted_rows = count($ids);
+                $lock_acquired = true;
             }
 
-            return [
-                'ok' => true,
-                'mode' => $mode,
-                'deleted_rows' => $deleted_rows,
-                'deleted_files' => $deleted_files,
-                'remaining_rows' => max(0, count($all) - $deleted_rows),
-            ];
+            try {
+                $all = $wpdb->get_results("SELECT id, status, file_token FROM {$history_table} ORDER BY id DESC", ARRAY_A);
+                $all = is_array($all) ? $all : [];
+
+                $to_delete = [];
+                if ($mode === 'clear_all') {
+                    $to_delete = $all;
+                } elseif ($mode === 'keep_10') {
+                    $to_delete = array_slice($all, 10);
+                } elseif ($mode === 'keep_5') {
+                    $to_delete = array_slice($all, 5);
+                } elseif ($mode === 'delete_rolled_back') {
+                    foreach ($all as $row) {
+                        if (in_array((string) ($row['status'] ?? ''), ['rolled_back', 'failed'], true)) {
+                            $to_delete[] = $row;
+                        }
+                    }
+                }
+
+                $deleted_rows = 0;
+                $deleted_files = 0;
+                $ids = [];
+                $tokens = [];
+                foreach ($to_delete as $row) {
+                    $id = (int) ($row['id'] ?? 0);
+                    if ($id > 0) {
+                        $ids[] = $id;
+                    }
+                    $token = trim((string) ($row['file_token'] ?? ''));
+                    if ($token !== '') {
+                        $tokens[] = $token;
+                    }
+                }
+
+                // Delete DB rows first so a DB error never leaves DB history pointing to missing files.
+                if (!empty($ids)) {
+                    $placeholders = implode(',', array_fill(0, count($ids), '%d'));
+                    $res = $wpdb->query($wpdb->prepare(
+                        "DELETE FROM {$history_table} WHERE id IN ({$placeholders})",
+                        ...$ids
+                    ));
+                    if ($res === false) {
+                        return [
+                            'ok' => false,
+                            'mode' => $mode,
+                            'deleted_rows' => 0,
+                            'deleted_files' => 0,
+                            'remaining_rows' => count($all),
+                            'error' => 'Database error while cleaning Excel import history.',
+                        ];
+                    }
+                    $deleted_rows = count($ids);
+                }
+
+                if (class_exists('DashD_Excel_Storage')) {
+                    foreach ($tokens as $token) {
+                        if (DashD_Excel_Storage::delete_token($token, $storage_dir)) {
+                            $deleted_files++;
+                        }
+                    }
+                }
+
+                return [
+                    'ok' => true,
+                    'mode' => $mode,
+                    'deleted_rows' => $deleted_rows,
+                    'deleted_files' => $deleted_files,
+                    'remaining_rows' => max(0, count($all) - $deleted_rows),
+                ];
+            } finally {
+                if ($lock_acquired && function_exists('dashd_network_sync_unlock')) {
+                    dashd_network_sync_unlock();
+                }
+            }
         }
 
         private static function run_post_write_hooks($timestamp, array $context) {
