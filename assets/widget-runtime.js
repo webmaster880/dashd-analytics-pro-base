@@ -521,13 +521,32 @@
 
         const hasNegativeValues = (data) => {
             if (!data || !Array.isArray(data.datasets)) return false;
-            return data.datasets.some((dataset) => {
+            return data.datasets.some((dataset, idx) => {
+                const labelPart = (typeof dataset?.label === 'string' && dataset.label !== '') ? dataset.label : String(idx);
+                const legendKey = dataset?._dashdLegendKey || `${viewMode}|${curCty}|${labelPart}`;
+                if (hiddenLegendKeys.has(legendKey)) return false;
                 const values = Array.isArray(dataset && dataset.data) ? dataset.data : [];
                 return values.some((value) => {
                     const num = Number(value);
                     return Number.isFinite(num) && num < 0;
                 });
             });
+        };
+
+        const findMinPositiveValue = (data) => {
+            if (!data || !Array.isArray(data.datasets)) return 0;
+            let minPos = Number.POSITIVE_INFINITY;
+            data.datasets.forEach((dataset) => {
+                if (dataset && dataset.hidden) return;
+                const values = Array.isArray(dataset && dataset.data) ? dataset.data : [];
+                values.forEach((value) => {
+                    const num = Number(value);
+                    if (Number.isFinite(num) && num > 0 && num < minPos) {
+                        minPos = num;
+                    }
+                });
+            });
+            return Number.isFinite(minPos) ? minPos : 0;
         };
 
         const applyNegativeDatasetWarnings = (dataset, chartMode) => {
@@ -805,21 +824,53 @@
             label.textContent = `${i18n.lastUpdated} ${date || '--'}`;
         };
 
-        const shouldUseFlagLegend = (chartData) => {
-            if (!chartData || !Array.isArray(chartData.datasets)) return false;
+        const shouldUseFlagLegend = (chartData, mode) => {
+            if (!chartData) return false;
+            if (mode === 'donut') {
+                return Array.isArray(chartData.labels) && chartData.labels.some((lbl) => getCountryFlagUrl(lbl) !== '');
+            }
+            if (!Array.isArray(chartData.datasets)) return false;
             return chartData.datasets.some((dataset) => getCountryFlagUrl(dataset && dataset.label) !== '');
         };
 
-        const renderFlagLegend = (chartData) => {
+        const renderFlagLegend = (chartData, mode) => {
             const legendBox = root.querySelector('.dashd-html-legend');
             if (!legendBox) return;
-            if (!chart || !shouldUseFlagLegend(chartData)) {
+            if (!chart || !shouldUseFlagLegend(chartData, mode)) {
                 legendBox.innerHTML = '';
                 legendBox.style.display = 'none';
                 return;
             }
 
             legendBox.style.display = 'flex';
+            if (mode === 'donut') {
+                const labels = Array.isArray(chartData.labels) ? chartData.labels : [];
+                const ds0 = Array.isArray(chartData.datasets) ? chartData.datasets[0] : null;
+                const bgList = (ds0 && Array.isArray(ds0.backgroundColor)) ? ds0.backgroundColor : config.colors;
+                legendBox.innerHTML = labels.map((rawLabel, sliceIndex) => {
+                    const label = String(rawLabel ?? '');
+                    const flagUrl = getCountryFlagUrl(label);
+                    const color = normalizeLegendColor(bgList[sliceIndex % Math.max(1, bgList.length)] || '#94a3b8');
+                    const textColor = getLegendTextColor(color);
+                    const hiddenClass = chart.getDataVisibility(sliceIndex) ? '' : ' is-hidden';
+                    const marker = flagUrl
+                        ? `<span class="dashd-legend-flag"><img src="${escapeHtml(flagUrl)}" alt=""></span>`
+                        : '<span class="dashd-legend-color"></span>';
+                    return `<button type="button" class="dashd-html-legend-item${hiddenClass}" data-slice-index="${sliceIndex}" style="--dashd-legend-bg:${escapeHtml(color)};--dashd-legend-text:${escapeHtml(textColor)};background:${escapeHtml(color)};color:${escapeHtml(textColor)};">${marker}<span>${escapeHtml(label)}</span></button>`;
+                }).join('');
+
+                legendBox.querySelectorAll('.dashd-html-legend-item').forEach((button) => {
+                    button.addEventListener('click', () => {
+                        const sliceIndex = Number(button.dataset.sliceIndex);
+                        if (!Number.isInteger(sliceIndex) || !chart) return;
+                        chart.toggleDataVisibility(sliceIndex);
+                        button.classList.toggle('is-hidden', !chart.getDataVisibility(sliceIndex));
+                        chart.update();
+                    });
+                });
+                return;
+            }
+
             legendBox.innerHTML = chartData.datasets.map((dataset, datasetIndex) => {
                 const label = String((dataset && dataset.label) ?? '');
                 const flagUrl = getCountryFlagUrl(label);
@@ -839,9 +890,13 @@
                     const dataset = chart.data.datasets[datasetIndex];
                     const legendKey = dataset._dashdLegendKey || `${viewMode}|${curCty}|${dataset.label || datasetIndex}`;
                     const shouldShow = !chart.isDatasetVisible(datasetIndex);
-                    chart.setDatasetVisibility(datasetIndex, shouldShow);
                     if (shouldShow) hiddenLegendKeys.delete(legendKey);
                     else hiddenLegendKeys.add(legendKey);
+                    if (scaleMode === 'logarithmic') {
+                        renderChart();
+                        return;
+                    }
+                    chart.setDatasetVisibility(datasetIndex, shouldShow);
                     button.classList.toggle('is-hidden', !shouldShow);
                     chart.update();
                 });
@@ -924,52 +979,87 @@
 
             if (viewMode === 'line' && trendData) {
                 d.labels = trendData.periods;
-                const lineMetas = Object.keys(trendData.indicators).map((ind, idx) => {
-                    const hData = getLineDataForCountry(ind);
-                    const dsMax = Math.max(...hData.map((v) => Math.abs(Number(v) || 0)));
-                    return { ind, idx, hData, dsMax };
-                });
+                const lineIndicatorNames = Object.keys(trendData.indicators || {});
+                const lineCountries = Array.isArray(trendData.countries) ? trendData.countries : [];
 
-                const secondarySet = new Set();
-                const positiveMetas = lineMetas.filter((m) => m.dsMax > 0);
-                if (lineMetas.length > 3 && positiveMetas.length >= 2) {
-                    const sorted = positiveMetas.slice().sort((a, b) => a.dsMax === b.dsMax
-                        ? String(a.ind).localeCompare(String(b.ind))
-                        : a.dsMax - b.dsMax);
-                    const spreadRatio = sorted[0].dsMax > 0 ? (sorted[sorted.length - 1].dsMax / sorted[0].dsMax) : 1;
-                    let bestGap = 0;
-                    let bestSplitIdx = -1;
-                    for (let i = 0; i < sorted.length - 1; i++) {
-                        const gap = Math.log10(Math.max(sorted[i + 1].dsMax, 1e-12)) - Math.log10(Math.max(sorted[i].dsMax, 1e-12));
-                        if (gap > bestGap) { bestGap = gap; bestSplitIdx = i; }
-                    }
-                    if (spreadRatio >= 20 && bestGap >= 0.6 && bestSplitIdx >= 0) {
-                        const lowCluster = sorted.slice(0, bestSplitIdx + 1);
-                        if (lowCluster.length > 0 && sorted.length - lowCluster.length > 0) {
-                            lowCluster.forEach((m) => secondarySet.add(m.ind));
+                if (lineIndicatorNames.length === 1 && lineCountries.length > 0) {
+                    const singleInd = lineIndicatorNames[0];
+                    const targetCountries = (curCty === i18n.allCountries)
+                        ? lineCountries
+                        : (lineCountries.includes(curCty) ? [curCty] : []);
+                    const multiCountryLine = targetCountries.length > 1;
+                    targetCountries.forEach((country, countryIdx) => {
+                        const rawSeries = (trendData.indicators[singleInd] && trendData.indicators[singleInd][country]) || [];
+                        const hData = trendData.periods.map((_, idx) => {
+                            const rawVal = rawSeries[idx];
+                            if (rawVal === null || rawVal === undefined) return null;
+                            const num = Number(rawVal);
+                            return Number.isFinite(num) ? num : 0;
+                        });
+                        hData.forEach((v) => {
+                            if (v !== null && Math.abs(v) > maxVal) maxVal = Math.abs(v);
+                        });
+                        const colorHex = getCountryColor(country, countryIdx);
+                        const bgColor = (colorHex.length === 7) ? colorHex + (multiCountryLine ? '22' : '44') : colorHex;
+                        d.datasets.push({
+                            label: country,
+                            data: hData,
+                            borderColor: colorHex,
+                            backgroundColor: bgColor,
+                            borderWidth: config.weight,
+                            fill: !multiCountryLine,
+                            tension: 0.3,
+                            yAxisID: 'y',
+                        });
+                    });
+                } else {
+                    const lineMetas = lineIndicatorNames.map((ind, idx) => {
+                        const hData = getLineDataForCountry(ind);
+                        const dsMax = Math.max(...hData.map((v) => Math.abs(Number(v) || 0)));
+                        return { ind, idx, hData, dsMax };
+                    });
+
+                    const secondarySet = new Set();
+                    const positiveMetas = lineMetas.filter((m) => m.dsMax > 0);
+                    if (lineMetas.length > 3 && positiveMetas.length >= 2) {
+                        const sorted = positiveMetas.slice().sort((a, b) => a.dsMax === b.dsMax
+                            ? String(a.ind).localeCompare(String(b.ind))
+                            : a.dsMax - b.dsMax);
+                        const spreadRatio = sorted[0].dsMax > 0 ? (sorted[sorted.length - 1].dsMax / sorted[0].dsMax) : 1;
+                        let bestGap = 0;
+                        let bestSplitIdx = -1;
+                        for (let i = 0; i < sorted.length - 1; i++) {
+                            const gap = Math.log10(Math.max(sorted[i + 1].dsMax, 1e-12)) - Math.log10(Math.max(sorted[i].dsMax, 1e-12));
+                            if (gap > bestGap) { bestGap = gap; bestSplitIdx = i; }
+                        }
+                        if (spreadRatio >= 20 && bestGap >= 0.6 && bestSplitIdx >= 0) {
+                            const lowCluster = sorted.slice(0, bestSplitIdx + 1);
+                            if (lowCluster.length > 0 && sorted.length - lowCluster.length > 0) {
+                                lowCluster.forEach((m) => secondarySet.add(m.ind));
+                            }
                         }
                     }
-                }
 
-                useSecondaryAxis = secondarySet.size > 0;
-                lineMetas.forEach((meta) => {
-                    const onSecondary = secondarySet.has(meta.ind);
-                    if (onSecondary) { if (meta.dsMax > y1Max) y1Max = meta.dsMax; }
-                    else if (meta.dsMax > maxVal) maxVal = meta.dsMax;
+                    useSecondaryAxis = secondarySet.size > 0;
+                    lineMetas.forEach((meta) => {
+                        const onSecondary = secondarySet.has(meta.ind);
+                        if (onSecondary) { if (meta.dsMax > y1Max) y1Max = meta.dsMax; }
+                        else if (meta.dsMax > maxVal) maxVal = meta.dsMax;
 
-                    const colorHex = config.colors[meta.idx % config.colors.length].trim();
-                    const bgColor = (colorHex.length === 7) ? colorHex + '66' : colorHex;
-                    d.datasets.push({
-                        label: meta.ind,
-                        data: meta.hData,
-                        borderColor: colorHex,
-                        backgroundColor: bgColor,
-                        borderWidth: config.weight,
-                        fill: true,
-                        tension: 0.3,
-                        yAxisID: onSecondary ? 'y1' : 'y',
+                        const colorHex = config.colors[meta.idx % config.colors.length].trim();
+                        const bgColor = (colorHex.length === 7) ? colorHex + '66' : colorHex;
+                        d.datasets.push({
+                            label: meta.ind,
+                            data: meta.hData,
+                            borderColor: colorHex,
+                            backgroundColor: bgColor,
+                            borderWidth: config.weight,
+                            fill: true,
+                            tension: 0.3,
+                            yAxisID: onSecondary ? 'y1' : 'y',
+                        });
                     });
-                });
+                }
             } else if (isSingleIndicatorYearMode() && trendData && trendData.indicators) {
                 const annual = buildSingleIndicatorYearData();
                 if (annual) {
@@ -1055,6 +1145,18 @@
                             barPercentage: GROUPED_BAR_PERCENTAGE,
                         });
                     });
+                } else if (viewMode === 'donut' && inds.length === 1 && curCty === i18n.allCountries && Array.isArray(rawData.countries) && rawData.countries.length > 0) {
+                    const singleInd = inds[0];
+                    d.labels = rawData.countries.slice();
+                    const vals = rawData.countries.map((country) => {
+                        const rawVal = rawData.indicators[singleInd][country];
+                        if (rawVal === null || rawVal === undefined) return null;
+                        const num = Number(rawVal);
+                        if (Number.isFinite(num) && Math.abs(num) > maxVal) maxVal = Math.abs(num);
+                        return Number.isFinite(num) ? num : 0;
+                    });
+                    const colors = rawData.countries.map((country, idx) => getCountryColor(country, idx));
+                    d.datasets.push({ label: singleInd, data: vals, backgroundColor: colors });
                 } else {
                     const vals = inds.map((ind) => {
                         const v = curCty === i18n.allCountries
@@ -1093,7 +1195,7 @@
                 };
             });
 
-            const useFlagLegend = shouldUseFlagLegend(d);
+            const useFlagLegend = shouldUseFlagLegend(d, effectiveViewMode);
             const locUnits = AXIS_DICT[config.lang] || AXIS_DICT.en;
             const resolveUnits = (v) => v >= 1e9 ? [locUnits.b, 1e9] : (v >= 1e6 ? [locUnits.m, 1e6] : (v >= 1e3 ? [locUnits.k, 1e3] : ['', 1]));
             const [unitText, div] = resolveUnits(maxVal);
@@ -1101,6 +1203,7 @@
             const textColor = chartThemeDark ? '#94a3b8' : '#666';
             const gridColor = chartThemeDark ? '#334155' : '#e5e5e5';
 
+            const logMinPositive = effectiveScaleMode === 'logarithmic' ? findMinPositiveValue(d) : 0;
             const valueAxisConfig = {
                 type: effectiveScaleMode,
                 stacked: isStackedBar,
@@ -1108,6 +1211,9 @@
                 title: { display: unitText !== '', text: unitText, font: { weight: 'bold', size: 13 }, color: textColor },
                 ticks: { color: textColor, callback: (value) => formatNum(value / div) },
             };
+            if (effectiveScaleMode === 'logarithmic' && logMinPositive > 0) {
+                valueAxisConfig.min = Math.pow(10, Math.floor(Math.log10(logMinPositive)));
+            }
 
             let y1Config = null;
             if (useSecondaryAxis) {
@@ -1183,7 +1289,23 @@
                         },
                         tooltip: {
                             callbacks: {
-                                label: (context) => `${context.dataset.label ? context.dataset.label + ': ' : ''}${formatNum(context.raw)}`,
+                                label: (context) => {
+                                    if (effectiveViewMode === 'donut') {
+                                        const sliceLabel = context.label || context.dataset.label || '';
+                                        const rawVal = Number(context.raw) || 0;
+                                        const vals = Array.isArray(context.dataset?.data) ? context.dataset.data : [];
+                                        const visibleTotal = vals.reduce((acc, v, idx) => {
+                                            if (context.chart && typeof context.chart.getDataVisibility === 'function' && !context.chart.getDataVisibility(idx)) {
+                                                return acc;
+                                            }
+                                            const n = Number(v);
+                                            return acc + (Number.isFinite(n) && n > 0 ? n : 0);
+                                        }, 0);
+                                        const pct = visibleTotal > 0 ? ` (${((rawVal / visibleTotal) * 100).toFixed(1)}%)` : '';
+                                        return `${sliceLabel ? sliceLabel + ': ' : ''}${formatNum(context.raw)}${pct}`;
+                                    }
+                                    return `${context.dataset.label ? context.dataset.label + ': ' : ''}${formatNum(context.raw)}`;
+                                },
                                 afterLabel: (context) => dataWarningsEnabled && isNegativeContextValue(context) ? i18n.negativeValueTooltip : '',
                             },
                         },
@@ -1196,7 +1318,7 @@
                 },
             });
 
-            renderFlagLegend(d);
+            renderFlagLegend(d, effectiveViewMode);
             widgetTimeout(hideLoader, 350);
         };
 
@@ -1211,9 +1333,31 @@
             sparklines = [];
 
             if (viewMode === 'line' && trendData && trendData.periods) {
+                const lineIndNames = Object.keys(trendData.indicators || {});
+                const lineCountries = Array.isArray(trendData.countries) ? trendData.countries : [];
+                const isPerCountryLine = lineIndNames.length === 1 && lineCountries.length > 0;
+                const rowDefs = isPerCountryLine
+                    ? ((curCty !== i18n.allCountries && lineCountries.includes(curCty)) ? [curCty] : lineCountries).map((country, idx) => ({
+                        key: country,
+                        label: country,
+                        color: getCountryColor(country, idx),
+                        historyData: trendData.periods.map((_, pIdx) => {
+                            const raw = trendData.indicators[lineIndNames[0]]?.[country]?.[pIdx];
+                            if (raw === null || raw === undefined) return null;
+                            const num = Number(raw);
+                            return Number.isFinite(num) ? num : 0;
+                        }),
+                    }))
+                    : lineIndNames.map((ind, idx) => ({
+                        key: ind,
+                        label: ind,
+                        color: config.colors[idx % config.colors.length].trim(),
+                        historyData: getLineDataForCountry(ind),
+                    }));
+
                 thead.innerHTML = `<th>${escapeHtml(i18n.indicator)}</th>` + trendData.periods.map((p) => `<th>${escapeHtml(p)}</th>`).join('') + `<th data-dashd-csv-skip="1" style="width:120px;">${escapeHtml(i18n.trend)}</th>`;
-                tbody.innerHTML = Object.keys(trendData.indicators).map((ind, i) => {
-                    const historyData = getLineDataForCountry(ind);
+                tbody.innerHTML = rowDefs.map((rowDef, rowIdx) => {
+                    const historyData = rowDef.historyData;
                     const cells = historyData.map((v, idx) => {
                         let qoqHtml = '';
                         if (idx > 0) {
@@ -1230,15 +1374,16 @@
                         }
                         return `<td>${renderValueWithWarning(v)}${qoqHtml}</td>`;
                     }).join('');
-                    const color = config.colors[i % config.colors.length].trim();
-                    return `<tr><td><strong>${escapeHtml(ind)}</strong></td>${cells}<td data-dashd-csv-skip="1"><div style="height:35px; width:120px; position:relative; margin: 0 auto;"><canvas class="dashd-sparkline" data-ind="${escapeHtml(ind)}" data-color="${escapeHtml(color)}" width="120" height="35" style="width:120px; height:35px; display:block;"></canvas></div></td></tr>`;
+                    return `<tr><td><strong>${escapeHtml(rowDef.label)}</strong></td>${cells}<td data-dashd-csv-skip="1"><div style="height:35px; width:120px; position:relative; margin: 0 auto;"><canvas class="dashd-sparkline" data-row-idx="${rowIdx}" data-color="${escapeHtml(rowDef.color)}" width="120" height="35" style="width:120px; height:35px; display:block;"></canvas></div></td></tr>`;
                 }).join('');
 
                 sparklineTimer = widgetTimeout(() => {
                     sparklineTimer = null;
                     root.querySelectorAll('.dashd-sparkline').forEach((canvas) => {
                         if (!canvas.isConnected || !trendData) return;
-                        const hData = getLineDataForCountry(canvas.dataset.ind);
+                        const rowDef = rowDefs[Number(canvas.dataset.rowIdx)];
+                        if (!rowDef) return;
+                        const hData = rowDef.historyData;
                         const color = canvas.dataset.color;
                         const numericValues = hData.filter((v) => v !== null && Number.isFinite(Number(v))).map(Number);
                         let sparklineScale = { display: false };
@@ -1463,6 +1608,7 @@
                 const bg = datasets[0] && datasets[0].backgroundColor;
                 const colors = Array.isArray(bg) ? bg : (Array.isArray(config.colors) ? config.colors : []);
                 return labels.map((lbl, idx) => {
+                    if (typeof chart.getDataVisibility === 'function' && !chart.getDataVisibility(idx)) return null;
                     const label = String(lbl ?? '').trim();
                     if (!label) return null;
                     return { label, color: normalizeLegendColor(colors[idx % Math.max(1, colors.length)] || '#94a3b8') };

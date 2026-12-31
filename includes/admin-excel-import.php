@@ -1146,17 +1146,17 @@ if (!function_exists('dashd_render_excel_import_tab')) {
                     </p>
                 </div>
                 <?php if (!empty($history_rows)): ?>
-                <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0;" onsubmit="return confirm('<?php echo esc_js(__('Clean selected Excel import history records and their archived files? Analytical data in dashd_data_records will NOT be modified, but removed history entries can no longer be rolled back.', 'dashd-analytics-pro')); ?>');">
+                <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" class="dashd-excel-history-cleanup-form" onsubmit="<?php echo esc_attr('return confirm(' . wp_json_encode(__('Clean selected Excel import history records and their archived files? Analytical data in dashd_data_records will NOT be modified, but removed history entries can no longer be rolled back.', 'dashd-analytics-pro')) . ');'); ?>">
                     <input type="hidden" name="action" value="dashd_excel_cleanup_history">
                     <?php wp_nonce_field('dashd_excel_cleanup_history', 'dashd_excel_cleanup_history_nonce'); ?>
-                    <select name="cleanup_mode" aria-label="<?php esc_attr_e('History cleanup mode', 'dashd-analytics-pro'); ?>">
+                    <select name="cleanup_mode" class="dashd-excel-cleanup-select" aria-label="<?php esc_attr_e('History cleanup mode', 'dashd-analytics-pro'); ?>">
                         <option value="keep_10"><?php esc_html_e('Keep last 10 records', 'dashd-analytics-pro'); ?></option>
                         <option value="keep_5"><?php esc_html_e('Keep last 5 records', 'dashd-analytics-pro'); ?></option>
                         <option value="delete_rolled_back"><?php esc_html_e('Delete rolled-back & failed only', 'dashd-analytics-pro'); ?></option>
                         <option value="clear_all"><?php esc_html_e('Clear all history', 'dashd-analytics-pro'); ?></option>
                     </select>
-                    <button type="submit" class="button button-secondary" style="color:#b91c1c; border-color:#fca5a5;">
-                        <span class="dashicons dashicons-trash" style="vertical-align:middle; margin-top:-2px;"></span>
+                    <button type="submit" class="button dashd-admin-danger-button">
+                        <span class="dashicons dashicons-trash"></span>
                         <?php esc_html_e('Reset History', 'dashd-analytics-pro'); ?>
                     </button>
                 </form>

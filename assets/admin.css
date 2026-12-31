@@ -365,3 +365,20 @@
     color: #92400e;
     border: 1px solid #fcd34d;
 }
+
+.dashd-excel-history-cleanup-form {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+}
+
+.dashd-excel-history-cleanup-form .dashd-excel-cleanup-select {
+    margin: 0 !important;
+    height: 38px;
+    min-height: 38px;
+    line-height: 1.2;
+    vertical-align: middle;
+    box-sizing: border-box;
+}
