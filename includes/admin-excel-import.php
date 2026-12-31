@@ -161,7 +161,7 @@ if (!function_exists('dashd_handle_excel_validate')) {
     function dashd_handle_excel_validate() {
         dashd_enforce_http_method('POST');
         dashd_require_shared_data_access();
-        if (!current_user_can('dashd_manage_data') && !current_user_can('manage_options')) {
+        if (!current_user_can('manage_options')) {
             dashd_forbidden_response();
         }
         check_admin_referer('dashd_excel_validate', 'dashd_excel_validate_nonce');
@@ -364,7 +364,7 @@ if (!function_exists('dashd_handle_excel_refresh_preview')) {
     function dashd_handle_excel_refresh_preview() {
         dashd_enforce_http_method('POST');
         dashd_require_shared_data_access();
-        if (!current_user_can('dashd_manage_data') && !current_user_can('manage_options')) {
+        if (!current_user_can('manage_options')) {
             dashd_forbidden_response();
         }
         check_admin_referer('dashd_excel_refresh_preview', 'dashd_excel_refresh_preview_nonce');
@@ -428,7 +428,7 @@ if (!function_exists('dashd_handle_excel_apply')) {
     function dashd_handle_excel_apply() {
         dashd_enforce_http_method('POST');
         dashd_require_shared_data_access();
-        if (!current_user_can('dashd_manage_data') && !current_user_can('manage_options')) {
+        if (!current_user_can('manage_options')) {
             dashd_forbidden_response();
         }
         check_admin_referer('dashd_excel_apply', 'dashd_excel_apply_nonce');
@@ -502,7 +502,7 @@ if (!function_exists('dashd_handle_excel_rollback')) {
     function dashd_handle_excel_rollback() {
         dashd_enforce_http_method('POST');
         dashd_require_shared_data_access();
-        if (!current_user_can('dashd_manage_data') && !current_user_can('manage_options')) {
+        if (!current_user_can('manage_options')) {
             dashd_forbidden_response();
         }
         $import_id = isset($_POST['import_id']) ? (int) $_POST['import_id'] : 0;
@@ -553,7 +553,7 @@ if (!function_exists('dashd_handle_excel_cleanup_history')) {
     function dashd_handle_excel_cleanup_history() {
         dashd_enforce_http_method('POST');
         dashd_require_shared_data_access();
-        if (!current_user_can('dashd_manage_data') && !current_user_can('manage_options')) {
+        if (!current_user_can('manage_options')) {
             dashd_forbidden_response();
         }
         check_admin_referer('dashd_excel_cleanup_history', 'dashd_excel_cleanup_history_nonce');
@@ -594,7 +594,7 @@ if (!function_exists('dashd_handle_excel_save_source_modes')) {
     function dashd_handle_excel_save_source_modes() {
         dashd_enforce_http_method('POST');
         dashd_require_shared_data_access();
-        if (!current_user_can('dashd_manage_data') && !current_user_can('manage_options')) {
+        if (!current_user_can('manage_options')) {
             dashd_forbidden_response();
         }
         check_admin_referer('dashd_excel_save_source_modes', 'dashd_excel_save_source_modes_nonce');
@@ -602,7 +602,22 @@ if (!function_exists('dashd_handle_excel_save_source_modes')) {
         $selected = isset($_POST['excel_managed_sources']) && is_array($_POST['excel_managed_sources'])
             ? wp_unslash($_POST['excel_managed_sources'])
             : [];
-        dashd_excel_set_managed_sources($selected);
+        global $wpdb;
+        $known = [];
+        if (isset($wpdb) && function_exists('dashd_table')) {
+            foreach ((array) $wpdb->get_col("SELECT source_key FROM " . dashd_table('settings')) as $sk) {
+                $sk = dashd_normalize_source_key((string) $sk);
+                if ($sk !== '') $known[$sk] = true;
+            }
+        }
+        $filtered = [];
+        foreach ($selected as $sk) {
+            $sk = dashd_normalize_source_key((string) $sk);
+            if ($sk !== '' && (empty($known) || isset($known[$sk]))) {
+                $filtered[] = $sk;
+            }
+        }
+        dashd_excel_set_managed_sources($filtered);
 
         wp_safe_redirect(admin_url('admin.php?page=dashd-settings&tab=excel_import&status=excel_source_modes_saved'));
         exit;
@@ -614,7 +629,7 @@ if (!function_exists('dashd_handle_excel_save_mapping')) {
     function dashd_handle_excel_save_mapping() {
         dashd_enforce_http_method('POST');
         dashd_require_shared_data_access();
-        if (!current_user_can('dashd_manage_data') && !current_user_can('manage_options')) {
+        if (!current_user_can('manage_options')) {
             dashd_forbidden_response();
         }
         check_admin_referer('dashd_excel_save_mapping', 'dashd_excel_save_mapping_nonce');
@@ -650,6 +665,7 @@ if (!function_exists('dashd_handle_excel_save_mapping')) {
         }
 
         dashd_update_data_option('dashd_excel_indicator_mapping', $updated);
+        delete_transient(dashd_excel_validation_transient_key());
         wp_safe_redirect(admin_url('admin.php?page=dashd-settings&tab=excel_import&status=excel_mapping_saved'));
         exit;
     }

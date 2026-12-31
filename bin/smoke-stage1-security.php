@@ -24,17 +24,10 @@ if (!function_exists('wp_parse_url')) {
     function wp_parse_url($url, $component = -1) { return parse_url($url, $component); }
 }
 
+require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/github-updater.php';
 require_once __DIR__ . '/../includes/services/class-dashd-xlsx-reader.php';
 require_once __DIR__ . '/../includes/services/class-dashd-excel-validator.php';
-
-// Load dashd_parse_numeric_value without executing full plugin bootstrap.
-$main_src = file_get_contents(__DIR__ . '/../dashd-analytics-pro.php');
-if (!preg_match("/if \\(!function_exists\\('dashd_parse_numeric_value'\\)\\) \\{(.*?)\\n\\}\\n\\nif \\(!function_exists\\('dashd_normalize_calc_formula'\\)\\)/s", $main_src, $m)) {
-    fwrite(STDERR, "FAIL: Could not extract dashd_parse_numeric_value\n");
-    exit(1);
-}
-eval("if (!function_exists('dashd_parse_numeric_value')) {" . $m[1] . "\n}");
 
 $passed = 0;
 $failed = 0;

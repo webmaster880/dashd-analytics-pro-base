@@ -3,7 +3,7 @@
  */
 (function(wp) {
     const { registerBlockType } = wp.blocks;
-    const { createElement: el } = wp.element;
+    const { createElement: el, useEffect } = wp.element;
     const { InspectorControls } = wp.blockEditor || wp.editor;
     const { PanelBody, SelectControl, TextControl, ToggleControl } = wp.components;
     const ServerSideRender = wp.serverSideRender;
@@ -16,20 +16,29 @@
         edit: function(props) {
             const { attributes, setAttributes } = props;
 
-            const sourceOptions = dashdBlocksInfo.sources.map(s => ({
-                label: `${s.source_label} (${s.source_key})`,
-                value: s.source_key
-            }));
+            const sourceOptions = Array.isArray(dashdBlocksInfo.sources)
+                ? dashdBlocksInfo.sources.map(s => ({
+                    label: `${s.source_label} (${s.source_key})`,
+                    value: s.source_key
+                }))
+                : [];
             const indicatorOptions = Array.isArray(dashdBlocksInfo.indicators) ? dashdBlocksInfo.indicators : [];
             const periodOptions = Array.isArray(dashdBlocksInfo.periods) ? dashdBlocksInfo.periods : [];
             const periodSelectOptions = [{ label: 'All', value: '' }].concat(periodOptions);
 
-            if (!attributes.table && sourceOptions.length > 0) {
-                setAttributes({ table: sourceOptions[0].value });
-            }
-            if ((!Array.isArray(attributes.indicators) || attributes.indicators.length === 0) && indicatorOptions.length > 0) {
-                setAttributes({ indicators: [indicatorOptions[0].value] });
-            }
+            // Seed default table/indicator once on initial mount (never inside render body).
+            useEffect(() => {
+                const patch = {};
+                if (!attributes.table && sourceOptions.length > 0) {
+                    patch.table = sourceOptions[0].value;
+                }
+                if ((!Array.isArray(attributes.indicators) || attributes.indicators.length === 0) && indicatorOptions.length > 0) {
+                    patch.indicators = [indicatorOptions[0].value];
+                }
+                if (Object.keys(patch).length > 0) {
+                    setAttributes(patch);
+                }
+            }, []);
 
             return el('div', null,
                 el(InspectorControls, null,
