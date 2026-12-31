@@ -25,7 +25,7 @@ add_action('elementor/widgets/register', function($widgets_manager) {
             public function get_title() { return __('Analytics Pro', 'dashd-analytics-pro'); }
             public function get_icon() { return 'eicon-chart-bar'; }
             public function get_categories() { return ['general']; }
-            public function get_style_depends() { return ['dashd-widget-style']; }
+            public function get_style_depends() { return ['dashd-style']; }
             public function get_script_depends() { return ['dashd-chart-js', 'dashd-widget-runtime']; }
 
             protected function register_controls() {

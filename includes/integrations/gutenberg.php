@@ -21,7 +21,7 @@ add_action('init', function() {
 });
 
 add_action('enqueue_block_editor_assets', function() {
-    wp_enqueue_style('dashd-widget-style');
+    wp_enqueue_style('dashd-style');
     if (!wp_script_is('chart.js', 'enqueued') && !wp_script_is('chart-js', 'enqueued') && !wp_script_is('chartjs', 'enqueued') && !wp_script_is('chart', 'enqueued')) {
         wp_enqueue_script('dashd-chart-js');
     }

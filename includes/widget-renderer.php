@@ -285,7 +285,7 @@ function dashd_render_front_widget($atts) {
 
     // Enqueue lightweight static widget styles & runtime only when a widget actually renders.
     // Heavy PDF libraries (jsPDF + DashDPdfReport) load lazily when the user clicks PDF.
-    wp_enqueue_style('dashd-widget-style');
+    wp_enqueue_style('dashd-style');
     if (!wp_script_is('chart.js', 'enqueued') && !wp_script_is('chart-js', 'enqueued') && !wp_script_is('chartjs', 'enqueued') && !wp_script_is('chart', 'enqueued')) {
         wp_enqueue_script('dashd-chart-js');
     }

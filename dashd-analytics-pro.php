@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DashD Analytics Pro Engine
  * Description: Реляционная система. Добавлена поддержка локализации (.mo/.po файлов).
- * Version: 11.10.9
+ * Version: 11.10.10-beta.1
  * Text Domain: dashd-analytics-pro
  * Domain Path: /languages
  * Author: Yury Vdovychenko
@@ -15,7 +15,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('DASHD_VERSION', '11.10.9');
+define('DASHD_VERSION', '11.10.10-beta.1');
 define('DASHD_DB_SCHEMA_VERSION', '11.1.0');
 define('DASHD_FILE', __FILE__);
 define('DASHD_PATH', plugin_dir_path(__FILE__));
@@ -91,7 +91,7 @@ register_deactivation_hook(__FILE__, function() {
 
 // 1. Регистрируем локальные стили и скрипты глобально (подключаются только там, где нужны)
 add_action('init', function() {
-    wp_register_style('dashd-widget-style', DASHD_URL . 'assets/widget.css', [], DASHD_VERSION);
+    wp_register_style('dashd-style', DASHD_URL . 'assets/widget.css', [], DASHD_VERSION);
     wp_register_style('dashd-admin-style', DASHD_URL . 'assets/admin.css', [], DASHD_VERSION);
     wp_register_script('dashd-chart-js', DASHD_URL . 'assets/vendors/chart.min.js', [], '4.4.0', true);
     wp_register_script('dashd-widget-requests', DASHD_URL . 'assets/widget-request-cache.js', [], DASHD_VERSION, true);
@@ -111,7 +111,7 @@ add_action('admin_enqueue_scripts', function() {
         wp_enqueue_media();
     }
     if ($page === 'dashd-constructor') {
-        wp_enqueue_style('dashd-widget-style');
+        wp_enqueue_style('dashd-style');
         if (!wp_script_is('chart-js', 'enqueued') && !wp_script_is('chartjs', 'enqueued')) {
             wp_enqueue_script('dashd-chart-js');
         }
