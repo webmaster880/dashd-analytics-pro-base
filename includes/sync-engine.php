@@ -184,6 +184,11 @@ function dashd_sync_repository_run($manual) {
             continue;
         }
 
+        if (function_exists('dashd_excel_is_source_managed') && dashd_excel_is_source_managed($source_key)) {
+            $log .= "⏭️ {$source_key}: Skipped (managed by Excel import; CSV/API sync paused)\n";
+            continue;
+        }
+
         $source_url = function_exists('dashd_sanitize_source_url')
             ? dashd_sanitize_source_url((string) ($src->source_url ?? ''))
             : esc_url_raw((string) ($src->source_url ?? ''), ['http', 'https']);

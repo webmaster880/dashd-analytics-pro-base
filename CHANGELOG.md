@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented in this file.
 
+## [11.10.9] - 2026-12-31
+
+- **Direct Client Excel (`.xlsx`) Import Pipeline (`XLS-01` – `XLS-05`, `XLS-07a`):**
+  - **Zero-dependency XLSX Reader & Security Scanner (`includes/services/class-dashd-xlsx-reader.php`):** parses OOXML `.xlsx` using built-in `ZipArchive` + `DOMDocument` with XXE/`DOCTYPE`, zip-bomb, path traversal, row/column limits, and active blocking of `.xlsm`/`.xlsb`/OLE2 `.xls`, hidden VBA (`vbaProject.bin`), Excel 4.0 XLM macrosheets, ActiveX controls, embedded OLE/executable objects, external workbook links/relationships, and dangerous DDE/exfiltration formulas (`WEBSERVICE()`, `CALL()`, `CMD|...`).
+  - **Private Upload Storage (`includes/services/class-dashd-excel-storage.php`):** stores staged/archived `.xlsx` uploads outside direct web access using `.htaccess`, `web.config`, `index.php`, random hex tokens, and a PHP 403-guard wrapper (`.xlsx.php`) verified to return HTTP 403 on Stage.
+  - **First-Sheet Read-Only Validator (`includes/services/class-dashd-excel-validator.php`):** validates strictly the first worksheet (ignoring extra sheets with notice), auto-detects `Fact Sheet Total <Q# YYYY>`, maps 4 active countries (`Armenia`, `Georgia`, `Moldova`, `Ukraine`; `Azerbaijan` ignored), maps 7 indicators to `table1`–`table3` with configurable typo/alias rules, and distinguishes numeric `0`, empty cells, missing cells, cached formulas, and formula errors with exact sheet/row/cell coordinates.
+  - **Change Preview & Stale Revision Guard (`includes/services/class-dashd-excel-preview-service.php`):** computes `Delta(P) = Cumulative(P) − Baseline(P_prev)` (from prior Excel cumulative snapshot or `SUM(dashd_data_records < P)`), blocks identical re-uploads (`already_imported`), preserves original `record_date` on updates while fixing initial load date on new records, warns on negative deltas and subsequent quarters, and pins SHA-256 `baseline_revision` to reject stale previews.
+  - **Atomic Apply, Dedicated History, Safe Rollback & Source Priority (`includes/services/class-dashd-excel-import-service.php`, `includes/admin-excel-import.php`):** applies inside a SQL transaction under `dashd_network_sync_lock()`, recalculates calculated indicators and clears network caches, preserves `dashd_public_sources` default-deny, adds dedicated Multisite network table `dashd_excel_imports` (DB schema `11.1.0`, independent of truncated `dashd_snapshots`), protects newer edits during rollback (`rollback_conflict`), adds manual history cleanup (`Keep last 10`, `Keep last 5`, `Delete rolled-back & failed`, `Clear all`), and introduces Variant A source priority (`Excel Managed — CSV Paused` vs `Remote CSV/API` in `includes/sync-engine.php`).
+  - **Regression Tests:** added 124 automated Excel tests (`bin/smoke-excel-validate.php`, `bin/smoke-excel-preview.php`, `bin/smoke-excel-apply-rollback.php`) verified locally and on live Stage MySQL.
+- Published runtime ZIP to GitHub Releases (`v11.10.9`) and deployed to Stage and Production.
+
 ## [11.10.8] - 2026-12-30
 
 - Stable Production and Stage release promoted from `main` (includes all Stage-verified `11.10.7` changes: shared chart configuration, shared period model, modular widget renderer with theme/lifecycle isolation, and A4 Portrait PDF report engine with bundled static **Noto Sans** Unicode fonts across `EN`, `UK`, `RO`, `HY`, `KA`).

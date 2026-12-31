@@ -132,6 +132,39 @@ function dashd_admin_settings_page() {
         <?php elseif ($status === 'display_failed'): ?>
             <div class="notice notice-error is-dismissible"><p><?php esc_html_e('Failed to save date format. Please try again.', 'dashd-analytics-pro'); ?></p></div>
         <?php endif; ?>
+        <?php if ($status === 'excel_validated'): ?>
+            <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Excel validation and change preview completed (read-only). Review the calculated deltas below and click Apply when ready.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_applied'): ?>
+            <div class="notice notice-success is-dismissible"><p><strong><?php esc_html_e('Excel import applied atomically.', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('Calculated indicators and network caches have been refreshed.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_apply_failed'): ?>
+            <div class="notice notice-error is-dismissible"><p><strong><?php esc_html_e('Excel import failed:', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('No partial data was written. See details below.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_stale'): ?>
+            <div class="notice notice-warning is-dismissible"><p><strong><?php esc_html_e('Preview expired / stale:', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('Database data changed after preview generation. Re-check the preview before applying.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_sync_busy'): ?>
+            <div class="notice notice-warning is-dismissible"><p><?php esc_html_e('Network synchronization or another Excel import is currently running. Please retry shortly.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_rolled_back'): ?>
+            <div class="notice notice-success is-dismissible"><p><strong><?php esc_html_e('Excel import rolled back.', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('Affected records, calculated indicators, and network caches have been restored.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_rollback_conflict'): ?>
+            <div class="notice notice-error is-dismissible"><p><strong><?php esc_html_e('Rollback blocked to protect newer edits:', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('Some affected records were changed after this import. See conflict details below.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_rollback_failed'): ?>
+            <div class="notice notice-error is-dismissible"><p><?php esc_html_e('Rollback failed. See details below.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_history_cleaned'): ?>
+            <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Excel import history cleanup completed. Analytical data records were not modified.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_source_modes_saved'): ?>
+            <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Source update modes (Excel vs CSV/API) saved.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_already_imported'): ?>
+            <div class="notice notice-info is-dismissible"><p><strong><?php esc_html_e('Already imported:', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('The uploaded data matches existing database records with no changes. Nothing needs to be imported.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_preview_refreshed'): ?>
+            <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Preview recalculated against the latest database revision (read-only).', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_preview_expired'): ?>
+            <div class="notice notice-warning is-dismissible"><p><?php esc_html_e('Staged Excel file expired or was removed. Please upload the file again.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_security_blocked'): ?>
+            <div class="notice notice-error is-dismissible"><p><strong><?php esc_html_e('Security block:', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('The uploaded Excel file contains unsafe content (macros, embedded objects, external links, or dangerous formulas) and was rejected and deleted.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_invalid'): ?>
+            <div class="notice notice-error is-dismissible"><p><?php esc_html_e('Excel validation found errors. No analytical data was changed.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'excel_mapping_saved'): ?>
+            <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Excel indicator label aliases saved.', 'dashd-analytics-pro'); ?></p></div>
+        <?php endif; ?>
 
         <?php if (dashd_network_owner_id()): ?>
             <div class="notice notice-info inline"><p><?php esc_html_e('Charts use the shared network data. A network administrator manages sources and synchronization on the designated data site.', 'dashd-analytics-pro'); ?></p></div>
@@ -139,6 +172,7 @@ function dashd_admin_settings_page() {
         <h2 class="nav-tab-wrapper">
             <?php if ($can_manage_data): ?>
             <a href="?page=dashd-settings&tab=sources" class="nav-tab <?php echo $active_tab == 'sources' ? 'nav-tab-active' : ''; ?>"><?php esc_html_e('Data Sources & Raw Data', 'dashd-analytics-pro'); ?></a>
+            <a href="?page=dashd-settings&tab=excel_import" class="nav-tab <?php echo $active_tab == 'excel_import' ? 'nav-tab-active' : ''; ?>" style="color:#0f766e;"><?php esc_html_e('Excel Import', 'dashd-analytics-pro'); ?></a>
             <a href="?page=dashd-settings&tab=countries" class="nav-tab <?php echo $active_tab == 'countries' ? 'nav-tab-active' : ''; ?>"><?php esc_html_e('Countries Translation', 'dashd-analytics-pro'); ?></a>
             <a href="?page=dashd-settings&tab=indicators" class="nav-tab <?php echo $active_tab == 'indicators' ? 'nav-tab-active' : ''; ?>"><?php esc_html_e('Indicators Translation', 'dashd-analytics-pro'); ?></a>
             <?php endif; ?>
@@ -150,7 +184,7 @@ function dashd_admin_settings_page() {
             <?php endif; ?>
         </h2>
 
-        <?php if (!in_array($active_tab, ['branding', 'leads', 'display', 'logs'], true)): ?>
+        <?php if (!in_array($active_tab, ['branding', 'leads', 'display', 'logs', 'excel_import'], true)): ?>
         <div class="dashd-toolbar">
             <div class="dashd-toolbar-group">
                 <p class="dashd-toolbar-title"><?php esc_html_e('Dictionaries Actions:', 'dashd-analytics-pro'); ?></p>
@@ -184,6 +218,8 @@ function dashd_admin_settings_page() {
                 dashd_render_lang_table('dashd_countries', __('Manage Country Names', 'dashd-analytics-pro'));
             } elseif ($active_tab === 'indicators') {
                 dashd_render_lang_table('dashd_indicators', __('Manage Indicator Names', 'dashd-analytics-pro'));
+            } elseif ($active_tab === 'excel_import') {
+                dashd_render_excel_import_tab();
             } elseif ($active_tab === 'branding') {
                 dashd_render_branding_tab();
             } elseif ($active_tab === 'leads') {

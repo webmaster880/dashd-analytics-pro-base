@@ -15,8 +15,25 @@ DashD Analytics Pro Engine — WordPress-плагин для импорта, н�
 
 [PDF-отчёты и обновление данных из Excel](docs/pdf-excel-roadmap.md): тикеты,
 зависимости, критерии готовности и порядок выполнения. Направление PDF (`PDF-01`–`PDF-04`)
-выпущено в версии `11.10.8`;
-реализация Excel пока не начата.
+выпущено в версии `11.10.8`; ручной конвейер обновления данных из Excel (`XLS-01`–`XLS-05`, `XLS-07a`)
+выпущен в версии `11.10.9` (автоматический подхват `XLS-06` / `XLS-07b` отложен на фазу 2).
+
+## Excel Import Pipeline (`Excel Import` tab)
+
+Network administrators on the shared-data owner site (Multisite ID 1; HTTP 403 for non-owners)
+can upload client `Fact Sheet Total <Q# YYYY>` `.xlsx` workbooks directly in **Analytics Pro Settings → Excel Import**:
+
+- **Zero-dependency OOXML reader & security scanner** (`includes/services/class-dashd-xlsx-reader.php`, `class-dashd-excel-storage.php`): validates strictly the first worksheet (extra sheets ignored), stores uploads privately behind `.htaccess` + PHP 403 wrappers, and rejects macros (`.xlsm`/`.xls`, `vbaProject.bin`, XLM macrosheets), ActiveX, embedded objects, external links, XXE, and dangerous DDE/exfiltration formulas.
+- **Read-only validation & change preview** (`class-dashd-excel-validator.php`, `class-dashd-excel-preview-service.php`): maps 4 active countries (`Azerbaijan` ignored) and 7 indicators to `table1`–`table3` with editable label aliases, computes deltas from prior Excel cumulative snapshots or DB sums, blocks duplicate no-op uploads, preserves original `record_date` on updates, and pins a SHA-256 `baseline_revision` to reject stale previews.
+- **Atomic apply, safe rollback, history reset & Variant A source priority** (`class-dashd-excel-import-service.php`, `includes/sync-engine.php`): applies under `dashd_network_sync_lock()` in a SQL transaction, saves full before/after/cumulative snapshots in dedicated `dashd_excel_imports` (schema `11.1.0`), blocks rollback if newer edits conflict, supports manual history cleanup (`Keep last 10`, `Keep last 5`, `Delete rolled-back & failed`, `Clear all`), and allows pausing CSV/API sync per source while keeping existing Google Sheets URLs intact.
+
+Run Excel regression tests with:
+
+```sh
+php bin/smoke-excel-validate.php
+php bin/smoke-excel-preview.php
+php bin/smoke-excel-apply-rollback.php
+```
 
 ## A4 PDF Report Engine
 

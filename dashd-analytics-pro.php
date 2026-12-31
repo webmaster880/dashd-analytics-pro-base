@@ -16,7 +16,7 @@
 if (!defined('ABSPATH')) exit;
 
 define('DASHD_VERSION', '11.10.8');
-define('DASHD_DB_SCHEMA_VERSION', '11.0.8');
+define('DASHD_DB_SCHEMA_VERSION', '11.1.0');
 define('DASHD_FILE', __FILE__);
 define('DASHD_PATH', plugin_dir_path(__FILE__));
 define('DASHD_URL', plugin_dir_url(__FILE__));
@@ -516,8 +516,14 @@ require_once DASHD_PATH . 'includes/services/class-dashd-lead-notifier-service.p
 require_once DASHD_PATH . 'includes/services/class-dashd-lead-capture-service.php';
 require_once DASHD_PATH . 'includes/services/class-dashd-sync-dictionary-service.php';
 require_once DASHD_PATH . 'includes/services/class-dashd-sync-source-record-store.php';
+require_once DASHD_PATH . 'includes/services/class-dashd-xlsx-reader.php';
+require_once DASHD_PATH . 'includes/services/class-dashd-excel-storage.php';
+require_once DASHD_PATH . 'includes/services/class-dashd-excel-validator.php';
+require_once DASHD_PATH . 'includes/services/class-dashd-excel-preview-service.php';
+require_once DASHD_PATH . 'includes/services/class-dashd-excel-import-service.php';
 require_once DASHD_PATH . 'includes/sync-engine.php';
 require_once DASHD_PATH . 'includes/admin-ui.php';
+require_once DASHD_PATH . 'includes/admin-excel-import.php';
 require_once DASHD_PATH . 'includes/admin-settings.php';
 require_once DASHD_PATH . 'includes/admin-display-settings.php';
 require_once DASHD_PATH . 'includes/integration-helpers.php';
