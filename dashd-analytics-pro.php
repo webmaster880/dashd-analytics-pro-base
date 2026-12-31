@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DashD Analytics Pro Engine
  * Description: Реляционная система. Добавлена поддержка локализации (.mo/.po файлов).
- * Version: 11.10.10-beta.1
+ * Version: 11.10.10-beta.2
  * Text Domain: dashd-analytics-pro
  * Domain Path: /languages
  * Author: Yury Vdovychenko
@@ -15,7 +15,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('DASHD_VERSION', '11.10.10-beta.1');
+define('DASHD_VERSION', '11.10.10-beta.2');
 define('DASHD_DB_SCHEMA_VERSION', '11.1.0');
 define('DASHD_FILE', __FILE__);
 define('DASHD_PATH', plugin_dir_path(__FILE__));
@@ -211,7 +211,7 @@ add_action('wp_footer', function() {
                 note = document.createElement('div');
                 note.id = noteId;
                 note.style.cssText = 'text-align:right;font-size:11px;color:#a7aaad;margin-top:20px;font-family:sans-serif;';
-                note.innerHTML = 'Powered by <strong>DashD Analytics Pro</strong> &copy; <?php echo esc_html((string) current_time("Y")); ?> All rights reserved.';
+                note.innerHTML = 'Powered by <strong>DashD Analytics Pro v<?php echo esc_html((string) DASHD_VERSION); ?></strong> &copy; <?php echo esc_html((string) current_time("Y")); ?> All rights reserved.';
             }
             if (lastWidget.nextElementSibling !== note) {
                 lastWidget.insertAdjacentElement('afterend', note);

@@ -90,11 +90,21 @@ try {
     wp_set_current_user($admin->ID);
     $wpdb->insert(dashd_table('settings'), ['id'=>4,'source_key'=>'123']);
     $expect(dashd_set_source_publication('123',true) === true && dashd_api_is_allowed_source('123'), 'Numeric source key can be published');
+    $bulk = dashd_set_sources_publication(['table1', 'table2', 'unknown']);
+    $expect(is_array($bulk) && $bulk['public'] === ['table1', 'table2'] && in_array('123', $bulk['private'], true), 'Bulk visibility updates selected sources');
+    $expect(dashd_api_is_allowed_source('table1') && dashd_api_is_allowed_source('table2') && !dashd_api_is_allowed_source('123'), 'Bulk visibility applies grants accurately');
+    $bulk_none = dashd_set_sources_publication([]);
+    $expect(is_array($bulk_none) && empty($bulk_none['public']) && count($bulk_none['private']) === 3, 'Bulk unpublish sets all sources private');
+    wp_set_current_user(0);
+    $expect(is_wp_error(dashd_set_sources_publication(['table1'])), 'Guest cannot bulk update visibility');
+    wp_set_current_user($admin->ID);
     ob_start();
     try {
         dashd_render_sources_tab($wpdb->get_results('SELECT * FROM '.dashd_table('settings')));
         $html=ob_get_contents();
-        $expect(strpos($html,'Save visibility') !== false, 'Publication controls render in sources tab');
+        $expect(substr_count($html,'Save visibility') === 1, 'Single bulk Save visibility button renders in sources tab');
+        $expect(strpos($html,'dashd-sources-visibility-form') !== false, 'Bulk visibility form renders in sources tab');
+        $expect(strpos($html,'All data sources are currently private.') !== false, 'Private warning renders when all sources are private');
     } finally { ob_end_clean(); }
     WP_CLI::success("{$checks} publication checks passed.");
 } finally {

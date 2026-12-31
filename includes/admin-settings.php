@@ -6,6 +6,19 @@
 
 if (!defined('ABSPATH')) exit;
 
+function dashd_visibility_redirect_status() {
+    $registered = array_keys(dashd_api_get_allowed_source_map());
+    $public = dashd_public_source_keys();
+    $private = array_values(array_diff($registered, $public));
+    if (!empty($registered) && empty($public)) {
+        return 'visibility_all_private';
+    }
+    if (!empty($private)) {
+        return 'visibility_partial_private';
+    }
+    return 'visibility_all_public';
+}
+
 add_action('admin_post_dashd_publish_source', function () {
     dashd_enforce_http_method('POST');
     dashd_require_shared_data_access();
@@ -15,7 +28,29 @@ add_action('admin_post_dashd_publish_source', function () {
     check_admin_referer('dashd_publish_source_' . $source, 'publication_nonce');
     $result = dashd_set_source_publication($source, isset($_POST['public']) && $_POST['public'] === '1');
     if (is_wp_error($result)) wp_die(esc_html($result->get_error_message()));
-    wp_safe_redirect(admin_url('admin.php?page=dashd-settings&tab=sources'));
+    wp_safe_redirect(add_query_arg([
+        'page' => 'dashd-settings',
+        'tab' => 'sources',
+        'status' => dashd_visibility_redirect_status(),
+    ], admin_url('admin.php')));
+    exit;
+});
+
+add_action('admin_post_dashd_save_sources_visibility', function () {
+    dashd_enforce_http_method('POST');
+    dashd_require_shared_data_access();
+    if (!current_user_can('manage_options')) dashd_forbidden_response();
+    check_admin_referer('dashd_save_sources_visibility', 'visibility_nonce');
+    $selected = isset($_POST['public_sources']) && is_array($_POST['public_sources'])
+        ? array_map('strval', wp_unslash($_POST['public_sources']))
+        : [];
+    $result = dashd_set_sources_publication($selected);
+    if (is_wp_error($result)) wp_die(esc_html($result->get_error_message()));
+    wp_safe_redirect(add_query_arg([
+        'page' => 'dashd-settings',
+        'tab' => 'sources',
+        'status' => dashd_visibility_redirect_status(),
+    ], admin_url('admin.php')));
     exit;
 });
 
@@ -89,6 +124,17 @@ function dashd_admin_settings_page() {
         <?php endif; ?>
         <?php if ($status === 'source_not_found'): ?>
             <div class="notice notice-error is-dismissible"><p><?php esc_html_e('Source update failed: source not found.', 'dashd-analytics-pro'); ?></p></div>
+        <?php endif; ?>
+        <?php if ($status === 'visibility_all_private'): ?>
+            <div class="notice notice-warning is-dismissible"><p><strong><?php esc_html_e('Visibility saved: all data sources are now private.', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('Public frontend widgets will not load data until at least one source is published.', 'dashd-analytics-pro'); ?></p></div>
+        <?php elseif ($status === 'visibility_partial_private'): ?>
+            <?php
+            $vis_all_keys = array_keys(dashd_api_get_allowed_source_map());
+            $vis_private_keys = array_values(array_diff($vis_all_keys, dashd_public_source_keys()));
+            ?>
+            <div class="notice notice-warning is-dismissible"><p><strong><?php esc_html_e('Visibility saved.', 'dashd-analytics-pro'); ?></strong> <?php printf(esc_html__('Private sources hidden from public frontend widgets: %s.', 'dashd-analytics-pro'), '<code>' . esc_html(implode(', ', $vis_private_keys)) . '</code>'); ?></p></div>
+        <?php elseif ($status === 'visibility_all_public'): ?>
+            <div class="notice notice-success is-dismissible"><p><strong><?php esc_html_e('Visibility saved.', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('All data sources are public and available to frontend widgets.', 'dashd-analytics-pro'); ?></p></div>
         <?php endif; ?>
         <?php if ($status === 'synced'): ?>
             <div class="notice notice-success is-dismissible"><p>✅ <strong><?php esc_html_e('Synchronization complete.', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('All data is up to date.', 'dashd-analytics-pro'); ?></p></div>
@@ -767,6 +813,11 @@ function dashd_render_sources_tab($sources) {
     <div class="dashd-card" style="margin-top:20px;">
         <h3 style="margin-top:0;"><?php esc_html_e('Connected Sources', 'dashd-analytics-pro'); ?></h3>
         <p class="description"><?php esc_html_e('New sources are private. Publish a source only when all its records are approved for public access across the network. Administrators can preview private sources on the data management site.', 'dashd-analytics-pro'); ?></p>
+        <?php if (!empty($sources) && empty($public_sources) && (!isset($_GET['status']) || sanitize_key((string) $_GET['status']) !== 'visibility_all_private')): ?>
+            <div class="notice notice-warning inline" style="margin:12px 0;">
+                <p><strong><?php esc_html_e('All data sources are currently private.', 'dashd-analytics-pro'); ?></strong> <?php esc_html_e('Public frontend widgets will show an error until you check at least one source and click Save visibility.', 'dashd-analytics-pro'); ?></p>
+            </div>
+        <?php endif; ?>
         <div class="dashd-table-container">
             <table class="dashd-table" style="width:100%; table-layout: fixed;">
                 <thead>
@@ -774,29 +825,30 @@ function dashd_render_sources_tab($sources) {
                         <th style="width: 10%;"><?php esc_html_e('Key', 'dashd-analytics-pro'); ?></th>
                         <th style="width: 5%;"><?php esc_html_e('Type', 'dashd-analytics-pro'); ?></th>
                         <th style="width: 5%;">API</th>
-                        <th style="text-align:left; width: 20%;"><?php esc_html_e('Label', 'dashd-analytics-pro'); ?></th>
-                        <th style="text-align:left; width: 50%;"><?php esc_html_e('URL & Headers', 'dashd-analytics-pro'); ?></th>
-                        <th style="width: 8%;"><?php esc_html_e('Action', 'dashd-analytics-pro'); ?></th>
+                        <th style="text-align:left; width: 22%;"><?php esc_html_e('Label & Visibility', 'dashd-analytics-pro'); ?></th>
+                        <th style="text-align:left; width: 48%;"><?php esc_html_e('URL & Headers', 'dashd-analytics-pro'); ?></th>
+                        <th style="width: 10%;"><?php esc_html_e('Action', 'dashd-analytics-pro'); ?></th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach($sources as $s): ?>
+                    <?php foreach($sources as $s):
+                        $is_public_source = in_array($s->source_key, $public_sources, true);
+                    ?>
                     <tr>
                         <td style="overflow: hidden; text-overflow: ellipsis;"><code><?php echo esc_html($s->source_key); ?></code></td>
                         <td><span class="dashd-badge"><?php echo esc_html(strtoupper($s->source_type ?? 'CSV')); ?></span></td>
                         <td><strong><?php echo esc_html($s->api_method ?? 'GET'); ?></strong></td>
                         <td style="text-align:left; white-space: normal; word-wrap: break-word;">
-                            <?php echo esc_html($s->source_label); ?>
-                            <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" style="margin:8px 0 0;">
-                                <input type="hidden" name="action" value="dashd_publish_source">
-                                <input type="hidden" name="source" value="<?php echo esc_attr($s->source_key); ?>">
-                                <?php wp_nonce_field('dashd_publish_source_' . $s->source_key, 'publication_nonce'); ?>
-                                <label style="display:block; margin-bottom:6px;">
-                                    <input type="checkbox" name="public" value="1" <?php checked(in_array($s->source_key, $public_sources, true)); ?>>
-                                    <?php esc_html_e('Public source', 'dashd-analytics-pro'); ?>
-                                </label>
-                                <button type="submit" class="button button-secondary dashd-admin-action-button"><?php esc_html_e('Save visibility', 'dashd-analytics-pro'); ?></button>
-                            </form>
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                <strong><?php echo esc_html($s->source_label); ?></strong>
+                                <span class="dashd-visibility-badge <?php echo $is_public_source ? 'is-public' : 'is-private'; ?>">
+                                    <?php echo esc_html($is_public_source ? __('Public', 'dashd-analytics-pro') : __('Private', 'dashd-analytics-pro')); ?>
+                                </span>
+                            </div>
+                            <label style="display:inline-flex; align-items:center; gap:6px; margin-top:8px; cursor:pointer;">
+                                <input type="checkbox" form="dashd-sources-visibility-form" name="public_sources[]" value="<?php echo esc_attr($s->source_key); ?>" <?php checked($is_public_source); ?>>
+                                <?php esc_html_e('Public source', 'dashd-analytics-pro'); ?>
+                            </label>
                         </td>
                         
                         <td style="text-align:left; font-size:11px; color:#646970; white-space: normal; word-break: break-all;">
@@ -829,6 +881,20 @@ function dashd_render_sources_tab($sources) {
                 </tbody>
             </table>
         </div>
+        <?php if (!empty($sources)): ?>
+        <form id="dashd-sources-visibility-form" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" style="margin-top:12px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <input type="hidden" name="action" value="dashd_save_sources_visibility">
+            <?php wp_nonce_field('dashd_save_sources_visibility', 'visibility_nonce'); ?>
+            <button type="submit" class="button button-secondary dashd-admin-action-button"><?php esc_html_e('Save visibility', 'dashd-analytics-pro'); ?></button>
+            <span class="description">
+                <?php printf(
+                    esc_html__('Public: %1$d | Private: %2$d', 'dashd-analytics-pro'),
+                    count($public_sources),
+                    max(0, count($sources) - count($public_sources))
+                ); ?>
+            </span>
+        </form>
+        <?php endif; ?>
 
         <?php if ($edit_source): ?>
         <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" style="margin-top: 15px; display: grid; gap: 10px; padding: 15px; border: 1px solid #dcdcde; border-radius: 6px; background: #f6f7f7;">
