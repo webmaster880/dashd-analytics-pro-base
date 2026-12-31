@@ -1,65 +1,14 @@
 <?php
 /**
- * Widget Renderer v9.8.2
- * ДОБАВЛЕНО: Интеграция с плагином WP Dark Mode (динамическое переключение графиков).
+ * Widget Renderer
+ * Renders frontend chart widget markup and enqueues lightweight static assets on demand.
  */
 
 if (!defined('ABSPATH')) exit;
 
-if (!function_exists('dashd_resolve_upload_file_path')) {
-    function dashd_resolve_upload_file_path($url) {
-        if (!is_string($url) || $url === '') {
-            return '';
-        }
-
-        $uploads = wp_get_upload_dir();
-        $baseurl = isset($uploads['baseurl']) ? (string) $uploads['baseurl'] : '';
-        $basedir = isset($uploads['basedir']) ? (string) $uploads['basedir'] : '';
-
-        if ($baseurl === '' || $basedir === '') {
-            return '';
-        }
-
-        $clean_url = strtok($url, '?#');
-        if (!is_string($clean_url) || $clean_url === '') {
-            return '';
-        }
-
-        $relative = '';
-        if (strpos($clean_url, $baseurl) === 0) {
-            $relative = ltrim((string) substr($clean_url, strlen($baseurl)), '/');
-        } else {
-            // Fallback: compare only URL paths (handles http/https or host mismatch in local environments).
-            $clean_path = (string) wp_parse_url($clean_url, PHP_URL_PATH);
-            $base_path = (string) wp_parse_url($baseurl, PHP_URL_PATH);
-            if ($clean_path === '' || $base_path === '' || strpos($clean_path, $base_path) !== 0) {
-                return '';
-            }
-            $relative = ltrim((string) substr($clean_path, strlen($base_path)), '/');
-        }
-
-        $relative = wp_normalize_path(rawurldecode($relative));
-        if ($relative === '') {
-            return '';
-        }
-
-        $base = trailingslashit(wp_normalize_path($basedir));
-        $candidate = wp_normalize_path($base . $relative);
-
-        if (strpos($candidate, $base) !== 0) {
-            return '';
-        }
-
-        return (is_file($candidate) && is_readable($candidate)) ? $candidate : '';
-    }
-}
-
 if (!function_exists('dashd_parse_indicator_specs')) {
     /**
-     * Parse indicator list tokens.
-     * Supported token formats:
-     * - source_key:indicator_id
-     * - indicator_id
+     * Parse indicator list tokens (`source_key:indicator_id` or `indicator_id`).
      *
      * @param mixed $raw
      * @return array<int,array{source:string,id:int}>
@@ -68,17 +17,13 @@ if (!function_exists('dashd_parse_indicator_specs')) {
         $parts = [];
         if (is_array($raw)) {
             foreach ($raw as $item) {
-                $item = is_scalar($item) ? (string) $item : '';
-                if ($item === '') {
-                    continue;
-                }
-                foreach (explode(',', $item) as $chunk) {
+                if (!is_scalar($item) || (string) $item === '') continue;
+                foreach (explode(',', (string) $item) as $chunk) {
                     $parts[] = trim((string) $chunk);
                 }
             }
-        } else {
-            $raw = is_scalar($raw) ? (string) $raw : '';
-            foreach (explode(',', $raw) as $chunk) {
+        } elseif (is_scalar($raw)) {
+            foreach (explode(',', (string) $raw) as $chunk) {
                 $parts[] = trim((string) $chunk);
             }
         }
@@ -86,35 +31,26 @@ if (!function_exists('dashd_parse_indicator_specs')) {
         $specs = [];
         $seen = [];
         foreach ($parts as $part) {
-            if ($part === '') {
-                continue;
-            }
+            if ($part === '') continue;
 
             $source = '';
             $id = 0;
-            if (preg_match('/^([a-z0-9_\\-]+):(\\d+)$/i', $part, $m) === 1) {
-                $source_raw = (string) $m[1];
+            if (preg_match('/^([a-z0-9_\-]+):(\d+)$/i', $part, $m) === 1) {
                 $source = function_exists('dashd_normalize_source_key')
-                    ? dashd_normalize_source_key($source_raw)
-                    : sanitize_key($source_raw);
+                    ? dashd_normalize_source_key((string) $m[1])
+                    : sanitize_key((string) $m[1]);
                 $id = (int) $m[2];
-            } elseif (preg_match('/^\\d+$/', $part) === 1) {
+            } elseif (preg_match('/^\d+$/', $part) === 1) {
                 $id = (int) $part;
             }
 
-            if ($id <= 0) {
-                continue;
-            }
+            if ($id <= 0) continue;
 
             $dedupe = $source . ':' . $id;
-            if (isset($seen[$dedupe])) {
-                continue;
-            }
+            if (isset($seen[$dedupe])) continue;
             $seen[$dedupe] = true;
             $specs[] = ['source' => $source, 'id' => $id];
-            if (count($specs) >= 40) {
-                break;
-            }
+            if (count($specs) >= 40) break;
         }
 
         return $specs;
@@ -123,81 +59,98 @@ if (!function_exists('dashd_parse_indicator_specs')) {
 
 if (!function_exists('dashd_get_indicator_source_map')) {
     /**
-     * Map indicator IDs to source keys using configured target_source or stored raw records.
+     * Map indicator IDs to source keys using target_source or stored records (cached per request).
      *
      * @param array<int,int> $indicator_ids
      * @return array<int,string>
      */
     function dashd_get_indicator_source_map(array $indicator_ids) {
         global $wpdb;
+        static $cache = [];
 
-        $result = [];
-        $ids = array_values(array_unique(array_filter(array_map('intval', $indicator_ids), static function($v) {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $indicator_ids), static function ($v) {
             return $v > 0;
         })));
         if (empty($ids)) {
-            return $result;
+            return [];
         }
 
-        $placeholders = implode(',', array_fill(0, count($ids), '%d'));
-
-        $target_rows = $wpdb->get_results(
-            $wpdb->prepare(
-                "SELECT id, target_source FROM " . dashd_table('indicators') . " WHERE id IN ($placeholders)",
-                ...$ids
-            )
-        );
-        if (is_array($target_rows)) {
-            foreach ($target_rows as $row) {
-                $id = (int) ($row->id ?? 0);
-                if ($id <= 0) {
-                    continue;
-                }
-                $src_raw = (string) ($row->target_source ?? '');
-                $src = function_exists('dashd_normalize_source_key')
-                    ? dashd_normalize_source_key($src_raw)
-                    : sanitize_key($src_raw);
-                if ($src !== '' && $src !== 'all') {
-                    $result[$id] = $src;
-                }
-            }
+        $scope = dashd_table('indicators') . ':' . dashd_data_option('dashd_cache_ver', '0');
+        if (!isset($cache[$scope])) {
+            $cache[$scope] = [];
         }
 
-        $missing = [];
+        $uncached = [];
         foreach ($ids as $id) {
-            if (!isset($result[$id])) {
-                $missing[] = $id;
+            if (!array_key_exists($id, $cache[$scope])) {
+                $uncached[] = $id;
             }
         }
 
-        if (!empty($missing)) {
-            $sub_placeholders = implode(',', array_fill(0, count($missing), '%d'));
-            $rows = $wpdb->get_results(
+        if (!empty($uncached)) {
+            foreach ($uncached as $id) {
+                $cache[$scope][$id] = '';
+            }
+
+            $placeholders = implode(',', array_fill(0, count($uncached), '%d'));
+            $target_rows = $wpdb->get_results(
                 $wpdb->prepare(
-                    "SELECT indicator_id, MIN(source_key) AS source_key
-                     FROM " . dashd_table('data_records') . "
-                     WHERE indicator_id IN ($sub_placeholders)
-                     GROUP BY indicator_id",
-                    ...$missing
+                    "SELECT id, target_source FROM " . dashd_table('indicators') . " WHERE id IN ($placeholders)",
+                    ...$uncached
                 )
             );
-            if (is_array($rows)) {
-                foreach ($rows as $row) {
-                    $id = (int) ($row->indicator_id ?? 0);
-                    if ($id <= 0) {
-                        continue;
-                    }
-                    $src_raw = (string) ($row->source_key ?? '');
+            if (is_array($target_rows)) {
+                foreach ($target_rows as $row) {
+                    $id = (int) ($row->id ?? 0);
+                    if ($id <= 0) continue;
                     $src = function_exists('dashd_normalize_source_key')
-                        ? dashd_normalize_source_key($src_raw)
-                        : sanitize_key($src_raw);
-                    if ($src !== '') {
-                        $result[$id] = $src;
+                        ? dashd_normalize_source_key((string) ($row->target_source ?? ''))
+                        : sanitize_key((string) ($row->target_source ?? ''));
+                    if ($src !== '' && $src !== 'all') {
+                        $cache[$scope][$id] = $src;
+                    }
+                }
+            }
+
+            $missing = [];
+            foreach ($uncached as $id) {
+                if ($cache[$scope][$id] === '') {
+                    $missing[] = $id;
+                }
+            }
+
+            if (!empty($missing)) {
+                $sub_placeholders = implode(',', array_fill(0, count($missing), '%d'));
+                $rows = $wpdb->get_results(
+                    $wpdb->prepare(
+                        "SELECT indicator_id, MIN(source_key) AS source_key
+                         FROM " . dashd_table('data_records') . "
+                         WHERE indicator_id IN ($sub_placeholders)
+                         GROUP BY indicator_id",
+                        ...$missing
+                    )
+                );
+                if (is_array($rows)) {
+                    foreach ($rows as $row) {
+                        $id = (int) ($row->indicator_id ?? 0);
+                        if ($id <= 0) continue;
+                        $src = function_exists('dashd_normalize_source_key')
+                            ? dashd_normalize_source_key((string) ($row->source_key ?? ''))
+                            : sanitize_key((string) ($row->source_key ?? ''));
+                        if ($src !== '') {
+                            $cache[$scope][$id] = $src;
+                        }
                     }
                 }
             }
         }
 
+        $result = [];
+        foreach ($ids as $id) {
+            if (!empty($cache[$scope][$id])) {
+                $result[$id] = $cache[$scope][$id];
+            }
+        }
         return $result;
     }
 }
@@ -221,6 +174,32 @@ function dashd_default_country_colors() {
     return $cache[$scope] = $colors;
 }
 
+if (!function_exists('dashd_resolve_widget_lang')) {
+    /**
+     * Resolve active widget language (WPML -> ICL_LANGUAGE_CODE -> WordPress locale -> en).
+     *
+     * @return string
+     */
+    function dashd_resolve_widget_lang() {
+        $supported = ['en', 'uk', 'hy', 'ro', 'ka'];
+        $lang = '';
+        if (function_exists('apply_filters')) {
+            $wpml = apply_filters('wpml_current_language', null);
+            if (is_string($wpml) && $wpml !== '') {
+                $lang = strtolower($wpml);
+            }
+        }
+        if ($lang === '' && defined('ICL_LANGUAGE_CODE')) {
+            $lang = strtolower((string) ICL_LANGUAGE_CODE);
+        }
+        if ($lang === '' && function_exists('get_locale')) {
+            $locale = strtolower((string) get_locale());
+            $lang = substr($locale, 0, 2);
+        }
+        return in_array($lang, $supported, true) ? $lang : 'en';
+    }
+}
+
 function dashd_render_front_widget($atts) {
     $a = DashD_Chart_Configuration::normalize(shortcode_atts(DashD_Chart_Configuration::defaults(), $atts));
     $default_colors = array_map('trim', explode(',', DashD_Chart_Configuration::presets()['dashd_default']));
@@ -229,7 +208,7 @@ function dashd_render_front_widget($atts) {
         ? dashd_normalize_source_key((string) $a['table'])
         : sanitize_key((string) $a['table']);
     $indicator_specs = dashd_parse_indicator_specs($a['indicators'] ?? '');
-    $indicator_ids = array_values(array_unique(array_map(static function($spec) {
+    $indicator_ids = array_values(array_unique(array_map(static function ($spec) {
         return (int) ($spec['id'] ?? 0);
     }, $indicator_specs)));
     $indicator_source_map = dashd_get_indicator_source_map($indicator_ids);
@@ -260,23 +239,17 @@ function dashd_render_front_widget($atts) {
     $active_indicator_specs = [];
     foreach ($indicator_specs as $spec) {
         $id = (int) ($spec['id'] ?? 0);
-        if ($id <= 0) {
-            continue;
-        }
-
+        if ($id <= 0) continue;
         $spec_source = (string) ($spec['source'] ?? '');
         $mapped_source = (string) ($indicator_source_map[$id] ?? '');
         if ($spec_source === '' && $mapped_source !== '') {
             $spec_source = $mapped_source;
         }
-
         $token = ($spec_source !== '' ? $spec_source . ':' : '') . $id;
-        if (!isset($active_indicator_specs[$token])) {
-            $active_indicator_specs[$token] = $token;
-        }
+        $active_indicator_specs[$token] = $token;
     }
     $active_indicator_specs = array_values($active_indicator_specs);
-    $active_indicator_ids = array_values(array_unique(array_map(static function($token) {
+    $active_indicator_ids = array_values(array_unique(array_map(static function ($token) {
         $token = (string) $token;
         if (strpos($token, ':') !== false) {
             $parts = explode(':', $token);
@@ -304,44 +277,34 @@ function dashd_render_front_widget($atts) {
     $colors = array_map('trim', explode(',', $a['colors']));
     $use_default_country_colors = $palette_mode !== 'custom' && $colors === $default_colors;
     $decoded_country_order = html_entity_decode((string) $a['country_order'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
-    $country_order = $decoded_country_order !== '' ? array_values(array_filter(array_map('trim', explode(',', $decoded_country_order)), static function ($v) { return $v !== ''; })) : [];
+    $country_order = $decoded_country_order !== ''
+        ? array_values(array_filter(array_map('trim', explode(',', $decoded_country_order)), static function ($v) { return $v !== ''; }))
+        : [];
     $period_start = $a['period_start'];
     $period_end = $a['period_end'];
 
-    // Умная проверка и подключение локальных скриптов
-    // Проверяем самые частые названия (handles), под которыми другие плагины могли загрузить Chart.js
+    // Enqueue lightweight static widget styles & runtime only when a widget actually renders.
+    // Heavy PDF libraries (jsPDF + DashDPdfReport) load lazily when the user clicks PDF.
+    wp_enqueue_style('dashd-widget-style');
     if (!wp_script_is('chart.js', 'enqueued') && !wp_script_is('chart-js', 'enqueued') && !wp_script_is('chartjs', 'enqueued') && !wp_script_is('chart', 'enqueued')) {
         wp_enqueue_script('dashd-chart-js');
     }
-
-    if (!wp_script_is('html2canvas', 'enqueued') && !wp_script_is('html2canvas-js', 'enqueued')) {
-        wp_enqueue_script('dashd-html2canvas');
-    }
-
-    if (!wp_script_is('jspdf', 'enqueued') && !wp_script_is('jspdf-js', 'enqueued')) {
-        wp_enqueue_script('dashd-jspdf');
-    }
-    // Guaranteed runtime handle for inline widget bootstrap code.
     wp_enqueue_script('dashd-widget-runtime');
+    $GLOBALS['dashd_has_rendered_widget'] = true;
 
     $uid = function_exists('wp_unique_id')
         ? wp_unique_id('dw_')
         : str_replace('.', '_', uniqid('dw_', true));
-    $lang = defined('ICL_LANGUAGE_CODE') ? ICL_LANGUAGE_CODE : 'en';
-    $lang = in_array($lang, ['en', 'uk', 'hy', 'ro', 'ka'], true) ? $lang : 'en';
+    $lang = dashd_resolve_widget_lang();
     $ajax_url = admin_url('admin-ajax.php');
-
     $show_bar_controls_ui = is_admin();
 
     $logo = esc_url_raw((string) get_option('dashd_pdf_logo', ''));
-    $logo_width = (int) get_option('dashd_pdf_logo_width', 150);
-    $logo_width = max(20, min(1000, $logo_width));
+    $logo_width = max(20, min(1000, (int) get_option('dashd_pdf_logo_width', 150)));
     $brand_title = (string) get_option('dashd_pdf_brand_title', 'EU4Business EBRD Credit Line — Analytics Report');
     $signature_raw = (string) get_option('dashd_pdf_signature', '');
     $watermark_raw = (string) get_option('dashd_pdf_watermark', '');
     $pdf_show_growth = get_option('dashd_pdf_show_growth', '1') !== '0';
-    $signature = nl2br(esc_html($signature_raw));
-    $watermark = esc_html($watermark_raw);
 
     $js_config = [
         'key'       => $table,
@@ -371,6 +334,10 @@ function dashd_render_front_widget($atts) {
         'lastUpdateMonthCase' => $last_update_month_case,
         'leadNonce' => wp_create_nonce('dashd_capture_lead_' . $table),
         'sourcePreviewNonce' => dashd_source_preview_nonce(),
+        'pdfScripts' => [
+            'jspdf'  => DASHD_URL . 'assets/vendors/jspdf.umd.min.js?ver=2.5.1',
+            'report' => DASHD_URL . 'assets/widget-pdf-report.js?ver=' . rawurlencode((string) DASHD_VERSION),
+        ],
         'pdfBranding' => [
             'brandTitle'  => $brand_title,
             'logoUrl'     => $logo,
@@ -380,36 +347,31 @@ function dashd_render_front_widget($atts) {
             'showGrowth'  => $pdf_show_growth,
             'fontBaseUrl' => DASHD_URL . 'assets/vendors/fonts/',
         ],
+        'i18n' => [
+            'allCountries' => __('All Countries', 'dashd-analytics-pro'),
+            'analyticsOverview' => __('Analytics Overview', 'dashd-analytics-pro'),
+            'indicator' => __('Indicator', 'dashd-analytics-pro'),
+            'trend' => __('Trend', 'dashd-analytics-pro'),
+            'total' => __('Total', 'dashd-analytics-pro'),
+            'lastUpdated' => __('Last updated:', 'dashd-analytics-pro'),
+            'wait' => __('Wait...', 'dashd-analytics-pro'),
+            'verifying' => __('Verifying...', 'dashd-analytics-pro'),
+            'unlockAndDownload' => __('Unlock & Download', 'dashd-analytics-pro'),
+            'invalidEmail' => __('Please enter a valid email address.', 'dashd-analytics-pro'),
+            'pdfLibsLoading' => __('PDF libraries are still loading. Please try again in a second.', 'dashd-analytics-pro'),
+            'errorPdf' => __('Error generating PDF.', 'dashd-analytics-pro'),
+            'errorServer' => __('Server connection error.', 'dashd-analytics-pro'),
+            'errorGeneral' => __('An error occurred.', 'dashd-analytics-pro'),
+            'rateLimited' => __('Too many requests. Please retry in %d seconds.', 'dashd-analytics-pro'),
+            'noPeriods' => __('No chart periods are available. Please try again.', 'dashd-analytics-pro'),
+            'negativeValueWarning' => __('Some values are negative and should be verified with the data owner.', 'dashd-analytics-pro'),
+            'negativeValueTooltip' => __('Warning: negative value, needs review.', 'dashd-analytics-pro'),
+            'donutNegativeFallback' => __('Donut view is not suitable for negative values. Showing bar view instead.', 'dashd-analytics-pro'),
+            'logNegativeFallback' => __('Log scale is not suitable for negative values. Showing linear scale instead.', 'dashd-analytics-pro'),
+        ],
     ];
-
-    // Безопасная обработка логотипа: trusted uploads + URL rendering for better builder compatibility.
-    $logo_html = '';
-    if ($logo !== '') {
-        $local_path = dashd_resolve_upload_file_path($logo);
-        if ($local_path !== '') {
-            $logo_html = '<img src="' . esc_url($logo) . '" style="width: ' . esc_attr($logo_width) . 'px; height: auto;" data-dashd-local-logo="1" crossorigin="anonymous" referrerpolicy="no-referrer" loading="eager" decoding="sync">';
-        }
-
-        if ($logo_html === '') {
-            // External URL fallback.
-            $logo_html = '<img src="' . esc_url($logo) . '" style="width: ' . esc_attr($logo_width) . 'px; height: auto;" crossorigin="anonymous" referrerpolicy="no-referrer" loading="eager" decoding="sync">';
-        }
-    }
 
     ob_start();
     require __DIR__ . '/widget/widget-view.php';
-    $html = ob_get_clean();
-
-    // YOOtheme and some builders may strip inline <script> tags from element markup.
-    // Move widget boot JS into the script queue so it always executes on normal front-end render.
-    // Keep inline <script> in AJAX preview responses used by the constructor.
-    if (!wp_doing_ajax() && preg_match('#<script[^>]*data-dashd-widget-boot=["\']1["\'][^>]*>\s*(\(function\(\)\s*\{.*?\}\)\(\);\s*)</script>#s', $html, $matches) === 1) {
-        $inline_boot_js = trim((string) $matches[1]);
-        if ($inline_boot_js !== '') {
-            wp_add_inline_script('dashd-widget-runtime', $inline_boot_js, 'after');
-        }
-        $html = preg_replace('#<script[^>]*data-dashd-widget-boot=["\']1["\'][^>]*>\s*\(function\(\)\s*\{.*?\}\)\(\);\s*</script>#s', '', $html, 1);
-    }
-
-    return $html;
+    return ob_get_clean();
 }

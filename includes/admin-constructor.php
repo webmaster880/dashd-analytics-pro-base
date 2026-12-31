@@ -300,26 +300,24 @@ function dashd_admin_constructor_page() {
             try {
                 const res = await fetch(ajaxurl, { method: 'POST', body: fd });
                 content.innerHTML = await res.text();
-
-                const dynamicScripts = content.querySelectorAll('script[data-dashd-widget-boot="1"]');
-                for (let i = 0; i < dynamicScripts.length; i++) {
-                    const newScript = document.createElement('script');
-                    newScript.textContent = dynamicScripts[i].textContent;
-                    document.head.appendChild(newScript);
-                    document.head.removeChild(newScript);
+                if (window.DashDWidgetRuntime && typeof window.DashDWidgetRuntime.mountAll === 'function') {
+                    window.DashDWidgetRuntime.mountAll(content);
                 }
-                
-                setTimeout(() => {
-                    const widget = document.querySelector('#prev_content .dashd-widget-container');
-                    if (widget) widget.dispatchEvent(new CustomEvent('dashd-reinit'));
-                }, 300);
             } catch (e) { console.error(e); }
         }
 
         function copyAndRefresh() {
             const copyText = document.getElementById('res_sc');
-            copyText.select();
-            document.execCommand('copy');
+            if (copyText) {
+                copyText.select();
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    navigator.clipboard.writeText(copyText.value).catch(() => {
+                        try { document.execCommand('copy'); } catch (e) {}
+                    });
+                } else {
+                    try { document.execCommand('copy'); } catch (e) {}
+                }
+            }
             loadPrev();
         }
 

@@ -9,7 +9,9 @@
     const cacheMs = 30000;
     const maxEntries = 80;
 
-    const clone = (value) => JSON.parse(JSON.stringify(value));
+    const clone = (value) => typeof global.structuredClone === 'function'
+        ? global.structuredClone(value)
+        : JSON.parse(JSON.stringify(value));
     const endpoint = (url) => new URL(url, global.location.href).searchParams.get('action') || 'public';
 
     async function get(url) {

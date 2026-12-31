@@ -1,0 +1,347 @@
+/* DashD Admin Panel Styles */
+
+:root {
+    --dashd-blue: #1e87f0;
+    --dashd-admin-accent: #2f8fa3;
+    --dashd-admin-accent-dark: #287d8f;
+    --dashd-admin-danger: #d63638;
+    --dashd-admin-danger-dark: #b32d2e;
+    --dashd-border: #cbd5e1;
+    --dashd-bg-light: #f8fafc;
+    --dashd-text: #334155;
+}
+
+.dashd-card .button .dashicons,
+.dashd-toolbar .button .dashicons,
+.dashd-action-card .button .dashicons,
+.dashd-table-container .button .dashicons,
+.con-sidebar .button .dashicons {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: auto;
+    line-height: 1;
+    vertical-align: middle;
+    margin-top: 0;
+}
+
+.con-sidebar {
+    background: #ffffff;
+    padding: 20px;
+    border: 1px solid #ccd0d4;
+    border-radius: 8px;
+}
+
+.con-sidebar .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.prev-area {
+    min-height: 450px;
+    border: 1px dashed #cccccc;
+    background: #fafafa;
+    border-radius: 8px;
+    padding: 15px;
+    position: relative;
+}
+
+.dashd-admin-action-button,
+.dashd-card .button-primary,
+.dashd-toolbar .button-primary {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 0 18px !important;
+    border-color: var(--dashd-admin-accent-dark) !important;
+    background: var(--dashd-admin-accent) !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    box-shadow: none !important;
+}
+
+.wp-core-ui .dashd-admin-action-button[type="submit"],
+.wp-core-ui .dashd-admin-danger-button[type="submit"],
+.wp-core-ui .dashd-header-actions .dashd-header-btn[type="submit"] {
+    margin: 0 !important;
+    line-height: 1.2 !important;
+    vertical-align: middle !important;
+}
+
+.wp-core-ui .dashd-header-actions .dashd-header-btn.dashd-admin-action-button:hover,
+.wp-core-ui .dashd-header-actions .dashd-header-btn.dashd-admin-action-button:focus,
+.wp-core-ui .dashd-header-actions .dashd-header-btn.dashd-admin-action-button:active,
+.dashd-admin-action-button:hover,
+.dashd-admin-action-button:focus,
+.dashd-card .button-primary:hover,
+.dashd-card .button-primary:focus,
+.dashd-toolbar .button-primary:hover,
+.dashd-toolbar .button-primary:focus {
+    border-color: var(--dashd-admin-accent-dark) !important;
+    background: var(--dashd-admin-accent-dark) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+.dashd-admin-action-button .dashicons,
+.dashd-card .button-primary .dashicons,
+.dashd-toolbar .button-primary .dashicons,
+.dashd-admin-danger-button .dashicons {
+    color: #ffffff !important;
+}
+
+.dashd-admin-danger-button {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 0 18px !important;
+    border-color: var(--dashd-admin-danger) !important;
+    background: var(--dashd-admin-danger) !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    box-shadow: none !important;
+}
+
+.dashd-admin-danger-button:hover,
+.dashd-admin-danger-button:focus {
+    border-color: var(--dashd-admin-danger-dark) !important;
+    background: var(--dashd-admin-danger-dark) !important;
+    color: #ffffff !important;
+}
+
+/* Display settings */
+.dashd-date-settings { max-width: 680px; }
+.dashd-date-settings h3 { margin-top: 0; }
+.dashd-date-field { margin: 20px 0; }
+.dashd-date-field label { display: block; font-weight: 600; margin-bottom: 6px; }
+.dashd-date-field select,
+.dashd-date-field input.regular-text { width: 100%; max-width: 420px; }
+
+.dashd-date-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 16px;
+    border: 1px solid var(--dashd-border);
+    border-radius: 6px;
+    background: var(--dashd-bg-light);
+    overflow-wrap: anywhere;
+}
+
+/* Header & updater controls */
+.dashd-admin-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+.dashd-admin-header h1 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 24px;
+    color: #1d2327;
+    line-height: 1.2;
+}
+
+.dashd-admin-header .dashd-header-actions {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid #d0d7e2;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.dashd-admin-header .dashd-header-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.dashd-admin-header .dashd-header-btn { min-height: 34px; }
+
+.dashd-admin-header .dashd-header-actions .button .dashicons {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: auto;
+    line-height: 1;
+    margin: 0;
+    vertical-align: middle;
+}
+
+.dashd-updater-ttl-form { padding-left: 10px; border-left: 1px solid #e2e8f0; }
+.dashd-updater-ttl-label { font-size: 12px; color: #475569; font-weight: 600; white-space: nowrap; }
+.dashd-updater-ttl-select { min-width: 76px; height: 34px; border-color: #c5cedb; border-radius: 6px; font-size: 12px; }
+
+@media (max-width: 1200px) {
+    .dashd-admin-header .dashd-header-actions {
+        margin-left: 0;
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
+@media (max-width: 782px) {
+    .dashd-admin-header .dashd-header-actions {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 8px;
+    }
+    .dashd-updater-ttl-form {
+        padding-left: 0;
+        border-left: none;
+        width: 100%;
+    }
+}
+
+.dashd-badge {
+    background: #e0f0fa;
+    color: #2271b1;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+/* Grid & cards */
+.dashd-grid { display: grid; gap: 20px; margin: 20px 0; }
+.dashd-grid-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.dashd-grid-2 { grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); }
+
+.dashd-card {
+    background: #ffffff;
+    border: 1px solid #c3c4c7;
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.dashd-card:hover { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); transform: translateY(-1px); }
+.dashd-card.danger-zone { border-color: #f8acac; background: #fff5f5; }
+.dashd-card.danger-zone:hover { box-shadow: 0 4px 12px rgba(214, 54, 56, 0.15); }
+.dashd-action-card { display: flex; flex-direction: column; min-height: 170px; }
+.dashd-action-card .dashd-action-card-form { margin-top: auto; padding-top: 12px; }
+
+.dashd-stat-title { font-size: 13px; color: #646970; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 10px; font-weight: 600; }
+.dashd-stat-value { font-size: 36px; font-weight: 700; color: #1d2327; margin: 0; line-height: 1; }
+.dashd-stat-value.highlight { color: #2271b1; }
+
+/* Toolbars */
+.dashd-toolbar {
+    background: #f6f7f7;
+    border: 1px solid #c3c4c7;
+    border-radius: 8px;
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 25px 0;
+}
+
+.dashd-toolbar-group { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; min-height: 42px; }
+.dashd-toolbar-group:last-child { margin-left: auto; justify-content: flex-end; }
+.dashd-toolbar-form { display: flex; align-items: center; gap: 10px; margin: 0; }
+.dashd-toolbar-form input[type="file"] { max-width: 260px; }
+.dashd-toolbar-title { font-weight: 600; font-size: 14px; color: #1d2327; margin: 0; min-width: 140px; }
+.dashd-toolbar-divider { width: 1px; height: 30px; background: #dcdde1; }
+
+@media (max-width: 960px) {
+    .dashd-toolbar { align-items: stretch; }
+    .dashd-toolbar-group,
+    .dashd-toolbar-group:last-child,
+    .dashd-toolbar-form {
+        width: 100%;
+        justify-content: flex-start;
+        margin-left: 0;
+    }
+}
+
+/* Inline editing & admin tables */
+.dashd-inline-edit { position: relative; transition: opacity 0.2s; }
+.dashd-edit-trigger { cursor: pointer; color: #b4b9be; font-size: 16px; transition: color 0.2s; }
+.dashd-edit-trigger:hover { color: #2271b1; }
+.dashd-val-input { border-radius: 4px; border: 1px solid #8c8f94; box-shadow: none; }
+.dashd-val-input:focus { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; outline: none; }
+
+.dashd-table-container {
+    background: #ffffff;
+    border: 1px solid #c3c4c7;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    margin-top: 15px;
+}
+
+.dashd-table-container .dashd-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.dashd-table-container .dashd-table thead th {
+    background: #f6f7f7;
+    border-bottom: 2px solid #c3c4c7;
+    color: #1d2327;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    padding: 12px 15px;
+    text-align: center;
+}
+
+.dashd-table-container .dashd-table tbody td {
+    border-bottom: 1px solid #f0f0f1;
+    padding: 12px 15px;
+    vertical-align: middle;
+    color: #3c434a;
+    text-align: center;
+}
+
+.dashd-table-container .dashd-table tbody td:first-child { text-align: left; }
+.dashd-table-container .dashd-table tbody tr:last-child td { border-bottom: none; }
+.dashd-table-container .dashd-table tbody tr:hover { background: #f9f9f9; }
+
+.dashd-table td.dashd-sync-status { font-weight: 600; }
+.dashd-table td.dashd-sync-status--error { color: #d63638 !important; }
+.dashd-table td.dashd-sync-status--success { color: #46b450 !important; }
+.dashd-table td.dashd-sync-status--no-changes { color: #dba617 !important; }
+.dashd-table td.dashd-sync-status--other { color: #f56e28 !important; }
+
+.dashd-warning-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid #f59e0b;
+    background: #fff7ed;
+    color: #9a3412;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.dashd-table tbody tr.dashd-raw-warning-row td { background: #fff7ed !important; }
+.dashd-table tbody tr.dashd-raw-warning-row:hover td { background: #ffedd5 !important; color: #7c2d12; }
+.dashd-inline-warning { color: #9a3412; font-size: 11px; line-height: 1.3; }

@@ -650,36 +650,34 @@ register_deactivation_hook(__FILE__, function() {
 // РЕГИСТРАЦИЯ И ПОДКЛЮЧЕНИЕ СКРИПТОВ
 // =========================================================
 
-// 1. Регистрируем наши локальные скрипты глобально (но пока не загружаем на страницу)
+// 1. Регистрируем локальные стили и скрипты глобально (подключаются только там, где нужны)
 add_action('init', function() {
+    wp_register_style('dashd-widget-style', DASHD_URL . 'assets/widget.css', [], DASHD_VERSION);
+    wp_register_style('dashd-admin-style', DASHD_URL . 'assets/admin.css', [], DASHD_VERSION);
     wp_register_script('dashd-chart-js', DASHD_URL . 'assets/vendors/chart.min.js', [], '4.4.0', true);
-    wp_register_script('dashd-html2canvas', DASHD_URL . 'assets/vendors/html2canvas.min.js', [], '1.4.1', true);
-    wp_register_script('dashd-jspdf', DASHD_URL . 'assets/vendors/jspdf.umd.min.js', [], '2.5.1', true);
     wp_register_script('dashd-widget-requests', DASHD_URL . 'assets/widget-request-cache.js', [], DASHD_VERSION, true);
-    wp_register_script('dashd-widget-pdf-report', DASHD_URL . 'assets/widget-pdf-report.js', [], DASHD_VERSION, true);
-    wp_register_script('dashd-widget-runtime', false, ['dashd-jspdf', 'dashd-widget-requests', 'dashd-widget-pdf-report'], DASHD_VERSION, true);
+    wp_register_script('dashd-widget-runtime', DASHD_URL . 'assets/widget-runtime.js', ['dashd-widget-requests'], DASHD_VERSION, true);
 });
 
-// 2. Скрипты и стили для админки
+// 2. Скрипты и стили только для страниц плагина в админке
 add_action('admin_enqueue_scripts', function() {
-    wp_enqueue_style('dashd-style', DASHD_URL . 'assets/style.css', [], DASHD_VERSION);
-    
-    // В админке (для конструктора) нам нужен только Chart.js
-    if (!wp_script_is('chart-js', 'enqueued') && !wp_script_is('chartjs', 'enqueued')) {
-        wp_enqueue_script('dashd-chart-js');
+    $page = isset($_GET['page']) ? sanitize_key((string) $_GET['page']) : '';
+    if (!in_array($page, ['dashd-main', 'dashd-constructor', 'dashd-settings'], true)) {
+        return;
     }
-    
-    if (isset($_GET['page']) && $_GET['page'] === 'dashd-settings') wp_enqueue_media();
-    if (isset($_GET['page']) && $_GET['page'] === 'dashd-constructor') {
-        wp_enqueue_script('dashd-jspdf');
-        wp_enqueue_script('dashd-widget-requests');
-        wp_enqueue_script('dashd-widget-pdf-report');
-    }
-});
 
-// 3. Стили для фронтенда (скрипты будут загружаться только внутри шорткода)
-add_action('wp_enqueue_scripts', function() {
-    wp_enqueue_style('dashd-style', DASHD_URL . 'assets/style.css', [], DASHD_VERSION);
+    wp_enqueue_style('dashd-admin-style');
+
+    if ($page === 'dashd-settings' && isset($_GET['tab']) && sanitize_key((string) $_GET['tab']) === 'branding') {
+        wp_enqueue_media();
+    }
+    if ($page === 'dashd-constructor') {
+        wp_enqueue_style('dashd-widget-style');
+        if (!wp_script_is('chart-js', 'enqueued') && !wp_script_is('chartjs', 'enqueued')) {
+            wp_enqueue_script('dashd-chart-js');
+        }
+        wp_enqueue_script('dashd-widget-runtime');
+    }
 });
 
 add_action('admin_menu', function() {
@@ -890,47 +888,39 @@ if (!function_exists('dashd_svg_upload_prefilter')) {
 add_filter('wp_handle_upload_prefilter', 'dashd_svg_upload_prefilter');
 
 // =========================================================
-// 2. АВТОМАТИЧЕСКИЙ КОПИРАЙТ ВО ФРОНТЕНДЕ
+// 2. АВТОМАТИЧЕСКИЙ КОПИРАЙТ ВО ФРОНТЕНДЕ (только на страницах с виджетом)
 // =========================================================
 add_action('wp_footer', function() {
-    // Выводим скрипт только если мы не в админке
-    if (!is_admin()) {
-        ?>
-        <script>
-        (function() {
-            var noteId = 'dashd-powered-by-note';
-
-            var placePoweredByNote = function() {
-                // Привязываем подпись строго к нашим виджетам.
-                var widgets = document.querySelectorAll('.dashd-widget-container');
-                if (!widgets.length) {
-                    return;
-                }
-
-                var lastWidget = widgets[widgets.length - 1];
-                var note = document.getElementById(noteId);
-
-                if (!note) {
-                    note = document.createElement('div');
-                    note.id = noteId;
-                    note.style.cssText = 'text-align:right;font-size:11px;color:#a7aaad;margin-top:20px;font-family:sans-serif;';
-                    note.innerHTML = 'Powered by <strong>DashD Analytics Pro v<?php echo DASHD_VERSION; ?></strong> &copy; <?php echo current_time("Y"); ?> All rights reserved.';
-                }
-
-                if (lastWidget.nextElementSibling !== note) {
-                    lastWidget.insertAdjacentElement('afterend', note);
-                }
-            };
-
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', placePoweredByNote, { once: true });
-            } else {
-                placePoweredByNote();
-            }
-        })();
-        </script>
-        <?php
+    if (is_admin() || empty($GLOBALS['dashd_has_rendered_widget'])) {
+        return;
     }
+    ?>
+    <script>
+    (function() {
+        var noteId = 'dashd-powered-by-note';
+        var placePoweredByNote = function() {
+            var widgets = document.querySelectorAll('.dashd-widget-container');
+            if (!widgets.length) return;
+            var lastWidget = widgets[widgets.length - 1];
+            var note = document.getElementById(noteId);
+            if (!note) {
+                note = document.createElement('div');
+                note.id = noteId;
+                note.style.cssText = 'text-align:right;font-size:11px;color:#a7aaad;margin-top:20px;font-family:sans-serif;';
+                note.innerHTML = 'Powered by <strong>DashD Analytics Pro</strong> &copy; <?php echo esc_html((string) current_time("Y")); ?> All rights reserved.';
+            }
+            if (lastWidget.nextElementSibling !== note) {
+                lastWidget.insertAdjacentElement('afterend', note);
+            }
+        };
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', placePoweredByNote, { once: true });
+        } else {
+            placePoweredByNote();
+        }
+    })();
+    </script>
+    <?php
 });
 
 // =========================================================
